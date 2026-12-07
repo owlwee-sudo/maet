@@ -6,9 +6,14 @@ Made for the Elemental hackathon (team air-08).
 
 ## What it does
 
-- **Live PM2.5**: the latest hourly reading from every Air4Thai station (Pollution Control Department) near your trip. Between stations the app estimates the value from stations within 10 km, weighted by distance.
-- **Walking routes**: up to 3 walking routes from OpenStreetMap. Each route is coloured by PM2.5 along the way (Thai PCD colour scale).
-- **Least-dust route**: dust you breathe = average PM2.5 on the route × walking time. maet recommends the least-dust route only when it saves at least 3%; otherwise it recommends the fastest.
+- **Live PM2.5**: the latest hourly reading from every Air4Thai station (Pollution Control Department) near your trip. Between stations the app estimates the value from stations within 10 km, weighted by distance; with wind, stations upwind count more (up to ×1.5).
+- **Walking routes**: up to 3 walking routes from OpenStreetMap. Each route is coloured by expected PM2.5 along the way (Thai PCD colour scale).
+- **One combined score per route** ("expected PM2.5"), with a details button:
+  - station value (wind-weighted) ×
+  - (1 + main-road extra × traffic). Main-road extra is an estimate: motorway/trunk +25%, primary +20%, secondary +10% within 20 m of the road, fading to 0 at 60 m. Road types come from OpenStreetMap, saved in `roads-bkk.json` (central Bangkok). Traffic is live from TomTom when you paste a key in settings, otherwise a time-of-day pattern (rush hours heavier). ×
+  - dust change while walking: the average of the CAMS PM2.5 forecast trend and a stagnant-air index (wind speed, mixing height, pressure and its 3-hour trend), from Open-Meteo.
+- **Air on the way card**: wind, the dust trend for the next 3 hours, a build-up warning, the best time to leave in the next 6 hours, and details (pressure, humidity, mixing height, modelled NO₂ and CO).
+- **Least-dust route**: dust you breathe = expected PM2.5 on the route × walking time. maet recommends the least-dust route only when it saves at least 3%; otherwise it recommends the fastest.
 - **Risk warning on screen**: shows when the highest point on the route is above your warning level (everyone 37.5, sensitive 25, or your own number), with advice per level.
 - **Notification before leaving home**: set a time and a saved trip; maet checks live data at that time and sends a notification. There's also a "test now" button for the stage.
 - Thai / English toggle. Start = your GPS location, or type a place.
@@ -18,10 +23,10 @@ Made for the Elemental hackathon (team air-08).
 It needs a small local web server (GPS, notifications and map tiles do not work from a `file://` page):
 
 ```bash
-python3 -m http.server 5173
+python3 -m http.server 5180
 ```
 
-Then open http://localhost:5173
+Then open http://localhost:5180
 
 To use it on a phone, it has to be on an `https://` address (for example GitHub Pages, Vercel or Netlify).
 
@@ -29,6 +34,9 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 
 - Stations are 1–5 km apart, so routes in the same area often differ by only a few percent. On high-dust days the gap between areas is bigger.
 - Values between stations are estimates, not street-level measurements.
+- The main-road extra, traffic pattern and stagnant-air index are simple estimates chosen for this demo, not a validated model. The CAMS forecast is on a 10–40 km grid, so it is used only for change over time, not for differences between streets.
+- Road data covers central Bangkok only (13.60–13.95 N, 100.40–100.75 E). Outside it there is no main-road extra.
+- The TomTom key is stored only in the browser (localStorage). Anyone using the page needs their own key; without one, traffic is estimated.
 - The Thai PCD colour scale is defined for 24-hour averages; maet applies it to hourly values as a guide.
 - Notifications only fire while the page is open (computer, or Chrome on Android). iPhone is not supported in this demo.
 
@@ -37,4 +45,7 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 - PM2.5: [Air4Thai](https://air4thai.pcd.go.th), Pollution Control Department
 - Walking routes: OSRM foot profile by FOSSGIS (routing.openstreetmap.de)
 - Place search: Photon (komoot), Nominatim
-- Map: © OpenStreetMap contributors, Leaflet
+- Map and road types: © OpenStreetMap contributors (ODbL), Leaflet
+- Wind, pressure, humidity, mixing height: Open-Meteo
+- PM2.5 / NO₂ / CO forecast: CAMS via Open-Meteo
+- Live traffic (optional): TomTom Traffic Flow

@@ -115,6 +115,27 @@ button{cursor:pointer}
 .skel{height:118px;border-radius:18px;background:linear-gradient(90deg,#eef2f3 0%,#f7f9f9 50%,#eef2f3 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
+.outlook{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.o-head{display:flex;align-items:center;gap:8px}
+.o-head b{font-size:14.5px;margin-right:auto}
+.warrow{width:20px;height:20px;color:var(--accent);flex:none}
+.o-wind{color:var(--ink2)}
+.o-line{margin-top:6px;color:var(--ink2)}
+.o-line.up{color:#b45309;font-weight:600}
+.o-warn{margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff4e0;color:#8a4b00;font-weight:600}
+.o-best{margin-top:6px;color:var(--accent);font-weight:600}
+.more{display:block;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:0;margin-top:8px}
+.r-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.r-detail .dl{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:5px 0}
+.r-detail .dl>span{font-weight:600;white-space:nowrap}
+.r-detail .sub{color:var(--muted);font-size:12px;line-height:1.4;margin:2px 0 0}
+.r-detail .tot{border-top:1px dashed #c9d1d3;margin-top:3px;padding-top:7px;font-weight:600}
+.wind-ctl{background:#fff;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.25);padding:6px 9px;display:flex;align-items:center;gap:5px;font:600 13px/1 'Anuphan',system-ui,sans-serif;color:var(--ink)}
+.wind-ctl svg{width:18px;height:18px;color:var(--accent)}
+.wind-ctl small{font-weight:500;color:var(--muted);margin-left:2px}
+.tt-row{display:flex;gap:8px}
+.tt-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:15px}
+.sheet .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
 .legend{margin-top:16px}
 .legend h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
 .lg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
@@ -221,6 +242,7 @@ dialog::backdrop{background:rgba(15,34,40,.35)}
     <div class="msg" id="msg" hidden></div>
     <div class="here" id="here" hidden></div>
     <div class="alert" id="alert" hidden></div>
+    <div class="outlook" id="outlook" hidden></div>
     <div class="routes" id="routes"></div>
     <p class="note" id="note" hidden></p>
 
@@ -263,6 +285,12 @@ dialog::backdrop{background:rgba(15,34,40,.35)}
     </div>
     <button type="button" class="btn primary" id="testNow" data-t="testNow"></button>
     <p class="small" data-t="notifNote"></p>
+
+    <h3 data-t="ttTitle"></h3>
+    <div class="tt-row"><input id="ttKey" type="password" autocomplete="off" spellcheck="false" data-t-ph="ttPh"><button type="button" class="btn" id="ttSave" data-t="ttSave"></button></div>
+    <p class="small" id="ttStatus"></p>
+    <button type="button" class="link-btn" id="ttClear" data-t="ttClear"></button>
+    <p class="small" data-t="ttNote"></p>
   </form>
 </dialog>
 
@@ -295,7 +323,8 @@ const state = {
   notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: ''}, saved.notify),
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
-  routes: [], sel: 0,
+  routes: [], sel: 0, trip: null, open: new Set(), model: null,
+  ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
 const thr = () => state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
 function persist() {
@@ -331,7 +360,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่:</b> © OpenStreetMap contributors</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: ค่าเฉลี่ยของพยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ)</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom</p>',
   settings: 'ตั้งค่าการแจ้งเตือน', close: 'ปิด',
   thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
   thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
@@ -347,6 +376,25 @@ th: {
   nHigh: '⚠️ PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) เกินระดับเตือน {thr} · ทางแนะนำ {dur} · ใส่หน้ากากกันฝุ่น',
   nOk: 'PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) ไม่เกินระดับเตือน {thr} · ทางแนะนำ {dur}',
   nNoData: 'ยังโหลดค่าฝุ่นไม่ได้ · ทางเดิน {dur}',
+  nBest: ' · ออก {time} น. ฝุ่นน้อยลง {p}%',
+  expected: 'ที่คาดว่าจะเจอ', details: 'ดูรายละเอียด', hide: 'ซ่อนรายละเอียด',
+  dBase: 'สถานีวัด (ปรับตามทิศลม)', dRoad: 'ถนนใหญ่ + การจราจร', dRoadSub: 'เดินริมถนนใหญ่ {p}% ของทาง',
+  dTrafficLive: 'จราจรสดจาก TomTom · ติดขัด {p}%', dTrafficTod: 'จราจรประมาณจากช่วงเวลา: {lvl}',
+  todRush: 'ชั่วโมงเร่งด่วน', todNormal: 'ปกติ', todQuiet: 'รถน้อย', dNoRoads: 'ไม่มีข้อมูลถนนนอกกรุงเทพฯ',
+  dTime: 'ฝุ่นเปลี่ยนระหว่างเดิน (พยากรณ์)', dTotal: 'รวม',
+  outTitle: 'อากาศระหว่างทาง', windLine: 'ลมจากทิศ{dir} {v} กม./ชม.', calm: 'ลมสงบ',
+  dirs: ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'],
+  trend3: 'ใน 3 ชม. ข้างหน้า ฝุ่น{dir} {p}%', up: 'เพิ่มขึ้น', down: 'ลดลง', flat3: 'ใน 3 ชม. ข้างหน้า ฝุ่นค่อนข้างคงที่',
+  buildUp: 'อากาศนิ่ง ฝุ่นมีแนวโน้มสะสม', buildRise: 'ฝุ่นมีแนวโน้มสะสมเพิ่มในอีกไม่กี่ชั่วโมง',
+  bestNow: 'ตอนนี้เป็นเวลาออกเดินที่ดีที่สุดใน 6 ชม. ข้างหน้า', bestLater: 'ออกตอน {time} น. ฝุ่นน้อยกว่าตอนนี้ {p}%',
+  oPressure: 'ความกดอากาศ', oTend: '{v} hPa ใน 3 ชม.', oHumidity: 'ความชื้น', oTemp: 'อุณหภูมิ',
+  oBlh: 'ความสูงชั้นผสมอากาศ', oStag: 'ดัชนีอากาศนิ่ง', oNo2: 'NO₂ (แบบจำลอง)', oCo: 'CO (แบบจำลอง)',
+  oSrc: 'ลม ความกดอากาศ ความชื้น: Open-Meteo · พยากรณ์ PM2.5, NO₂, CO: CAMS ผ่าน Open-Meteo (ละเอียดราว 10–40 กม. ใช้ดูแนวโน้มตามเวลาเท่านั้น)',
+  noWeather: 'โหลดข้อมูลลมและพยากรณ์ไม่ได้ คะแนนใช้ค่าสถานีและถนนอย่างเดียว',
+  ttTitle: 'จราจรสด (TomTom)', ttNote: 'สมัครฟรีที่ developer.tomtom.com แล้ววางคีย์ที่นี่ คีย์เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub ถ้าไม่มีคีย์ แอปจะประมาณจากช่วงเวลา',
+  ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
+  ttErr: 'ทดสอบคีย์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ttNone: 'ยังไม่มีคีย์ ใช้ค่าประมาณจากช่วงเวลา', ttTesting: 'กำลังทดสอบ…',
+  ttBadRoute: 'คีย์ TomTom ใช้ไม่ได้ ใช้ค่าประมาณจากช่วงเวลาแทน',
 },
 en: {
   tagline: 'Walk to school, dodge the PM2.5',
@@ -375,7 +423,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map:</b> © OpenStreetMap contributors</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: average of the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure)</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom</p>',
   settings: 'Alert settings', close: 'Close',
   thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
   thrNote: 'The app warns when any point on your route is above this level.',
@@ -391,6 +439,25 @@ en: {
   nHigh: '⚠️ PM2.5 on route up to {max} µg/m³ ({level}), above your level {thr} · best route {dur} · wear a dust mask',
   nOk: 'PM2.5 on route up to {max} µg/m³ ({level}), below your level {thr} · best route {dur}',
   nNoData: 'Could not load PM2.5 yet · walk {dur}',
+  nBest: ' · leave at {time}: {p}% less dust',
+  expected: 'expected', details: 'Details', hide: 'Hide details',
+  dBase: 'Stations (wind-weighted)', dRoad: 'Main roads + traffic', dRoadSub: '{p}% of the walk beside main roads',
+  dTrafficLive: 'Live TomTom traffic · {p}% congested', dTrafficTod: 'Traffic estimated from time of day: {lvl}',
+  todRush: 'rush hour', todNormal: 'normal', todQuiet: 'light', dNoRoads: 'No road data outside Bangkok',
+  dTime: 'Dust change while walking (forecast)', dTotal: 'Combined',
+  outTitle: 'Air on the way', windLine: 'Wind from {dir}, {v} km/h', calm: 'Calm',
+  dirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+  trend3: 'Next 3 hours: dust {dir} {p}%', up: 'up', down: 'down', flat3: 'Next 3 hours: dust about steady',
+  buildUp: 'Still air — dust is likely to build up', buildRise: 'Dust is likely to build up over the next few hours',
+  bestNow: 'Now is the best time to walk in the next 6 hours', bestLater: 'Leave at {time}: {p}% less dust than now',
+  oPressure: 'Pressure', oTend: '{v} hPa in 3 h', oHumidity: 'Humidity', oTemp: 'Temperature',
+  oBlh: 'Mixing height', oStag: 'Stagnant-air index', oNo2: 'NO₂ (model)', oCo: 'CO (model)',
+  oSrc: 'Wind, pressure, humidity: Open-Meteo · PM2.5, NO₂, CO forecast: CAMS via Open-Meteo (10–40 km grid, used only for the trend over time)',
+  noWeather: 'Could not load wind and forecast; the score uses stations and roads only',
+  ttTitle: 'Live traffic (TomTom)', ttNote: 'Get a free key at developer.tomtom.com and paste it here. It is stored only in this browser, never uploaded to GitHub. Without a key the app estimates traffic from the time of day.',
+  ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
+  ttErr: 'Could not test the key. Check the internet and try again', ttNone: 'No key yet — using the time-of-day estimate', ttTesting: 'Testing…',
+  ttBadRoute: 'TomTom key not valid — using the time-of-day estimate',
 }};
 const t = (k, v = {}) => String(I[state.lang][k] ?? I.th[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 
@@ -492,14 +559,169 @@ async function ensureAir(points, force) {
   await loadReadings([...ids], force);
   state.airError = false;
 }
-function pmAt(p, live) {
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function bearing(a, b) { // degrees from a to b, 0 = north
+  const y = (b.lon - a.lon) * Math.cos((a.lat + b.lat) / 2 * RAD), x = b.lat - a.lat;
+  return (Math.atan2(y, x) / RAD + 360) % 360;
+}
+// Distance-weighted station average. With wind, stations upwind of the point count more (up to ×1.5).
+function pmAt(p, live, wind) {
+  const k = wind && wind.from != null ? 0.5 * Math.min((wind.kmh || 0) / 10, 1) : 0;
   let n = 0, d = 0;
   for (const s of live) {
     const r = dist(p, s); if (r > IDW_RADIUS) continue;
-    const w = 1 / Math.max(r, 150) ** 2; n += w * s.v; d += w;
+    let w = 1 / Math.max(r, 150) ** 2;
+    if (k && r > 150) w *= 1 + k * Math.cos((bearing(p, s) - wind.from) * RAD);
+    n += w * s.v; d += w;
   }
   return d ? n / d : null;
 }
+
+/* ================= busy roads (OpenStreetMap, saved in roads-bkk.json) ================= */
+// Estimated extra PM2.5 right beside a road, before traffic: motorway/trunk, primary, secondary.
+const ROAD_INC = [0.25, 0.20, 0.10];
+const ROAD_NEAR = 20, ROAD_FAR = 60; // m: full extra within 20 m, fading to none at 60 m
+const CELL = 0.005;
+const roads = {cells: null, bbox: null, loading: null};
+function loadRoads() {
+  if (roads.loading) return roads.loading;
+  roads.loading = getJSON('roads-bkk.json', 30000).then(d => {
+    const cells = new Map(), s = d.scale;
+    const add = (key, seg) => { let a = cells.get(key); if (!a) cells.set(key, a = []); a.push(seg); };
+    for (const w of d.w) {
+      let lat = w[1], lon = w[2], prev = {lat: lat / s, lon: lon / s};
+      for (let i = 3; i < w.length; i += 2) {
+        lat += w[i]; lon += w[i + 1];
+        const cur = {lat: lat / s, lon: lon / s}, seg = {a: prev, b: cur, c: w[0]};
+        const i0 = Math.floor(Math.min(prev.lat, cur.lat) / CELL), i1 = Math.floor(Math.max(prev.lat, cur.lat) / CELL);
+        const j0 = Math.floor(Math.min(prev.lon, cur.lon) / CELL), j1 = Math.floor(Math.max(prev.lon, cur.lon) / CELL);
+        for (let ii = i0; ii <= i1; ii++) for (let jj = j0; jj <= j1; jj++) add(ii * 1e5 + jj, seg);
+        prev = cur;
+      }
+    }
+    roads.cells = cells; roads.bbox = d.bbox;
+  }).catch(() => { roads.cells = null; });
+  return roads.loading;
+}
+function segDist(p, a, b) { // metres from p to segment a-b
+  const kx = Math.cos(p.lat * RAD) * R * RAD, ky = R * RAD;
+  const ax = (a.lon - p.lon) * kx, ay = (a.lat - p.lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+  const L2 = dx * dx + dy * dy, u = L2 ? clamp(-(ax * dx + ay * dy) / L2, 0, 1) : 0;
+  return Math.hypot(ax + u * dx, ay + u * dy);
+}
+function roadInc(p) {
+  if (!roads.cells) return 0;
+  const i = Math.floor(p.lat / CELL), j = Math.floor(p.lon / CELL); let best = 0;
+  for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+    const arr = roads.cells.get((i + di) * 1e5 + j + dj); if (!arr) continue;
+    for (const sg of arr) {
+      const d = segDist(p, sg.a, sg.b); if (d >= ROAD_FAR) continue;
+      const inc = ROAD_INC[sg.c] * (d <= ROAD_NEAR ? 1 : (ROAD_FAR - d) / (ROAD_FAR - ROAD_NEAR));
+      if (inc > best) best = inc;
+    }
+  }
+  return best;
+}
+const inRoadArea = p => !!(roads.cells && roads.bbox && p.lat >= roads.bbox[0] && p.lat <= roads.bbox[2] && p.lon >= roads.bbox[1] && p.lon <= roads.bbox[3]);
+
+/* ================= traffic ================= */
+function bkkClock(t) { const b = new Date(t + 7 * 3600e3); return {h: b.getUTCHours() + b.getUTCMinutes() / 60, wd: b.getUTCDay()}; }
+// Time-of-day traffic pattern (estimate): rush hours heavier, nights light, weekends lighter.
+function todMult(t) {
+  const {h, wd} = bkkClock(t);
+  let m = h < 5 ? 0.5 : h < 6.5 ? 0.8 : h < 9.5 ? 1.4 : h < 16 ? 1.0 : h < 19.5 ? 1.4 : h < 22 ? 0.9 : 0.6;
+  if (wd === 0 || wd === 6) m = 0.6 + (m - 0.6) * 0.6;
+  return m;
+}
+const todLabel = t => { const m = todMult(t); return m >= 1.3 ? 'todRush' : m >= 0.95 ? 'todNormal' : 'todQuiet'; };
+const TOMTOM = 'https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json';
+const tt = new Map(); // grid cell -> {p, c (congestion 0..1), mult, at}
+async function ttFetch(p, key) {
+  const r = await fetch(`${TOMTOM}?point=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&unit=KMPH&key=${encodeURIComponent(key)}`, {signal: AbortSignal.timeout(10000)});
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error('badkey'), {badkey: true});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.json()).flowSegmentData;
+}
+async function loadTraffic(routes) {
+  const key = state.ttKey; if (!key) return {ok: false, reason: 'nokey'};
+  const pts = [], seen = new Set();
+  for (const r of routes) for (const p of sample(r.coords, 250)) {
+    if (roadInc(p) <= 0) continue;
+    const g = `${Math.round(p.lat / 0.0025)},${Math.round(p.lon / 0.0025)}`;
+    if (seen.has(g)) continue; seen.add(g); pts.push({p, g});
+  }
+  const need = pts.filter(x => { const c = tt.get(x.g); return !c || Date.now() - c.at > 5 * 60e3; }).slice(0, 24);
+  let bad = false;
+  await Promise.all(need.map(async x => {
+    try {
+      const f = await ttFetch(x.p, key);
+      if (!f || !f.freeFlowSpeed) return;
+      const c = clamp(1 - f.currentSpeed / f.freeFlowSpeed, 0, 1);
+      tt.set(x.g, {p: x.p, c, mult: f.roadClosure ? 0.3 : 0.7 + c, at: Date.now()});
+    } catch (e) { if (e.badkey) bad = true; }
+  }));
+  if (bad) return {ok: false, reason: 'badkey'};
+  return {ok: [...tt.values()].some(v => Date.now() - v.at < 15 * 60e3), reason: ''};
+}
+function ttNear(p) {
+  let best = null, bd = 400;
+  for (const v of tt.values()) { if (Date.now() - v.at > 15 * 60e3) continue; const d = dist(p, v.p); if (d < bd) { bd = d; best = v; } }
+  return best;
+}
+
+/* ================= weather + forecast (Open-Meteo) ================= */
+const OM = 'https://api.open-meteo.com/v1/forecast', OMAQ = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+const wx = {data: null, at: 0, key: ''};
+async function loadWeather(p, force) {
+  const key = `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
+  if (!force && wx.data && wx.key === key && Date.now() - wx.at < 15 * 60e3) return wx.data;
+  const q = `latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&timeformat=unixtime`;
+  const [m, a] = await Promise.allSettled([
+    getJSON(`${OM}?${q}&current=wind_speed_10m,wind_direction_10m,surface_pressure,relative_humidity_2m,temperature_2m&hourly=boundary_layer_height,wind_speed_10m,surface_pressure&past_hours=4&forecast_hours=10`),
+    getJSON(`${OMAQ}?${q}&hourly=pm2_5,nitrogen_dioxide,carbon_monoxide&past_hours=2&forecast_hours=10`)]);
+  const d = {met: m.status === 'fulfilled' ? m.value : null, aq: a.status === 'fulfilled' ? a.value : null};
+  if (!d.met && !d.aq) throw new Error('weather');
+  wx.data = d; wx.at = Date.now(); wx.key = key;
+  return d;
+}
+function series(src, name) {
+  const h = src?.hourly; if (!h?.[name]) return null;
+  return h.time.map((t, i) => ({t: t * 1000, v: h[name][i]})).filter(x => x.v != null && isFinite(x.v));
+}
+function valAt(ser, t) {
+  if (!ser?.length) return null;
+  if (t <= ser[0].t) return ser[0].v;
+  for (let i = 1; i < ser.length; i++) if (t <= ser[i].t) { const a = ser[i - 1], b = ser[i]; return a.v + (b.v - a.v) * (t - a.t) / (b.t - a.t); }
+  return ser[ser.length - 1].v;
+}
+// Stagnant-air index 0..1: calm wind, shallow mixing layer and high / rising pressure keep dust near the ground.
+function buildModel(W) {
+  const met = W?.met, aq = W?.aq, now = Date.now(), cur = met?.current || {};
+  const blh = series(met, 'boundary_layer_height'), ws = series(met, 'wind_speed_10m'), pr = series(met, 'surface_pressure'), pm = series(aq, 'pm2_5');
+  const stag = t => {
+    const w = valAt(ws, t), b = valAt(blh, t); if (w == null || b == null) return null;
+    const p = valAt(pr, t), p3 = valAt(pr, t - 3 * 3600e3);
+    const sp = p == null ? 0.5 : clamp((p - 1006) / 10 + (p3 == null ? 0 : (p - p3) / 4), 0, 1);
+    return 0.45 * clamp((800 - b) / 700, 0, 1) + 0.35 * clamp((8 - w) / 8, 0, 1) + 0.2 * sp;
+  };
+  const s0 = stag(now), pm0 = valAt(pm, now);
+  // Change in dust vs now: average of the CAMS PM2.5 forecast and the stagnant-air index.
+  const trend = t => {
+    const parts = [];
+    if (pm0 > 0) parts.push(valAt(pm, t) / pm0);
+    if (s0 != null) { const s = stag(t); if (s != null) parts.push(1 + 0.5 * (s - s0)); }
+    return parts.length ? clamp(parts.reduce((x, y) => x + y, 0) / parts.length, 0.5, 2) : 1;
+  };
+  const p3 = valAt(pr, now - 3 * 3600e3);
+  return {
+    trend, stag, s0, ok: pm0 > 0 || s0 != null, hasCams: pm0 > 0,
+    windFrom: cur.wind_direction_10m ?? null, windKmh: cur.wind_speed_10m ?? null,
+    pressure: cur.surface_pressure ?? null, pTend: cur.surface_pressure != null && p3 != null ? cur.surface_pressure - p3 : null,
+    rh: cur.relative_humidity_2m ?? null, temp: cur.temperature_2m ?? null, blh: valAt(blh, now),
+    no2: valAt(series(aq, 'nitrogen_dioxide'), now), co: valAt(series(aq, 'carbon_monoxide'), now),
+  };
+}
+const flatModel = buildModel(null);
 
 /* ================= routing ================= */
 async function osrm(pts, alts) {
@@ -547,25 +769,59 @@ function overlap(a, b) { // share of route a lying within 25 m of route b
   for (const p of pa) for (const q of pb) { if (Math.abs(p.lat - q.lat) < 0.0004 && dist(p, q) < 25) { hit++; break; } }
   return hit / pa.length;
 }
-function score(r, live) {
-  const segs = []; let tot = 0, acc = 0, cov = 0, max = -Infinity;
+// Each piece of route: station PM2.5 (wind-weighted) × (1 + busy-road extra × traffic) × dust change by the time you get there.
+function score(r, live, ctx) {
+  const segs = [], secPerM = r.dist ? r.dur / r.dist : 0.78; let cum = 0;
   for (let i = 1; i < r.coords.length; i++) {
     const a = r.coords[i - 1], b = r.coords[i], L = dist(a, b); if (!L) continue;
-    const v = live.length ? pmAt({lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2}, live) : null;
-    segs.push({a, b, L, v}); tot += L;
-    if (v != null) { acc += v * L; cov += L; if (v > max) max = v; }
+    const mid = {lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2};
+    const inc = roadInc(mid), live1 = inc > 0 && ctx.trafficLive ? ttNear(mid) : null;
+    segs.push({a, b, L, base: live.length ? pmAt(mid, live, ctx.wind) : null, inc, tm: live1 ? live1.mult : null, tc: live1 ? live1.c : null, tau: (cum + L / 2) * secPerM});
+    cum += L;
   }
-  r.segs = segs; r.coverage = tot ? cov / tot : 0;
+  r.segs = segs;
+  const now = Date.now(); let tot = 0, cov = 0, acc = 0, accBase = 0, accRoad = 0, max = -Infinity, roadLen = 0, liveLen = 0, cAcc = 0;
+  for (const s of segs) {
+    tot += s.L; s.v = segValue(s, now, ctx);
+    if (s.inc >= 0.05) roadLen += s.L;
+    if (s.tm != null) { liveLen += s.L; cAcc += s.tc * s.L; }
+    if (s.v == null) continue;
+    cov += s.L; acc += s.v * s.L; accBase += s.base * s.L; accRoad += s.base * (1 + s.inc * traffic(s, now + s.tau * 1000)) * s.L;
+    if (s.v > max) max = s.v;
+  }
+  r.coverage = tot ? cov / tot : 0;
   r.avg = cov ? acc / cov : null; r.max = cov ? max : null;
   r.exposure = r.avg != null ? r.avg * r.dur / 60 : null; // µg/m³ × minutes
+  r.parts = cov ? {base: accBase / cov, road: accRoad / accBase, time: acc / accRoad, roadShare: roadLen / tot,
+    liveTraffic: liveLen > 0, congestion: liveLen ? cAcc / liveLen : null, todKey: todLabel(now)} : null;
 }
-function choose(cands, live) {
+function traffic(s, t) { return s.tm != null ? s.tm * todMult(t) / todMult(Date.now()) : todMult(t); }
+function segValue(s, T0, ctx) {
+  if (s.base == null) return null;
+  const t = T0 + s.tau * 1000;
+  return s.base * (1 + s.inc * traffic(s, t)) * ctx.model.trend(t);
+}
+function exposureAt(r, T0, ctx) {
+  let acc = 0, cov = 0;
+  for (const s of r.segs) { const v = segValue(s, T0, ctx); if (v == null) continue; acc += v * s.L; cov += s.L; }
+  return cov ? acc / cov * r.dur / 60 : null;
+}
+function bestTime(r, ctx) { // best departure in the next 6 hours for this route
+  if (r.exposure == null || !ctx.model.ok) return null;
+  const now = Date.now(), opts = [{t: now, e: r.exposure}], h0 = Math.ceil(now / 3600e3) * 3600e3;
+  for (let k = 0; k < 6; k++) { const e = exposureAt(r, h0 + k * 3600e3, ctx); if (e != null) opts.push({t: h0 + k * 3600e3, e}); }
+  const best = opts.reduce((a, b) => b.e < a.e ? b : a);
+  return {t: best.t, save: (r.exposure - best.e) / r.exposure, isNow: best.t === now};
+}
+function prefilter(cands) {
   cands.sort((a, b) => a.dur - b.dur);
-  const fastest = cands[0];
-  const ok = cands.filter(r => r.dur <= fastest.dur * 1.4 + 120);
-  const uniq = [];
+  const ok = cands.filter(r => r.dur <= cands[0].dur * 1.4 + 120), uniq = [];
   for (const r of ok) if (!uniq.some(u => overlap(r, u) > 0.85 && overlap(u, r) > 0.85)) uniq.push(r);
-  uniq.forEach(r => score(r, live));
+  return uniq;
+}
+function choose(uniq, live, ctx) {
+  const fastest = uniq[0];
+  uniq.forEach(r => score(r, live, ctx));
   const byExp = [...uniq].sort((a, b) => (a.exposure ?? Infinity) - (b.exposure ?? Infinity) || a.dur - b.dur);
   const pick = [byExp[0]];
   if (!pick.includes(fastest)) pick.push(fastest);
@@ -581,12 +837,17 @@ function choose(cands, live) {
   return pick.sort((a, b) => (b.isRec - a.isRec) || ((a.exposure ?? Infinity) - (b.exposure ?? Infinity)) || a.dur - b.dur);
 }
 async function computeTrip(A, B, force) {
-  const D = dist(A, B);
-  const mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
-  const [c, a] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force)]);
+  const D = dist(A, B), mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
+  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force), loadWeather(mid, force), loadRoads()]);
   if (c.status === 'rejected') throw c.reason;
   if (a.status === 'rejected') state.airError = true;
-  return {routes: choose(c.value, a.status === 'fulfilled' ? liveStations() : []), airOk: a.status === 'fulfilled'};
+  const model = w.status === 'fulfilled' ? buildModel(w.value) : flatModel;
+  const wind = model.windFrom != null ? {from: model.windFrom, kmh: model.windKmh} : null;
+  const uniq = prefilter(c.value);
+  const tr = state.ttKey ? await loadTraffic(uniq).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};
+  const ctx = {model, wind, trafficLive: tr.ok};
+  const routes = choose(uniq, a.status === 'fulfilled' ? liveStations() : [], ctx);
+  return {routes, airOk: a.status === 'fulfilled', ctx, traffic: tr, roadsOk: inRoadArea(mid), best: bestTime(routes[0], ctx)};
 }
 
 /* ================= map ================= */
@@ -600,6 +861,14 @@ const isPhone = () => matchMedia('(max-width:720px)').matches;
 L.control.zoom({position: 'topright'}).addTo(map);
 if (isPhone()) map.attributionControl.setPosition('topleft');
 const stationLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map);
+const WindCtl = L.Control.extend({onAdd() { const d = L.DomUtil.create('div', 'wind-ctl'); d.hidden = true; return d; }});
+const windCtl = new WindCtl({position: 'topright'}).addTo(map);
+function renderWind() {
+  const el = windCtl.getContainer(), m = state.model;
+  if (!m || m.windFrom == null) { el.hidden = true; return; }
+  el.hidden = false; el.title = windText(m);
+  el.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${(m.windFrom + 180) % 360}deg)"><path d="M12 2l6 10h-4v10h-4V12H6z" fill="currentColor"/></svg>${Math.round(m.windKmh)}<small>${state.lang === 'th' ? 'กม./ชม.' : 'km/h'}</small>`;
+}
 const ll = p => [p.lat, p.lon];
 const icon = (html) => L.divIcon({className: '', html, iconSize: null});
 
@@ -674,7 +943,7 @@ function applyLang() {
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   if (state.from.type === 'gps') $('#fromInput').value = '';
   else if (state.from.name === '__saved') $('#fromInput').value = t('savedLoc');
-  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes();
+  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT();
   document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
 }
 
@@ -708,7 +977,7 @@ function toast(text) {
 function renderHere() {
   const el = $('#here'), live = liveStations();
   if (!state.gps || !live.length || state.routes.length) { el.hidden = true; return; }
-  const v = pmAt(state.gps, live);
+  const v = pmAt(state.gps, live, state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null);
   if (v == null) { el.hidden = true; return; }
   const i = lvIdx(v);
   el.hidden = false;
@@ -734,29 +1003,46 @@ function barGradient(r) {
   }
   return `linear-gradient(90deg, ${stops.join(',')})`;
 }
+const pct = x => { const v = Math.abs(x * 100); return v < 10 ? v.toFixed(1) : Math.round(v); };
+const signPct = x => (x >= 0 ? '+' : '−') + pct(x) + '%';
+function detailHTML(r) {
+  const P = r.parts; if (!P) return '';
+  const tr = state.trip;
+  const trafficLine = !tr?.roadsOk ? t('dNoRoads') : P.liveTraffic ? t('dTrafficLive', {p: Math.round(P.congestion * 100)}) : t('dTrafficTod', {lvl: t(P.todKey)});
+  const row = (k, v, sub) => `<div class="dl"><div>${esc(k)}${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div><span>${v}</span></div>`;
+  return row(t('dBase'), `${f1(P.base)} µg/m³`) +
+    row(t('dRoad'), signPct(P.road - 1), `${t('dRoadSub', {p: Math.round(P.roadShare * 100)})} · ${trafficLine}`) +
+    row(t('dTime'), tr?.ctx.model.ok ? signPct(P.time - 1) : '—') +
+    `<div class="dl tot"><div>${esc(t('dTotal'))}</div><span>${f1(r.avg)} µg/m³</span></div>`;
+}
 function renderRoutes() {
   const box = $('#routes'), note = $('#note');
   box.innerHTML = ''; note.hidden = true;
-  renderAlert();
+  renderAlert(); renderOutlook();
   if (!state.routes.length) return;
   const fast = state.routes.find(r => r.isFast) || state.routes[0];
   const walkIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-3 4 1 2 3h3M10 9l-1 6"/></svg>';
   state.routes.forEach((r, i) => {
-    const b = document.createElement('button');
+    const b = document.createElement('div');
     b.className = 'route' + (i === state.sel ? ' sel' : '');
+    b.tabIndex = 0; b.setAttribute('role', 'button');
     b.onclick = () => select(i);
+    b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); select(i); } };
     const d = fmtDur(r.dur), cmp = cmpText(r, fast);
     const arrive = hhmm(new Date(Date.now() + r.dur * 1000));
     const tags = (r.isClean ? `<span class="tag clean">${esc(t('tagClean'))}</span>` : '') + (r.isFast ? `<span class="tag fast">${esc(t('tagFast'))}</span>` : '');
-    let pm = '';
+    let pm = '', more = '';
     if (r.avg != null) {
-      const i2 = lvIdx(r.avg);
-      pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³ ${esc(t('avg'))}</span><span>${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
+      const i2 = lvIdx(r.avg), open = state.open.has(i);
+      pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³</span><span>${esc(t('expected'))} · ${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
+      more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${detailHTML(r)}</div>` : ''}`;
     }
     b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags">${tags}</div></div>
       <div class="r-meta">${walkIc}${esc(t('walk'))} · ${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}</div>
       ${pm}<div class="r-bar" style="background:${barGradient(r)}"></div>
-      <div class="r-cmp${cmp.good ? ' good' : ''}">${esc(cmp.s)}</div>`;
+      <div class="r-cmp${cmp.good ? ' good' : ''}">${esc(cmp.s)}</div>${more}`;
+    const mb = b.querySelector('.more');
+    if (mb) mb.onclick = e => { e.stopPropagation(); state.open.has(i) ? state.open.delete(i) : state.open.add(i); renderRoutes(); };
     box.appendChild(b);
   });
   const notes = [];
@@ -768,7 +1054,42 @@ function renderRoutes() {
     const ex = scored.map(r => r.exposure), mx = Math.max(...ex), mn = Math.min(...ex);
     if ((mx - mn) / mx < 0.03) notes.push(t('similarNote'));
   }
+  if (state.trip?.traffic.reason === 'badkey') notes.push(t('ttBadRoute'));
+  if (state.trip && !state.trip.ctx.model.ok) notes.push(t('noWeather'));
   if (notes.length) { note.hidden = false; note.textContent = notes.join(' '); }
+}
+const dirName = deg => I[state.lang].dirs[Math.round(deg / 45) % 8];
+function windText(m) {
+  if (m.windFrom == null) return '';
+  return m.windKmh < 2 ? t('calm') : t('windLine', {dir: dirName(m.windFrom), v: Math.round(m.windKmh)});
+}
+function renderOutlook() {
+  const el = $('#outlook'), tr = state.trip;
+  if (!tr || !state.routes.length || !tr.ctx.model.ok) { el.hidden = true; return; }
+  const m = tr.ctx.model, now = Date.now(), ch = m.trend(now + 3 * 3600e3) - 1;
+  const trendLine = Math.abs(ch) < 0.03 ? t('flat3') : t('trend3', {dir: t(ch > 0 ? 'up' : 'down'), p: pct(ch)});
+  const b = tr.best;
+  const bestLine = !b ? '' : (b.isNow || b.save < 0.05) ? t('bestNow') : t('bestLater', {time: hhmm(new Date(b.t)), p: pct(b.save)});
+  const buildUp = (m.s0 ?? 0) >= 0.7 ? 'buildUp' : ch > 0.15 ? 'buildRise' : '';
+  const arrow = m.windFrom != null ? `<svg class="warrow" viewBox="0 0 24 24" style="transform:rotate(${(m.windFrom + 180) % 360}deg)"><path d="M12 2l6 10h-4v10h-4V12H6z" fill="currentColor"/></svg>` : '';
+  const row = (k, v) => v == null ? '' : `<div class="dl"><div>${esc(k)}</div><span>${v}</span></div>`;
+  const open = state.open.has('out');
+  el.hidden = false;
+  el.innerHTML = `<div class="o-head"><b>${esc(t('outTitle'))}</b>${arrow}<span class="o-wind">${esc(windText(m))}</span></div>
+    <div class="o-line${ch > 0.03 ? ' up' : ''}">${esc(trendLine)}</div>
+    ${buildUp ? `<div class="o-warn">${esc(t(buildUp))}</div>` : ''}
+    ${bestLine ? `<div class="o-best">${esc(bestLine)}</div>` : ''}
+    <button class="more" id="outMore">${esc(t(open ? 'hide' : 'details'))}</button>
+    ${open ? `<div class="r-detail">
+      ${row(t('oPressure'), m.pressure != null ? `${Math.round(m.pressure)} hPa${m.pTend != null ? ` <small>(${esc(t('oTend', {v: (m.pTend >= 0 ? '+' : '') + m.pTend.toFixed(1)}))})</small>` : ''}` : null)}
+      ${row(t('oHumidity'), m.rh != null ? `${Math.round(m.rh)}%` : null)}
+      ${row(t('oTemp'), m.temp != null ? `${Math.round(m.temp)} °C` : null)}
+      ${row(t('oBlh'), m.blh != null ? `${Math.round(m.blh)} m` : null)}
+      ${row(t('oStag'), m.s0 != null ? `${Math.round(m.s0 * 100)}/100` : null)}
+      ${row(t('oNo2'), m.no2 != null ? `${f1(m.no2)} µg/m³` : null)}
+      ${row(t('oCo'), m.co != null ? `${Math.round(m.co)} µg/m³` : null)}
+      <p class="sub">${esc(t('oSrc'))}</p></div>` : ''}`;
+  $('#outMore').onclick = () => { state.open.has('out') ? state.open.delete('out') : state.open.add('out'); renderOutlook(); };
 }
 function renderAlert() {
   const el = $('#alert'), r = state.routes[state.sel];
@@ -807,7 +1128,7 @@ async function route() {
     try { A = await locate(); } catch { if (seq === routeSeq) { showMsg(t('gpsFail'), 'warn'); $('#fromInput').focus(); } return; }
   }
   const B = state.to;
-  state.routes = []; renderRoutes(); routeLayer.clearLayers(); drawPins();
+  state.routes = []; state.trip = null; renderRoutes(); routeLayer.clearLayers(); drawPins();
   if (dist(A, B) < 40) { showMsg(t('samePlace'), 'warn'); return; }
   if (dist(A, B) > MAX_WALK_KM * 1000) { showMsg(t('tooFar', {km: MAX_WALK_KM}), 'warn'); fit([A, B]); return; }
   showMsg(t('routing'));
@@ -815,12 +1136,13 @@ async function route() {
   $('#here').hidden = true;
   fit([A, B]);
   try {
-    const {routes} = await computeTrip(A, B, false);
+    const res = await computeTrip(A, B, false);
     if (seq !== routeSeq) return;
-    state.routes = routes; state.sel = 0;
+    state.routes = res.routes; state.sel = 0; state.trip = res; state.open.clear();
+    if (res.ctx.model.ok) { state.model = res.ctx.model; renderWind(); }
     showMsg('');
     renderStatus(); renderRoutes(); drawStations(); drawRoutes();
-    fit(routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]]));
+    fit(res.routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]]));
     $('#scroll').scrollTop = 0;
     if (isPhone()) $('#panel').classList.remove('collapsed');
   } catch (e) {
@@ -911,7 +1233,7 @@ $('#gpsBtn').onclick = async () => {
   catch { showMsg(t('gpsFail'), 'warn'); }
 };
 $('#clearTo').onclick = () => {
-  state.to = null; state.routes = []; $('#toInput').value = ''; $('#clearTo').hidden = true; $('#hint').hidden = false;
+  state.to = null; state.routes = []; state.trip = null; $('#toInput').value = ''; $('#clearTo').hidden = true; $('#hint').hidden = false;
   routeLayer.clearLayers(); drawPins(); renderRoutes(); renderHere(); showMsg(''); $('#toInput').focus();
 };
 $('#grab').onclick = () => $('#panel').classList.toggle('collapsed');
@@ -920,6 +1242,8 @@ $('#grab').onclick = () => $('#panel').classList.toggle('collapsed');
 async function refreshAll(force) {
   const center = state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
   renderStatus(true);
+  loadRoads();
+  loadWeather(center, force).then(W => { const m = buildModel(W); if (m.ok) { state.model = m; renderWind(); renderHere(); } }).catch(() => {});
   try {
     await ensureAir([{p: center, r: 30000}], force);
   } catch { state.airError = true; }
@@ -936,7 +1260,7 @@ function openSettings() {
   $('#notifOn').checked = state.notify.on;
   $('#notifTime').value = state.notify.time;
   $('#onlyHigh').checked = state.notify.onlyHigh;
-  renderSaved(); dlg.showModal();
+  renderSaved(); renderTT(); dlg.showModal();
 }
 $('#bellBtn').onclick = openSettings;
 function onThrChange() { persist(); renderRoutes(); }
@@ -963,6 +1287,21 @@ $('#notifOn').addEventListener('change', async e => {
   state.notify.on = e.target.checked; persist(); renderSaved();
 });
 $('#testNow').onclick = () => runCheck(true);
+function renderTT(msg) {
+  const st = $('#ttStatus'); if (!st) return;
+  st.textContent = msg || (state.ttKey ? t('ttOk') : t('ttNone'));
+  $('#ttClear').hidden = !state.ttKey;
+}
+$('#ttSave').onclick = async () => {
+  const key = $('#ttKey').value.trim(); if (!key) return;
+  renderTT(t('ttTesting'));
+  try {
+    await ttFetch({lat: 13.7466, lon: 100.5396}, key);
+    state.ttKey = key; localStorage.setItem('maet.tt', key); tt.clear(); $('#ttKey').value = ''; renderTT(t('ttOk'));
+    if (state.to && state.routes.length) route();
+  } catch (e) { renderTT(e.badkey ? t('ttBad') : t('ttErr')); }
+};
+$('#ttClear').onclick = () => { state.ttKey = ''; localStorage.removeItem('maet.tt'); tt.clear(); renderTT(); if (state.to && state.routes.length) route(); };
 
 let swReg = null;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)))
@@ -983,7 +1322,7 @@ async function runCheck(manual) {
   if (!trip) { toast(t('needTrip')); return; }
   if (manual) toast(t('checking'));
   try {
-    const {routes, airOk} = await computeTrip(trip.from, trip.to, true);
+    const {routes, airOk, best: bt} = await computeTrip(trip.from, trip.to, true);
     renderStatus(); drawStations();
     const best = routes.find(r => r.isRec) || routes[0];
     const dur = fmtDur(best.dur).s, dest = trip.to.name;
@@ -993,6 +1332,7 @@ async function runCheck(manual) {
       high = best.max > thr();
       const i = lvIdx(best.max);
       body = t(high ? 'nHigh' : 'nOk', {max: f1(best.max), level: lvName(i), thr: thr(), dur});
+      if (bt && !bt.isNow && bt.save >= 0.05) body += t('nBest', {time: hhmm(new Date(bt.t)), p: pct(bt.save)});
     }
     if (!manual && state.notify.onlyHigh && !high) return;
     const title = t('nTitle', {dest});
