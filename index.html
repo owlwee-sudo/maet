@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>maet · เดินเลี่ยงฝุ่น PM2.5</title>
+<meta name="theme-color" content="#0f2228">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#0f2228; --ink2:#38494f; --muted:#68797e; --line:rgba(15,34,40,.10);
+  --panel:rgba(255,255,255,.90); --card:#fff; --soft:#eef2f3;
+  --accent:#0b7a75; --accent-soft:#e2f2f0; --blue:#1a73e8; --red:#e5484d;
+  --shadow:0 12px 32px rgba(15,34,40,.16), 0 1px 3px rgba(15,34,40,.08);
+  font-family:'Anuphan', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;color:var(--ink);background:#e7ecee;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#map{position:fixed;inset:0}
+.leaflet-container{font-family:inherit;background:#e7ecee}
+.leaflet-tile-pane{filter:saturate(.45) brightness(1.05) contrast(.95)}
+.leaflet-popup-content{margin:10px 14px;font-size:13px;line-height:1.5}
+.leaflet-control-attribution{font-size:10px}
+
+/* ---------- panel ---------- */
+#panel{position:fixed;top:16px;left:16px;width:392px;max-height:calc(100% - 32px);display:flex;flex-direction:column;
+  background:var(--panel);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-radius:22px;box-shadow:var(--shadow);z-index:1001;overflow:hidden}
+.grab{display:none}
+.scroll{overflow:auto;padding:16px 16px 18px;overscroll-behavior:contain}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:24px;letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.head-actions{display:flex;gap:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tagline{margin:2px 0 14px;color:var(--muted);font-size:14px}
+
+.trip{position:relative;background:var(--soft);border-radius:16px;padding:4px 6px 4px 14px}
+.trip .row{display:flex;align-items:center;gap:10px;min-height:46px}
+.trip .sep{height:1px;background:var(--line);margin-left:22px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot.from{background:var(--blue);box-shadow:0 0 0 3px rgba(26,115,232,.2)}
+.dot.to{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.2)}
+.trip .link{position:absolute;left:19px;top:33px;height:24px;border-left:2px dotted #b6c1c4}
+.trip input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:8px 0;outline:none}
+#fromInput::placeholder{color:var(--blue);opacity:1;font-weight:500}
+#fromInput.typed::placeholder{color:var(--muted);font-weight:400}
+.mini{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none}
+.mini:hover{background:rgba(15,34,40,.06)}
+.mini svg{width:18px;height:18px}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 4px 0}
+
+.suggest{list-style:none;margin:6px 0 0;padding:4px;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(15,34,40,.12);border:1px solid var(--line)}
+.suggest li{padding:9px 10px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.suggest li:hover,.suggest li.active{background:var(--soft)}
+.suggest li .s-ic{width:26px;height:26px;border-radius:50%;background:#fde8e8;color:var(--red);display:grid;place-items:center;flex:none;margin-top:1px}
+.suggest li .s-ic svg{width:14px;height:14px}
+.suggest .s-name{font-weight:600;font-size:14.5px;line-height:1.3}
+.suggest .s-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
+.suggest .s-msg{padding:10px;color:var(--muted);font-size:13.5px;cursor:default}
+.suggest .s-msg:hover{background:none}
+
+.status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:12px 2px 0}
+.status .live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);flex:none}
+.status .live.off{background:#c2c9cb;box-shadow:none}
+.status .live.warn{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.status button{margin-left:auto;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:2px 4px}
+.msg{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;background:var(--soft);color:var(--ink2);display:flex;gap:8px;align-items:center}
+.msg.warn{background:#fff4e0}
+.msg.err{background:#fde8e8}
+.msg button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12.5px}
+
+.here{margin:12px 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.here .num{font-weight:700;font-size:18px}
+
+.alert{margin:12px 0 0;display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c)}
+.alert.high{background:color-mix(in srgb, var(--c) 16%, #fff)}
+.alert .al-ic{width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:700;flex:none;color:var(--ink)}
+.alert b{font-size:14.5px}
+.alert p{margin:3px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.alert .adv{color:var(--ink)}
+.alert .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:13px;margin-top:6px}
+
+.routes{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.route{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:#fff;border:2px solid transparent;border-radius:18px;padding:13px 15px;box-shadow:0 1px 3px rgba(15,34,40,.08)}
+.route:focus-visible{outline:3px solid rgba(11,122,117,.35)}
+.route.sel{border-color:var(--ink)}
+.r-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.r-time{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.r-time small{font-size:15px;font-weight:600;margin-left:3px}
+.r-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.clean{background:var(--accent);color:#fff}
+.tag.fast{background:#e8eefc;color:#1d4ed8}
+.r-meta{color:var(--muted);font-size:13.5px;margin-top:3px;display:flex;align-items:center;gap:5px}
+.r-meta svg{width:14px;height:14px}
+.r-pm{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:13px}
+.pm-chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb, var(--c) 24%, #fff);border:1px solid color-mix(in srgb, var(--c) 70%, #000 0%);border-radius:999px;padding:3px 10px 3px 6px}
+.pm-chip i{width:12px;height:12px;border-radius:50%;background:var(--c);display:block}
+.pm-chip b{font-size:15px}
+.pm-sub{color:var(--muted)}
+.r-bar{height:7px;border-radius:99px;margin-top:10px;background:#dfe5e6}
+.r-cmp{margin-top:8px;font-size:13px;color:var(--ink2)}
+.r-cmp.good{color:var(--accent);font-weight:600}
+.note{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.skel{height:118px;border-radius:18px;background:linear-gradient(90deg,#eef2f3 0%,#f7f9f9 50%,#eef2f3 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.legend{margin-top:16px}
+.legend h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.lg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.lg div{font-size:10.5px;line-height:1.25;color:var(--ink2)}
+.lg span{display:block;height:6px;border-radius:3px;background:var(--c);margin-bottom:4px}
+.about{margin-top:14px;font-size:12.5px;color:var(--ink2);line-height:1.55}
+.about summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:12.5px}
+.about p{margin:6px 0}
+.about a{color:var(--accent)}
+
+/* ---------- map markers ---------- */
+.st{transform:translate(-50%,-50%);min-width:28px;height:22px;padding:0 6px;border-radius:11px;background:var(--c);color:var(--ink);
+  font:600 11.5px/18px 'Anuphan',system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);white-space:nowrap}
+.bubble{transform:translate(-50%,-50%);background:#fff;color:var(--ink);border-radius:12px;padding:5px 10px;font:600 13.5px/1.25 'Anuphan',system-ui,sans-serif;
+  box-shadow:0 3px 12px rgba(0,0,0,.22);white-space:nowrap;display:flex;align-items:center;gap:7px;cursor:pointer}
+.bubble i{width:10px;height:10px;border-radius:50%;background:var(--c);display:block;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.bubble.sel{background:var(--ink);color:#fff;font-size:15px;padding:7px 12px}
+.bubble small{font-weight:500;opacity:.8;font-size:12px}
+.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 7px rgba(26,115,232,.18),0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
+.startpin{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.endpin{transform:translate(-50%,-100%);width:30px;height:40px}
+
+/* ---------- dialog ---------- */
+dialog{border:0;padding:0;border-radius:22px;box-shadow:var(--shadow);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}
+dialog::backdrop{background:rgba(15,34,40,.35)}
+.sheet{padding:18px 18px 20px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet h2{margin:0;font-size:19px}
+.sheet h3{margin:18px 0 8px;font-size:14.5px}
+.small{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative}
+.opt:has(input[type=radio]:checked){border-color:var(--ink);background:var(--soft)}
+.opt input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.opt .v{font-weight:700;font-size:18px}
+.opt .l{font-size:12px;color:var(--ink2);line-height:1.3}
+.opt input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700;font-size:16px;background:#fff}
+.switch,.check{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:8px 0;cursor:pointer}
+.switch input,.check input{width:20px;height:20px;accent-color:var(--accent)}
+.timefield{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:8px 0}
+.timefield input{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px}
+.saved{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.saved b{display:block;margin:2px 0 6px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);width:100%;padding:11px 14px;font-size:15px;margin-top:10px}
+
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:var(--ink);color:#fff;border-radius:16px;padding:11px 16px;font-size:14px;
+  max-width:min(520px,calc(100% - 24px));box-shadow:var(--shadow);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+/* ---------- phone ---------- */
+@media (max-width:720px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:57%;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  #panel.collapsed{max-height:176px}
+  .grab{display:block;border:0;background:none;padding:8px 0 0;width:100%}
+  .grab span{display:block;margin:0 auto;width:40px;height:5px;border-radius:3px;background:#c4cdd0}
+  .scroll{padding-top:6px}
+  .leaflet-top.leaflet-right{top:env(safe-area-inset-top)}
+}
+</style>
+</head>
+<body>
+<div id="map" aria-label="map"></div>
+
+<aside id="panel">
+  <button class="grab" id="grab" aria-label="expand"><span></span></button>
+  <div class="scroll" id="scroll">
+    <div class="head">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b7a75"/><path d="M7 12.5h12.5a3.5 3.5 0 1 0-3.4-4.3M7 17h17a3.5 3.5 0 1 1-3.4 4.3M7 21.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>maet</span>
+      </div>
+      <div class="head-actions">
+        <button class="pill" id="langBtn">EN</button>
+        <button class="icon-btn" id="bellBtn" data-t-aria="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="tagline" data-t="tagline"></p>
+
+    <div class="trip">
+      <span class="link"></span>
+      <div class="row">
+        <span class="dot from"></span>
+        <input id="fromInput" autocomplete="off" enterkeyhint="search" data-t-ph="myLoc">
+        <button class="mini" id="gpsBtn" data-t-aria="useGps">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+      </div>
+      <div class="sep"></div>
+      <div class="row">
+        <span class="dot to"></span>
+        <input id="toInput" autocomplete="off" enterkeyhint="search" data-t-ph="toPh">
+        <button class="mini" id="clearTo" hidden data-t-aria="clear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <ul class="suggest" id="suggest" hidden></ul>
+    <p class="hint" id="hint" data-t="searchHint"></p>
+
+    <div class="status" id="status"></div>
+    <div class="msg" id="msg" hidden></div>
+    <div class="here" id="here" hidden></div>
+    <div class="alert" id="alert" hidden></div>
+    <div class="routes" id="routes"></div>
+    <p class="note" id="note" hidden></p>
+
+    <div class="legend">
+      <h4 data-t="legendTitle"></h4>
+      <div class="lg" id="legend"></div>
+    </div>
+    <details class="about">
+      <summary data-t="about"></summary>
+      <div data-t-html="aboutBody"></div>
+    </details>
+  </div>
+</aside>
+
+<dialog id="settings">
+  <form method="dialog" class="sheet">
+    <div class="sheet-head">
+      <h2 data-t="settings"></h2>
+      <button class="icon-btn" value="close" data-t-aria="close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <h3 data-t="thrTitle"></h3>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="thr" value="general"><span class="v">37.5</span><span class="l" data-t="thrGeneral"></span></label>
+      <label class="opt"><input type="radio" name="thr" value="sensitive"><span class="v">25</span><span class="l" data-t="thrSensitive"></span></label>
+      <label class="opt"><input type="radio" name="thr" value="custom"><input id="thrCustom" type="number" min="5" max="200" step="0.5" inputmode="decimal"><span class="l" data-t="thrCustom"></span></label>
+    </div>
+    <p class="small" data-t="thrNote"></p>
+
+    <h3 data-t="notifTitle"></h3>
+    <label class="switch"><input type="checkbox" id="notifOn"><span data-t="notifOn"></span></label>
+    <label class="timefield"><span data-t="notifTime"></span><input type="time" id="notifTime"></label>
+    <label class="check"><input type="checkbox" id="onlyHigh"><span data-t="onlyHigh"></span></label>
+    <div class="saved">
+      <span data-t="tripLbl"></span>
+      <b id="savedTrip"></b>
+      <button type="button" class="btn" id="useTrip" data-t="useTrip"></button>
+    </div>
+    <button type="button" class="btn primary" id="testNow" data-t="testNow"></button>
+    <p class="small" data-t="notifNote"></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ================= config ================= */
+const A4T = 'https://air4thai.com/forweb/';                                   // Air4Thai (Pollution Control Dept)
+const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'; // FOSSGIS OSRM, foot profile
+const PHOTON = 'https://photon.komoot.io/api/';
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const IDW_RADIUS = 10000;   // m: only stations this close count for a point
+const FRESH_HOURS = 3;      // readings older than this (vs newest) are dropped
+const MAX_WALK_KM = 25;
+const BKK = {lat: 13.7466, lon: 100.5480};
+const TH_BBOX = '97.3,5.6,105.7,20.5';
+
+/* ================= state ================= */
+const saved = (() => { try { return JSON.parse(localStorage.getItem('maet') || '{}'); } catch { return {}; } })();
+const state = {
+  lang: saved.lang || 'th',
+  thrMode: saved.thrMode || 'general',
+  thrCustom: saved.thrCustom ?? 30,
+  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: ''}, saved.notify),
+  stations: [], readings: new Map(), readingsAt: 0, airError: false,
+  gps: null, from: {type: 'gps'}, to: null,
+  routes: [], sel: 0,
+};
+const thr = () => state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
+function persist() {
+  localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify}));
+}
+
+/* ================= text ================= */
+const I = {
+th: {
+  tagline: 'เดินไปโรงเรียน เลี่ยงฝุ่น PM2.5',
+  myLoc: 'ตำแหน่งของฉัน', toPh: 'จะไปที่ไหน?', useGps: 'ใช้ตำแหน่ง GPS', clear: 'ล้าง',
+  searchHint: 'พิมพ์ชื่อเต็มจะหาเจอง่ายกว่า เช่น "สาธิต มศว ประสานมิตร"',
+  searching: 'กำลังค้นหา…', noResults: 'ไม่พบสถานที่ ลองพิมพ์ชื่อเต็ม เว้นวรรคระหว่างคำ แล้วกด Enter',
+  searchFail: 'ค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
+  locating: 'กำลังหาตำแหน่งของคุณ…', gpsFail: 'ใช้ GPS ไม่ได้ พิมพ์จุดเริ่มต้นในช่องแรกแทนได้',
+  loadingAir: 'กำลังโหลดค่าฝุ่นล่าสุด…', airLine: 'PM2.5 รายชั่วโมง {time} น. · {n} สถานี · Air4Thai',
+  airOld: 'ข้อมูลล่าสุดเมื่อ {time} น. (ยังไม่อัปเดต)', airFail: 'โหลดค่าฝุ่นไม่ได้', refresh: 'รีเฟรช', retry: 'ลองใหม่',
+  routing: 'กำลังหาเส้นทางเดินและคำนวณฝุ่น…', routeFail: 'หาเส้นทางเดินไม่ได้ ลองใหม่อีกครั้ง',
+  tooFar: 'ไกลเกิน {km} กม. สำหรับการเดิน', samePlace: 'จุดเริ่มต้นกับปลายทางอยู่ที่เดียวกัน',
+  min: 'นาที', hr: 'ชม.', km: 'กม.', m: 'ม.', arrive: 'ถึง {time} น.', walk: 'เดิน',
+  avg: 'เฉลี่ย', max: 'สูงสุด {v}',
+  tagClean: 'ฝุ่นน้อยสุด', tagFast: 'เร็วสุด',
+  cmpFastest: 'ทางที่เร็วที่สุด', cmpLess: 'ได้รับฝุ่นน้อยกว่าทางเร็วสุด {p}%', cmpMore: 'ได้รับฝุ่นมากกว่าทางเร็วสุด {p}%',
+  cmpSame: 'ได้รับฝุ่นพอๆ กับทางเร็วสุด', slower: 'ช้ากว่า {n} นาที',
+  similarNote: 'วันนี้ค่าฝุ่นตามแต่ละเส้นทางต่างกันไม่ถึง 3% เลือกทางที่สะดวกได้เลย',
+  oneRoute: 'บริเวณนี้มีเส้นทางเดินที่เหมาะสมเพียงเส้นทางเดียว',
+  noCoverage: 'ไม่มีสถานีวัดฝุ่นในระยะ 10 กม. จากเส้นทางนี้ จึงประเมินค่าฝุ่นไม่ได้',
+  partCoverage: 'บางช่วงของเส้นทางไม่มีสถานีวัดในระยะ 10 กม. (เส้นสีเทา)',
+  alertTitle: 'ฝุ่นบนเส้นทางเกินระดับเตือนของคุณ', alertBody: 'จุดที่สูงสุด {max} µg/m³ ({level}) · ระดับเตือน {thr}',
+  okTitle: 'ฝุ่นบนเส้นทางไม่เกินระดับเตือน', okBody: 'จุดที่สูงสุด {max} µg/m³ ({level}) · ระดับเตือน {thr}',
+  changeThr: 'เปลี่ยนระดับเตือน',
+  advPersonal: 'ค่านี้ยังอยู่ในเกณฑ์ของกรมควบคุมมลพิษ แต่สูงกว่าระดับที่คุณตั้งไว้ ถ้าคุณไวต่อฝุ่น ให้ใส่หน้ากากกันฝุ่น และเลือกทางที่ฝุ่นน้อยสุด',
+  hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
+  legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
+  about: 'ข้อมูลมาจากไหน',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่:</b> © OpenStreetMap contributors</p>',
+  settings: 'ตั้งค่าการแจ้งเตือน', close: 'ปิด',
+  thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
+  thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
+  notifTitle: 'แจ้งเตือนก่อนออกจากบ้าน', notifOn: 'แจ้งเตือนทุกวัน', notifTime: 'เวลา',
+  onlyHigh: 'แจ้งเฉพาะวันที่ฝุ่นเกินระดับเตือน', tripLbl: 'เส้นทางที่ใช้แจ้งเตือน',
+  tripNone: 'ยังไม่มี ค้นหาเส้นทางก่อน แล้วกด "ใช้เส้นทางปัจจุบัน"', useTrip: 'ใช้เส้นทางปัจจุบัน',
+  testNow: 'ทดสอบแจ้งเตือนตอนนี้',
+  notifNote: 'การแจ้งเตือนทำงานเมื่อเปิดหน้านี้ค้างไว้ในเบราว์เซอร์ (คอมพิวเตอร์ หรือ Chrome บน Android) iPhone ยังไม่รองรับในเดโมนี้',
+  notifDenied: 'เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน เปิดได้ในการตั้งค่าเว็บไซต์ของเบราว์เซอร์',
+  notifUnsupported: 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน', needTrip: 'ค้นหาเส้นทางก่อน แล้วค่อยทดสอบแจ้งเตือน',
+  checking: 'กำลังเช็กค่าฝุ่นล่าสุด…', savedLoc: 'ตำแหน่งที่บันทึก',
+  nTitle: 'maet · ฝุ่นวันนี้ ไป {dest}',
+  nHigh: '⚠️ PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) เกินระดับเตือน {thr} · ทางแนะนำ {dur} · ใส่หน้ากากกันฝุ่น',
+  nOk: 'PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) ไม่เกินระดับเตือน {thr} · ทางแนะนำ {dur}',
+  nNoData: 'ยังโหลดค่าฝุ่นไม่ได้ · ทางเดิน {dur}',
+},
+en: {
+  tagline: 'Walk to school, dodge the PM2.5',
+  myLoc: 'My location', toPh: 'Where to?', useGps: 'Use GPS location', clear: 'Clear',
+  searchHint: 'Full names work best, e.g. "Srinakharinwirot"',
+  searching: 'Searching…', noResults: 'No places found. Try the full name with spaces, then press Enter',
+  searchFail: 'Search failed. Check the internet and try again',
+  locating: 'Finding your location…', gpsFail: 'GPS is not available. Type a starting point in the first box instead',
+  loadingAir: 'Loading latest PM2.5…', airLine: 'Hourly PM2.5 {time} · {n} stations · Air4Thai',
+  airOld: 'Latest data from {time} (not updated yet)', airFail: 'Could not load PM2.5 data', refresh: 'Refresh', retry: 'Retry',
+  routing: 'Finding walking routes and dust levels…', routeFail: 'Could not find a walking route. Try again',
+  tooFar: 'Further than {km} km — too far to walk', samePlace: 'Start and destination are the same place',
+  min: 'min', hr: 'h', km: 'km', m: 'm', arrive: 'arrive {time}', walk: 'Walk',
+  avg: 'avg', max: 'max {v}',
+  tagClean: 'Least dust', tagFast: 'Fastest',
+  cmpFastest: 'Fastest route', cmpLess: '{p}% less dust than the fastest route', cmpMore: '{p}% more dust than the fastest route',
+  cmpSame: 'About the same dust as the fastest route', slower: '{n} min slower',
+  similarNote: 'Today the routes differ by less than 3% in dust. Pick whichever is easiest.',
+  oneRoute: 'Only one sensible walking route around here.',
+  noCoverage: 'No monitoring station within 10 km of this route, so dust cannot be estimated.',
+  partCoverage: 'Parts of the route have no station within 10 km (grey line).',
+  alertTitle: 'Dust on this route is above your warning level', alertBody: 'Highest point {max} µg/m³ ({level}) · your level {thr}',
+  okTitle: 'Dust on this route is below your warning level', okBody: 'Highest point {max} µg/m³ ({level}) · your level {thr}',
+  changeThr: 'Change warning level',
+  advPersonal: 'Still within the official scale, but above the level you set. If dust bothers you, wear a dust mask and take the least-dust route.',
+  hereNow: 'Near you now', estimated: 'estimated from nearby stations',
+  legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
+  about: 'Where the data comes from',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map:</b> © OpenStreetMap contributors</p>',
+  settings: 'Alert settings', close: 'Close',
+  thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
+  thrNote: 'The app warns when any point on your route is above this level.',
+  notifTitle: 'Alert before leaving home', notifOn: 'Alert me every day', notifTime: 'Time',
+  onlyHigh: 'Only on days above my warning level', tripLbl: 'Trip used for alerts',
+  tripNone: 'None yet — search a route, then tap "Use current trip"', useTrip: 'Use current trip',
+  testNow: 'Test the alert now',
+  notifNote: 'Alerts work while this page stays open in the browser (computer, or Chrome on Android). iPhone is not supported in this demo.',
+  notifDenied: 'The browser blocked notifications. Allow them in the browser site settings.',
+  notifUnsupported: 'This browser does not support notifications', needTrip: 'Search a route first, then test the alert',
+  checking: 'Checking latest PM2.5…', savedLoc: 'Saved location',
+  nTitle: 'maet · Dust today to {dest}',
+  nHigh: '⚠️ PM2.5 on route up to {max} µg/m³ ({level}), above your level {thr} · best route {dur} · wear a dust mask',
+  nOk: 'PM2.5 on route up to {max} µg/m³ ({level}), below your level {thr} · best route {dur}',
+  nNoData: 'Could not load PM2.5 yet · walk {dur}',
+}};
+const t = (k, v = {}) => String(I[state.lang][k] ?? I.th[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+
+const LV = [
+  {max: 15,   c: '#3BCCFF', th: 'ดีมาก', en: 'Very good', r: '0–15'},
+  {max: 25,   c: '#92D050', th: 'ดี', en: 'Good', r: '15.1–25'},
+  {max: 37.5, c: '#FFE500', th: 'ปานกลาง', en: 'Moderate', r: '25.1–37.5'},
+  {max: 75,   c: '#FFA200', th: 'เริ่มมีผลกระทบต่อสุขภาพ', en: 'Starting to affect health', r: '37.6–75'},
+  {max: Infinity, c: '#F04646', th: 'มีผลกระทบต่อสุขภาพ', en: 'Affects health', r: '> 75'},
+];
+const ADV = {
+  th: ['อากาศดีมาก เดินและทำกิจกรรมกลางแจ้งได้เต็มที่',
+       'อากาศดี เดินและทำกิจกรรมกลางแจ้งได้ตามปกติ',
+       'คนทั่วไปเดินได้ตามปกติ · กลุ่มเสี่ยง (หอบหืด ภูมิแพ้) ถ้าไอ หายใจลำบาก หรือแสบตา ให้ลดเวลาอยู่กลางแจ้ง',
+       'ลดเวลาอยู่กลางแจ้ง ใส่หน้ากากกันฝุ่น (เช่น N95) · ถ้าไอ แน่นหน้าอก หรือหายใจลำบาก ควรพบแพทย์',
+       'ทุกคนควรเลี่ยงการเดินกลางแจ้ง ถ้าจำเป็นให้ใส่หน้ากาก N95 และใช้เวลาให้น้อยที่สุด · ถ้ามีอาการควรพบแพทย์'],
+  en: ['Very good air — fine for walking and outdoor activity.',
+       'Good air — walk and play outside as usual.',
+       'Most people can walk as usual. Sensitive groups (asthma, allergies): cut outdoor time if you cough, feel short of breath or your eyes sting.',
+       'Spend less time outdoors and wear a dust mask (e.g. N95). See a doctor if you cough, feel chest tightness or struggle to breathe.',
+       'Everyone should avoid walking outdoors. If you must, wear an N95 mask and keep it short. See a doctor if you have symptoms.'],
+};
+const lvIdx = v => { const r = Math.round(v * 10) / 10; return LV.findIndex(l => r <= l.max); };
+const lvName = i => LV[i][state.lang];
+
+/* ================= helpers ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const hhmm = d => new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false}).format(d);
+const bkkDate = off => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(Date.now() + off * 864e5));
+function fmtDur(sec) {
+  const m = Math.max(1, Math.round(sec / 60));
+  if (m < 60) return {n: m, u: t('min'), s: `${m} ${t('min')}`};
+  const h = Math.floor(m / 60), r = m % 60;
+  return {n: `${h} ${t('hr')} ${r}`, u: t('min'), s: `${h} ${t('hr')} ${r} ${t('min')}`};
+}
+const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} ${t('m')}` : `${(m / 1000).toFixed(1)} ${t('km')}`;
+
+async function getJSON(url, ms = 15000) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {signal: ctl.signal});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+
+const R = 6371000, RAD = Math.PI / 180;
+function dist(a, b) { // equirectangular, fine for city distances
+  const x = (b.lon - a.lon) * RAD * Math.cos((a.lat + b.lat) / 2 * RAD), y = (b.lat - a.lat) * RAD;
+  return Math.hypot(x, y) * R;
+}
+function lineLen(c) { let s = 0; for (let i = 1; i < c.length; i++) s += dist(c[i - 1], c[i]); return s; }
+function sample(c, step) { // points every `step` metres along a polyline
+  const out = [c[0]]; let need = step;
+  for (let i = 1; i < c.length; i++) {
+    const a = c[i - 1], b = c[i], L = dist(a, b); let pos = 0;
+    while (L - pos >= need) { pos += need; const f = pos / L; out.push({lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f}); need = step; }
+    need -= (L - pos);
+  }
+  return out;
+}
+
+/* ================= air data ================= */
+async function loadStations() {
+  if (state.stations.length) return;
+  const d = await getJSON(A4T + 'getAQI_JSON.php', 20000);
+  state.stations = (d.stations || []).map(s => ({id: s.stationID, th: s.nameTH, en: s.nameEN, lat: +s.lat, lon: +s.long}))
+    .filter(s => isFinite(s.lat) && isFinite(s.lon) && s.lat !== 0);
+}
+async function loadReadings(ids, force) {
+  const stale = Date.now() - state.readingsAt > 10 * 60e3;
+  const need = ids.filter(id => force || stale || !state.readings.has(id));
+  if (!need.length) return;
+  const chunks = []; for (let i = 0; i < need.length; i += 40) chunks.push(need.slice(i, i + 40));
+  const s = bkkDate(-1), e = bkkDate(0);
+  const res = await Promise.all(chunks.map(ch =>
+    getJSON(`${A4T}getHistoryData.php?stationID=${ch.join(',')}&param=PM25&type=hr&sdate=${s}&edate=${e}&stime=00&etime=23`, 20000)));
+  for (const d of res) for (const st of (d.stations || [])) {
+    const rows = (st.data || []).map(r => ({v: parseFloat(r.PM25), t: r.DATETIMEDATA})).filter(r => isFinite(r.v) && r.v >= 0);
+    if (!rows.length) { state.readings.delete(st.stationID); continue; }
+    const last = rows[rows.length - 1];
+    state.readings.set(st.stationID, {v: last.v, t: new Date(last.t.replace(' ', 'T') + '+07:00')});
+  }
+  state.readingsAt = Date.now();
+}
+function liveStations() {
+  const all = [];
+  for (const s of state.stations) { const r = state.readings.get(s.id); if (r) all.push({...s, v: r.v, t: r.t}); }
+  if (!all.length) return all;
+  const newest = Math.max(...all.map(s => +s.t));
+  return all.filter(s => newest - s.t <= FRESH_HOURS * 3600e3);
+}
+const stationsWithin = (p, radius) => state.stations.filter(s => dist(p, s) <= radius).map(s => s.id);
+async function ensureAir(points, force) {
+  await loadStations();
+  const ids = new Set();
+  for (const p of points) for (const id of stationsWithin(p.p, p.r)) ids.add(id);
+  await loadReadings([...ids], force);
+  state.airError = false;
+}
+function pmAt(p, live) {
+  let n = 0, d = 0;
+  for (const s of live) {
+    const r = dist(p, s); if (r > IDW_RADIUS) continue;
+    const w = 1 / Math.max(r, 150) ** 2; n += w * s.v; d += w;
+  }
+  return d ? n / d : null;
+}
+
+/* ================= routing ================= */
+async function osrm(pts, alts) {
+  const url = OSRM_FOOT + pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';') +
+    `?overview=full&geometries=geojson${alts ? '&alternatives=true' : ''}`;
+  const d = await getJSON(url, 20000);
+  if (d.code !== 'Ok' || !d.routes?.length) throw new Error(d.code || 'NoRoute');
+  return d.routes.map(r => ({coords: r.geometry.coordinates.map(([lon, lat]) => ({lat, lon})), dist: r.distance, dur: r.duration}));
+}
+// Via-point routes can walk into a dead end and back. Cut those spurs out.
+function cleanRoute(r) {
+  const c = r.coords.filter((p, i, a) => i === 0 || dist(p, a[i - 1]) > 0.5);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = 1; i < c.length - 1; i++) {
+      if (dist(c[i - 1], c[i + 1]) < 3) {
+        let k = 1;
+        while (i - k - 1 >= 0 && i + k + 1 < c.length && dist(c[i - k - 1], c[i + k + 1]) < 3) k++;
+        c.splice(i - k + 1, 2 * k); changed = true; break;
+      }
+    }
+  }
+  const len = lineLen(c), secPerM = r.dist > 0 ? r.dur / r.dist : 0.78;
+  return {coords: c, dist: len, dur: len * secPerM};
+}
+async function candidates(A, B) {
+  const D = dist(A, B);
+  const jobs = [osrm([A, B], true)];
+  if (D > 600) {
+    const mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
+    const dx = (B.lon - A.lon) * RAD * Math.cos(mid.lat * RAD) * R, dy = (B.lat - A.lat) * RAD * R, L = Math.hypot(dx, dy);
+    const px = -dy / L, py = dx / L; // unit vector perpendicular to the straight line (east, north)
+    for (const f of [-0.35, -0.18, 0.18, 0.35]) {
+      const off = Math.sign(f) * Math.max(Math.abs(f) * D, 200);
+      const via = {lat: mid.lat + py * off / R / RAD, lon: mid.lon + px * off / (R * Math.cos(mid.lat * RAD)) / RAD};
+      jobs.push(osrm([A, via, B], false));
+    }
+  }
+  const settled = await Promise.allSettled(jobs);
+  if (settled[0].status !== 'fulfilled') throw settled[0].reason;
+  return settled.flatMap(s => s.status === 'fulfilled' ? s.value : []).map(cleanRoute).filter(r => r.coords.length > 1);
+}
+function overlap(a, b) { // share of route a lying within 25 m of route b
+  const pa = sample(a.coords, 30), pb = sample(b.coords, 15); let hit = 0;
+  for (const p of pa) for (const q of pb) { if (Math.abs(p.lat - q.lat) < 0.0004 && dist(p, q) < 25) { hit++; break; } }
+  return hit / pa.length;
+}
+function score(r, live) {
+  const segs = []; let tot = 0, acc = 0, cov = 0, max = -Infinity;
+  for (let i = 1; i < r.coords.length; i++) {
+    const a = r.coords[i - 1], b = r.coords[i], L = dist(a, b); if (!L) continue;
+    const v = live.length ? pmAt({lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2}, live) : null;
+    segs.push({a, b, L, v}); tot += L;
+    if (v != null) { acc += v * L; cov += L; if (v > max) max = v; }
+  }
+  r.segs = segs; r.coverage = tot ? cov / tot : 0;
+  r.avg = cov ? acc / cov : null; r.max = cov ? max : null;
+  r.exposure = r.avg != null ? r.avg * r.dur / 60 : null; // µg/m³ × minutes
+}
+function choose(cands, live) {
+  cands.sort((a, b) => a.dur - b.dur);
+  const fastest = cands[0];
+  const ok = cands.filter(r => r.dur <= fastest.dur * 1.4 + 120);
+  const uniq = [];
+  for (const r of ok) if (!uniq.some(u => overlap(r, u) > 0.85 && overlap(u, r) > 0.85)) uniq.push(r);
+  uniq.forEach(r => score(r, live));
+  const byExp = [...uniq].sort((a, b) => (a.exposure ?? Infinity) - (b.exposure ?? Infinity) || a.dur - b.dur);
+  const pick = [byExp[0]];
+  if (!pick.includes(fastest)) pick.push(fastest);
+  for (const r of byExp) { if (pick.length >= 3) break; if (!pick.includes(r)) pick.push(r); }
+  // Recommend the least-dust route only if it saves at least 3% dust; otherwise the fastest.
+  const least = byExp[0];
+  const save = fastest.exposure != null && least.exposure != null ? (fastest.exposure - least.exposure) / fastest.exposure : 0;
+  const rec = save >= 0.03 ? least : fastest;
+  pick.forEach(r => {
+    r.isFast = r === fastest; r.isRec = r === rec;
+    r.isClean = r === least && r.exposure != null && (r === fastest || save >= 0.03);
+  });
+  return pick.sort((a, b) => (b.isRec - a.isRec) || ((a.exposure ?? Infinity) - (b.exposure ?? Infinity)) || a.dur - b.dur);
+}
+async function computeTrip(A, B, force) {
+  const D = dist(A, B);
+  const mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
+  const [c, a] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force)]);
+  if (c.status === 'rejected') throw c.reason;
+  if (a.status === 'rejected') state.airError = true;
+  return {routes: choose(c.value, a.status === 'fulfilled' ? liveStations() : []), airOk: a.status === 'fulfilled'};
+}
+
+/* ================= map ================= */
+const map = L.map('map', {zoomControl: false}).setView([BKK.lat, BKK.lon], 13);
+map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+}).addTo(map);
+const isPhone = () => matchMedia('(max-width:720px)').matches;
+L.control.zoom({position: 'topright'}).addTo(map);
+if (isPhone()) map.attributionControl.setPosition('topleft');
+const stationLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map);
+const ll = p => [p.lat, p.lon];
+const icon = (html) => L.divIcon({className: '', html, iconSize: null});
+
+function drawStations() {
+  stationLayer.clearLayers();
+  for (const s of liveStations()) {
+    const i = lvIdx(s.v);
+    L.marker(ll(s), {icon: icon(`<div class="st" style="--c:${LV[i].c}">${Math.round(s.v)}</div>`), keyboard: false})
+      .bindPopup(`<b>${esc(s[state.lang] || s.th)}</b><br>PM2.5 <b>${f1(s.v)}</b> µg/m³ · ${esc(lvName(i))}<br><span style="color:#68797e">${hhmm(s.t)} · Air4Thai</span>`)
+      .addTo(stationLayer);
+  }
+}
+function drawPins() {
+  pinLayer.clearLayers();
+  if (state.gps) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
+  if (state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
+  if (state.to) L.marker(ll(state.to), {zIndexOffset: 700, interactive: false, icon: icon(
+    '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#e5484d" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
+}
+function runs(r) { // consecutive segments with the same colour level
+  const out = [];
+  for (const s of r.segs) {
+    const k = s.v == null ? -1 : lvIdx(s.v), last = out[out.length - 1];
+    if (last && last.k === k) last.pts.push(s.b); else out.push({k, pts: [s.a, s.b]});
+  }
+  return out;
+}
+function labelPoint(i) {
+  const r = state.routes[i], pts = sample(r.coords, 25), n = pts.length;
+  if (state.routes.length < 2) return pts[Math.floor(n / 2)];
+  const others = state.routes.filter((_, j) => j !== i).map(o => sample(o.coords, 30));
+  let best = pts[Math.floor(n / 2)], bestD = -1;
+  for (let k = Math.floor(n * 0.25); k < Math.ceil(n * 0.75); k++) {
+    let m = Infinity;
+    for (const o of others) for (const q of o) { const d = dist(pts[k], q); if (d < m) m = d; }
+    if (m > bestD) { bestD = m; best = pts[k]; }
+  }
+  return best;
+}
+function drawRoutes() {
+  routeLayer.clearLayers();
+  if (!state.routes.length) return;
+  state.routes.forEach((r, i) => {
+    if (i === state.sel) return;
+    L.polyline(r.coords.map(ll), {color: '#ffffff', weight: 10, opacity: .8}).addTo(routeLayer);
+    L.polyline(r.coords.map(ll), {color: '#7b8d92', weight: 6, opacity: .9}).on('click', () => select(i)).addTo(routeLayer);
+  });
+  const r = state.routes[state.sel];
+  L.polyline(r.coords.map(ll), {color: '#0f2228', weight: 13, opacity: .9, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
+  for (const run of runs(r))
+    L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
+  state.routes.forEach((r, i) => {
+    const sel = i === state.sel, c = r.avg != null ? LV[lvIdx(r.avg)].c : '#aab5b8';
+    const html = `<div class="bubble${sel ? ' sel' : ''}"><i style="--c:${c}"></i>${esc(fmtDur(r.dur).s)}${r.avg != null ? ` <small>PM ${f1(r.avg)}</small>` : ''}</div>`;
+    L.marker(ll(labelPoint(i)), {icon: icon(html), zIndexOffset: sel ? 2000 : 1000}).on('click', () => select(i)).addTo(routeLayer);
+  });
+}
+function fit(points) {
+  const b = L.latLngBounds(points.map(ll)); const pr = $('#panel').getBoundingClientRect();
+  if (isPhone()) map.fitBounds(b, {paddingTopLeft: [30, 50], paddingBottomRight: [30, pr.height + 30], maxZoom: 17});
+  else map.fitBounds(b, {paddingTopLeft: [pr.right + 30, 40], paddingBottomRight: [70, 40], maxZoom: 17});
+}
+
+/* ================= UI: static text ================= */
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  $$('[data-t-ph]').forEach(el => el.placeholder = t(el.dataset.tPh));
+  $$('[data-t-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.tAria)));
+  $$('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
+  $('#langBtn').textContent = state.lang === 'th' ? 'EN' : 'ไทย';
+  $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
+  if (state.from.type === 'gps') $('#fromInput').value = '';
+  else if (state.from.name === '__saved') $('#fromInput').value = t('savedLoc');
+  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes();
+  document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
+}
+
+/* ================= UI: status / messages ================= */
+let statusRetry = null;
+function renderStatus(loading) {
+  const el = $('#status'), live = liveStations();
+  if (loading) { el.innerHTML = `<span class="live off"></span>${esc(t('loadingAir'))}`; return; }
+  if (state.airError && !live.length) {
+    el.innerHTML = `<span class="live off"></span>${esc(t('airFail'))}<button id="stRetry">${esc(t('retry'))}</button>`;
+    $('#stRetry').onclick = () => statusRetry && statusRetry(); return;
+  }
+  if (!live.length) { el.innerHTML = ''; return; }
+  const newest = new Date(Math.max(...live.map(s => +s.t)));
+  const old = Date.now() - newest > FRESH_HOURS * 3600e3;
+  el.innerHTML = `<span class="live${old ? ' warn' : ''}"></span>${esc(old ? t('airOld', {time: hhmm(newest)}) : t('airLine', {time: hhmm(newest), n: live.length}))}<button id="stRefresh">${esc(t('refresh'))}</button>`;
+  $('#stRefresh').onclick = () => refreshAll(true);
+}
+function showMsg(text, kind = '', retry) {
+  const el = $('#msg');
+  if (!text) { el.hidden = true; return; }
+  el.hidden = false; el.className = 'msg ' + kind;
+  el.innerHTML = `<span>${esc(text)}</span>${retry ? `<button>${esc(t('retry'))}</button>` : ''}`;
+  if (retry) el.querySelector('button').onclick = retry;
+}
+let toastT;
+function toast(text) {
+  const el = $('#toast'); el.textContent = text; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 9000);
+}
+function renderHere() {
+  const el = $('#here'), live = liveStations();
+  if (!state.gps || !live.length || state.routes.length) { el.hidden = true; return; }
+  const v = pmAt(state.gps, live);
+  if (v == null) { el.hidden = true; return; }
+  const i = lvIdx(v);
+  el.hidden = false;
+  el.innerHTML = `<span class="pm-chip" style="--c:${LV[i].c}"><i></i><span class="num">${f1(v)}</span></span><div><b>${esc(t('hereNow'))}</b> · ${esc(lvName(i))}<br><span class="pm-sub">${esc(t('estimated'))}</span></div>`;
+}
+
+/* ================= UI: routes ================= */
+function cmpText(r, fast) {
+  if (r === fast) return {s: t('cmpFastest'), good: false};
+  if (r.exposure == null || fast.exposure == null) return {s: t('slower', {n: Math.round((r.dur - fast.dur) / 60)}), good: false};
+  const p = (fast.exposure - r.exposure) / fast.exposure * 100, slower = Math.round((r.dur - fast.dur) / 60);
+  const pp = Math.abs(p) < 10 ? Math.abs(p).toFixed(1) : Math.round(Math.abs(p));
+  let s = Math.abs(p) < 1 ? t('cmpSame') : p > 0 ? t('cmpLess', {p: pp}) : t('cmpMore', {p: pp});
+  if (slower > 0) s += ' · ' + t('slower', {n: slower});
+  return {s, good: p >= 1};
+}
+function barGradient(r) {
+  if (r.avg == null) return '#dfe5e6';
+  const tot = r.segs.reduce((s, x) => s + x.L, 0); let pos = 0; const stops = [];
+  for (const run of runs(r)) {
+    const L = lineLen(run.pts), c = run.k < 0 ? '#c9d1d3' : LV[run.k].c;
+    stops.push(`${c} ${(pos / tot * 100).toFixed(2)}%`, `${c} ${((pos + L) / tot * 100).toFixed(2)}%`); pos += L;
+  }
+  return `linear-gradient(90deg, ${stops.join(',')})`;
+}
+function renderRoutes() {
+  const box = $('#routes'), note = $('#note');
+  box.innerHTML = ''; note.hidden = true;
+  renderAlert();
+  if (!state.routes.length) return;
+  const fast = state.routes.find(r => r.isFast) || state.routes[0];
+  const walkIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-3 4 1 2 3h3M10 9l-1 6"/></svg>';
+  state.routes.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'route' + (i === state.sel ? ' sel' : '');
+    b.onclick = () => select(i);
+    const d = fmtDur(r.dur), cmp = cmpText(r, fast);
+    const arrive = hhmm(new Date(Date.now() + r.dur * 1000));
+    const tags = (r.isClean ? `<span class="tag clean">${esc(t('tagClean'))}</span>` : '') + (r.isFast ? `<span class="tag fast">${esc(t('tagFast'))}</span>` : '');
+    let pm = '';
+    if (r.avg != null) {
+      const i2 = lvIdx(r.avg);
+      pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³ ${esc(t('avg'))}</span><span>${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
+    }
+    b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags">${tags}</div></div>
+      <div class="r-meta">${walkIc}${esc(t('walk'))} · ${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}</div>
+      ${pm}<div class="r-bar" style="background:${barGradient(r)}"></div>
+      <div class="r-cmp${cmp.good ? ' good' : ''}">${esc(cmp.s)}</div>`;
+    box.appendChild(b);
+  });
+  const notes = [];
+  const scored = state.routes.filter(r => r.exposure != null);
+  if (!scored.length) notes.push(state.airError ? t('airFail') : t('noCoverage'));
+  else if (state.routes.some(r => r.coverage < 0.98)) notes.push(t('partCoverage'));
+  if (state.routes.length === 1) notes.push(t('oneRoute'));
+  else if (scored.length > 1) {
+    const ex = scored.map(r => r.exposure), mx = Math.max(...ex), mn = Math.min(...ex);
+    if ((mx - mn) / mx < 0.03) notes.push(t('similarNote'));
+  }
+  if (notes.length) { note.hidden = false; note.textContent = notes.join(' '); }
+}
+function renderAlert() {
+  const el = $('#alert'), r = state.routes[state.sel];
+  if (!r || r.max == null) { el.hidden = true; return; }
+  const i = lvIdx(r.max), high = r.max > thr();
+  el.hidden = false;
+  el.className = 'alert' + (high ? ' high' : '');
+  el.style.setProperty('--c', LV[i].c);
+  const v = {max: f1(r.max), level: lvName(i), thr: thr()};
+  el.innerHTML = `<div class="al-ic">${high ? '!' : '✓'}</div><div><b>${esc(t(high ? 'alertTitle' : 'okTitle'))}</b>
+    <p>${esc(t(high ? 'alertBody' : 'okBody', v))}</p><p class="adv">${esc(high && i <= 1 ? t('advPersonal') : ADV[state.lang][i])}</p>
+    <button class="link-btn" id="alThr">${esc(t('changeThr'))}</button></div>`;
+  $('#alThr').onclick = openSettings;
+}
+function select(i) {
+  state.sel = i; renderRoutes(); drawRoutes();
+  if (isPhone()) $('#panel').classList.remove('collapsed');
+}
+
+/* ================= trip flow ================= */
+let routeSeq = 0;
+async function locate() {
+  if (!('geolocation' in navigator)) throw new Error('nogps');
+  const p = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000}));
+  state.gps = {lat: p.coords.latitude, lon: p.coords.longitude};
+  drawPins();
+  return state.gps;
+}
+function fromPoint() { return state.from.type === 'gps' ? state.gps : state.from; }
+async function route() {
+  if (!state.to) return;
+  const seq = ++routeSeq;
+  let A = fromPoint();
+  if (!A) {
+    showMsg(t('locating'));
+    try { A = await locate(); } catch { if (seq === routeSeq) { showMsg(t('gpsFail'), 'warn'); $('#fromInput').focus(); } return; }
+  }
+  const B = state.to;
+  state.routes = []; renderRoutes(); routeLayer.clearLayers(); drawPins();
+  if (dist(A, B) < 40) { showMsg(t('samePlace'), 'warn'); return; }
+  if (dist(A, B) > MAX_WALK_KM * 1000) { showMsg(t('tooFar', {km: MAX_WALK_KM}), 'warn'); fit([A, B]); return; }
+  showMsg(t('routing'));
+  $('#routes').innerHTML = '<div class="skel"></div><div class="skel"></div>';
+  $('#here').hidden = true;
+  fit([A, B]);
+  try {
+    const {routes} = await computeTrip(A, B, false);
+    if (seq !== routeSeq) return;
+    state.routes = routes; state.sel = 0;
+    showMsg('');
+    renderStatus(); renderRoutes(); drawStations(); drawRoutes();
+    fit(routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]]));
+    $('#scroll').scrollTop = 0;
+    if (isPhone()) $('#panel').classList.remove('collapsed');
+  } catch (e) {
+    if (seq !== routeSeq) return;
+    $('#routes').innerHTML = '';
+    showMsg(t('routeFail'), 'err', route);
+  }
+}
+
+/* ================= search ================= */
+const sug = {items: [], which: null, active: 0, seq: 0, timer: null};
+function hideSuggest() { $('#suggest').hidden = true; sug.items = []; }
+function suggestMsg(text) { const ul = $('#suggest'); ul.hidden = false; ul.innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; }
+function showSuggest(items) {
+  const ul = $('#suggest');
+  if (!items.length) { suggestMsg(t('noResults')); return; }
+  sug.items = items; sug.active = 0; ul.hidden = false;
+  const pin = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9.5A2.5 2.5 0 1 1 12 7.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  ul.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === 0 ? 'active' : ''}"><span class="s-ic">${pin}</span><div><div class="s-name">${esc(it.name)}</div><div class="s-sub">${esc(it.sub)}</div></div></li>`).join('');
+  ul.querySelectorAll('li').forEach(li => li.addEventListener('mousedown', e => { e.preventDefault(); pick(items[+li.dataset.i]); }));
+}
+function bias() { return state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng}; }
+async function photon(q) {
+  const seq = ++sug.seq; suggestMsg(t('searching'));
+  const c = bias();
+  try {
+    const d = await getJSON(`${PHOTON}?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&limit=6&bbox=${TH_BBOX}&lang=${state.lang === 'en' ? 'en' : 'default'}`);
+    if (seq !== sug.seq) return;
+    showSuggest((d.features || []).map(f => {
+      const p = f.properties;
+      const sub = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== p.name).join(', ');
+      return {name: p.name || p.street || q, sub, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]};
+    }));
+  } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
+}
+async function nominatim(q) { // only on Enter (Nominatim does not allow search-as-you-type)
+  const seq = ++sug.seq; suggestMsg(t('searching'));
+  const c = bias();
+  try {
+    const vb = [c.lon - 0.4, c.lat + 0.4, c.lon + 0.4, c.lat - 0.4].map(x => x.toFixed(3)).join(',');
+    const d = await getJSON(`${NOMINATIM}?format=jsonv2&limit=6&countrycodes=th&accept-language=${state.lang}&viewbox=${vb}&q=${encodeURIComponent(q)}`);
+    if (seq !== sug.seq) return;
+    showSuggest(d.map(x => { const parts = x.display_name.split(', '); return {name: x.name || parts[0], sub: parts.slice(1, 4).join(', '), lat: +x.lat, lon: +x.lon}; }));
+  } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
+}
+function pick(it) {
+  const place = {type: 'place', name: it.name, lat: it.lat, lon: it.lon};
+  if (sug.which === 'from') { state.from = place; $('#fromInput').value = it.name; $('#fromInput').classList.add('typed'); }
+  else { state.to = place; $('#toInput').value = it.name; $('#clearTo').hidden = false; $('#hint').hidden = true; }
+  hideSuggest(); document.activeElement?.blur?.();
+  drawPins();
+  if (state.to) route(); else { map.setView(ll(place), 15); $('#toInput').focus(); }
+}
+function bindSearch(input, which) {
+  input.addEventListener('focus', () => { sug.which = which; if (isPhone()) $('#panel').classList.remove('collapsed'); });
+  input.addEventListener('input', () => {
+    sug.which = which; clearTimeout(sug.timer);
+    if (which === 'from') input.classList.toggle('typed', !!input.value);
+    if (which === 'to') $('#clearTo').hidden = !input.value;
+    const q = input.value.trim();
+    if (q.length < 2) { hideSuggest(); sug.seq++; return; }
+    sug.timer = setTimeout(() => photon(q), 380);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!sug.items.length) return; e.preventDefault();
+      sug.active = (sug.active + (e.key === 'ArrowDown' ? 1 : -1) + sug.items.length) % sug.items.length;
+      $$('#suggest li').forEach((li, i) => li.classList.toggle('active', i === sug.active));
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); clearTimeout(sug.timer);
+      if (sug.items.length) pick(sug.items[sug.active]);
+      else if (input.value.trim().length >= 2) nominatim(input.value.trim());
+    } else if (e.key === 'Escape') hideSuggest();
+  });
+  input.addEventListener('blur', () => setTimeout(() => {
+    if (document.activeElement === $('#fromInput') || document.activeElement === $('#toInput')) return;
+    hideSuggest();
+    if (which === 'from' && !input.value.trim() && state.from.type !== 'gps') { state.from = {type: 'gps'}; drawPins(); if (state.to) route(); }
+  }, 150));
+}
+bindSearch($('#fromInput'), 'from');
+bindSearch($('#toInput'), 'to');
+$('#gpsBtn').onclick = async () => {
+  state.from = {type: 'gps'}; const fi = $('#fromInput'); fi.value = ''; fi.classList.remove('typed'); hideSuggest();
+  if (state.to) { route(); return; }
+  showMsg(t('locating'));
+  try { const g = await locate(); showMsg(''); map.setView(ll(g), 15); await refreshAll(false); }
+  catch { showMsg(t('gpsFail'), 'warn'); }
+};
+$('#clearTo').onclick = () => {
+  state.to = null; state.routes = []; $('#toInput').value = ''; $('#clearTo').hidden = true; $('#hint').hidden = false;
+  routeLayer.clearLayers(); drawPins(); renderRoutes(); renderHere(); showMsg(''); $('#toInput').focus();
+};
+$('#grab').onclick = () => $('#panel').classList.toggle('collapsed');
+
+/* ================= data refresh ================= */
+async function refreshAll(force) {
+  const center = state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
+  renderStatus(true);
+  try {
+    await ensureAir([{p: center, r: 30000}], force);
+  } catch { state.airError = true; }
+  statusRetry = () => refreshAll(true);
+  renderStatus(); drawStations(); renderHere();
+  if (force && state.routes.length && state.to) route(); // re-pick routes with the new readings
+}
+
+/* ================= settings + notifications ================= */
+const dlg = $('#settings');
+function openSettings() {
+  $$('input[name=thr]').forEach(r => r.checked = r.value === state.thrMode);
+  $('#thrCustom').value = state.thrCustom;
+  $('#notifOn').checked = state.notify.on;
+  $('#notifTime').value = state.notify.time;
+  $('#onlyHigh').checked = state.notify.onlyHigh;
+  renderSaved(); dlg.showModal();
+}
+$('#bellBtn').onclick = openSettings;
+function onThrChange() { persist(); renderRoutes(); }
+$$('input[name=thr]').forEach(r => r.addEventListener('change', () => { state.thrMode = r.value; onThrChange(); }));
+$('#thrCustom').addEventListener('input', e => {
+  state.thrCustom = Math.min(200, Math.max(5, parseFloat(e.target.value) || 30)); state.thrMode = 'custom';
+  $$('input[name=thr]').forEach(r => r.checked = r.value === 'custom'); onThrChange();
+});
+$('#thrCustom').addEventListener('focus', () => { state.thrMode = 'custom'; $$('input[name=thr]').forEach(r => r.checked = r.value === 'custom'); onThrChange(); });
+function currentTrip() {
+  const A = fromPoint(); if (!A || !state.to) return null;
+  return {from: {lat: A.lat, lon: A.lon, name: state.from.type === 'gps' ? '__saved' : state.from.name}, to: {lat: state.to.lat, lon: state.to.lon, name: state.to.name}};
+}
+function tripName(tr) { return `${tr.from.name === '__saved' ? t('savedLoc') : tr.from.name} → ${tr.to.name}`; }
+function renderSaved() { $('#savedTrip').textContent = state.notify.trip ? tripName(state.notify.trip) : t('tripNone'); }
+$('#useTrip').onclick = () => { const tr = currentTrip(); if (!tr) { toast(t('needTrip')); return; } state.notify.trip = tr; persist(); renderSaved(); };
+$('#notifTime').addEventListener('change', e => { state.notify.time = e.target.value || '06:30'; state.notify.last = ''; persist(); });
+$('#onlyHigh').addEventListener('change', e => { state.notify.onlyHigh = e.target.checked; persist(); });
+$('#notifOn').addEventListener('change', async e => {
+  if (e.target.checked) {
+    try { await askPermission(); } catch (err) { e.target.checked = false; toast(err.message); return; }
+    if (!state.notify.trip) { const tr = currentTrip(); if (tr) state.notify.trip = tr; }
+  }
+  state.notify.on = e.target.checked; persist(); renderSaved();
+});
+$('#testNow').onclick = () => runCheck(true);
+
+let swReg = null;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)))
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+async function askPermission() {
+  if (!('Notification' in window)) throw new Error(t('notifUnsupported'));
+  let p = Notification.permission;
+  if (p === 'default') p = await Notification.requestPermission();
+  if (p !== 'granted') throw new Error(t('notifDenied'));
+}
+async function notify(title, body) {
+  await askPermission();
+  const opts = {body, tag: 'maet-daily', renotify: true};
+  if (swReg) await swReg.showNotification(title, opts); else new Notification(title, opts);
+}
+async function runCheck(manual) {
+  const trip = state.notify.trip || currentTrip();
+  if (!trip) { toast(t('needTrip')); return; }
+  if (manual) toast(t('checking'));
+  try {
+    const {routes, airOk} = await computeTrip(trip.from, trip.to, true);
+    renderStatus(); drawStations();
+    const best = routes.find(r => r.isRec) || routes[0];
+    const dur = fmtDur(best.dur).s, dest = trip.to.name;
+    let body, high = false;
+    if (!airOk || best.max == null) body = t('nNoData', {dur});
+    else {
+      high = best.max > thr();
+      const i = lvIdx(best.max);
+      body = t(high ? 'nHigh' : 'nOk', {max: f1(best.max), level: lvName(i), thr: thr(), dur});
+    }
+    if (!manual && state.notify.onlyHigh && !high) return;
+    const title = t('nTitle', {dest});
+    try { await notify(title, body); toast(`${title} — ${body}`); }
+    catch (err) { toast(`${title} — ${body} (${err.message})`); }
+  } catch { toast(t('routeFail')); }
+}
+setInterval(() => { // fires while the page is open
+  const n = state.notify; if (!n.on || !n.trip) return;
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  const [h, m] = n.time.split(':').map(Number), target = h * 60 + m, today = now.toDateString();
+  if (mins >= target && mins < target + 30 && n.last !== today) { n.last = today; persist(); runCheck(false); }
+}, 20000);
+
+/* ================= start ================= */
+$('#langBtn').onclick = () => { state.lang = state.lang === 'th' ? 'en' : 'th'; persist(); applyLang(); };
+applyLang();
+refreshAll(false);
+if (navigator.permissions?.query) {
+  navigator.permissions.query({name: 'geolocation'}).then(p => {
+    if (p.state === 'granted') locate().then(g => { if (!state.to) { map.setView(ll(g), 15); refreshAll(false); } }).catch(() => {});
+  }).catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
