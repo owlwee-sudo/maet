@@ -1,5 +1,6 @@
 // Saves the latest hourly PM2.5 from every Air4Thai station.
-// Called hourly by pg_cron (see migration 20261208131548_collector_cron.sql).
+// Called hourly by pg_cron, which sends the x-collector-secret header (secret kept in Vault;
+// see the backend_hardening migration). Other callers get 401.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -69,8 +70,11 @@ M71DMi+y1+TRSJVClEMwvA4yL++7q9XZx5r5wBRWB4kQTKH5qyoZnDw7iiuh1lID
 yDFx8r7i9vIJU5HS3moZLkYWAOilMaV9N56A9Bgb6dNcHkvg3NoaYA==
 -----END CERTIFICATE-----`;
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const secret = req.headers.get("x-collector-secret") ?? "";
+  const { data: allowed } = await db.rpc("check_collector_secret", { p_secret: secret });
+  if (!secret || allowed !== true) return Response.json({ error: "unauthorized" }, { status: 401 });
   let stations: any[] = [];
   try {
     const client = Deno.createHttpClient({ caCerts: [CHAIN] });
