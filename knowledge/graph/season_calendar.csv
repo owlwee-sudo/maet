@@ -1,0 +1,73 @@
+region_id,region,month,level,note,row_id,source_ids
+region:bangkok-vicinity,Bangkok & vicinity,Jan,High,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0233,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Feb,High,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0234,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Mar,Medium,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0235,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Apr,Medium,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0236,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,May,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0237,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Jun,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0238,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Jul,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0239,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Aug,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0240,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Sep,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0241,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Oct,Low,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0242,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Nov,Medium,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0243,NASA_TH
+region:bangkok-vicinity,Bangkok & vicinity,Dec,High,"Bangkok: Jan-Feb avg ~40, May-Oct avg ~12 µg/m³ (NASA/GISTDA)",R0244,NASA_TH
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Jan,High,,R0245,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Feb,High,,R0246,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Mar,High,,R0247,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Apr,Medium,,R0248,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",May,Low,,R0249,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Jun,Low,,R0250,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Jul,Low,,R0251,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Aug,Low,,R0252,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Sep,Low,,R0253,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Oct,Low,,R0254,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Nov,Medium,,R0255,NASA_TH;AIR4THAI
+region:central-plains-saraburi-ayutthaya-suphanburi,"Central plains (Saraburi, Ayutthaya, Suphanburi...)",Dec,High,,R0256,NASA_TH;AIR4THAI
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Jan,High,,R0269,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Feb,High,,R0270,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Mar,Medium,,R0271,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Apr,Low,,R0272,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",May,Low,,R0273,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Jun,Low,,R0274,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Jul,Low,,R0275,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Aug,Low,,R0276,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Sep,Low,,R0277,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Oct,Low,,R0278,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Nov,Medium,,R0279,AIR4THAI;EPA_SO2
+region:east-eec-rayong-chonburi,"East / EEC (Rayong, Chonburi)",Dec,High,,R0280,AIR4THAI;EPA_SO2
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Jan,High,,R0257,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Feb,High,,R0258,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Mar,High,,R0259,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Apr,Medium,,R0260,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",May,Low,,R0261,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Jun,Low,,R0262,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Jul,Low,,R0263,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Aug,Low,,R0264,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Sep,Low,,R0265,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Oct,Low,,R0266,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Nov,Low,,R0267,NASA_TH;AIR4THAI
+region:northeast-isan-khon-kaen-udon,"Northeast / Isan (Khon Kaen, Udon...)",Dec,Medium,,R0268,NASA_TH;AIR4THAI
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Jan,Medium,,R0221,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Feb,High,,R0222,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Mar,High,,R0223,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Apr,High,,R0224,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",May,Medium,,R0225,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Jun,Low,,R0226,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Jul,Low,,R0227,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Aug,Low,,R0228,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Sep,Low,,R0229,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Oct,Low,,R0230,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Nov,Low,,R0231,NASA_TH;AQLI;MUELLER
+region:northern-thailand-chiang-mai-chiang-rai-nan,"Northern Thailand (Chiang Mai, Chiang Rai, Nan...)",Dec,Medium,,R0232,NASA_TH;AQLI;MUELLER
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Jan,Low,,R0281,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Feb,Low,,R0282,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Mar,Low,,R0283,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Apr,Low,,R0284,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",May,Low,,R0285,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Jun,Low,,R0286,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Jul,Low,,R0287,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Aug,Medium,,R0288,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Sep,Medium,,R0289,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Oct,Medium,,R0290,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Nov,Low,,R0291,AIR4THAI;WHO_FS
+region:south-hat-yai-songkhla-surat-thani,"South (Hat Yai, Songkhla, Surat Thani...)",Dec,Low,,R0292,AIR4THAI;WHO_FS
