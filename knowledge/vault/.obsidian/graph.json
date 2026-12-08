@@ -1,0 +1,100 @@
+{
+ "colorGroups": [
+  {
+   "query": "tag:#anemo/moc",
+   "color": {
+    "a": 1,
+    "rgb": 2962486
+   }
+  },
+  {
+   "query": "tag:#anemo/pollutant",
+   "color": {
+    "a": 1,
+    "rgb": 14702890
+   }
+  },
+  {
+   "query": "tag:#anemo/health-effect",
+   "color": {
+    "a": 1,
+    "rgb": 14036315
+   }
+  },
+  {
+   "query": "tag:#anemo/group",
+   "color": {
+    "a": 1,
+    "rgb": 9323693
+   }
+  },
+  {
+   "query": "tag:#anemo/driver",
+   "color": {
+    "a": 1,
+    "rgb": 8359053
+   }
+  },
+  {
+   "query": "tag:#anemo/region",
+   "color": {
+    "a": 1,
+    "rgb": 2600544
+   }
+  },
+  {
+   "query": "tag:#anemo/aqi-band",
+   "color": {
+    "a": 1,
+    "rgb": 15844367
+   }
+  },
+  {
+   "query": "tag:#anemo/activity",
+   "color": {
+    "a": 1,
+    "rgb": 1482885
+   }
+  },
+  {
+   "query": "tag:#anemo/concept",
+   "color": {
+    "a": 1,
+    "rgb": 1482885
+   }
+  },
+  {
+   "query": "tag:#anemo/protection",
+   "color": {
+    "a": 1,
+    "rgb": 3049182
+   }
+  },
+  {
+   "query": "tag:#anemo/anemo",
+   "color": {
+    "a": 1,
+    "rgb": 47252
+   }
+  },
+  {
+   "query": "tag:#anemo/source",
+   "color": {
+    "a": 1,
+    "rgb": 9807270
+   }
+  },
+  {
+   "query": "tag:#anemo/fact",
+   "color": {
+    "a": 1,
+    "rgb": 16632686
+   }
+  }
+ ],
+ "showTags": false,
+ "showAttachments": false,
+ "showOrphans": true,
+ "linkDistance": 250,
+ "repelStrength": 12
+}

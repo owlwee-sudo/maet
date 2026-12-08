@@ -1,0 +1,26 @@
+source_id,title,kind,publisher,url,evidence_rows
+AIR4THAI,Thai PCD Air4Thai real-time monitoring,live data,Thai PCD,http://air4thai.pcd.go.th/,80
+AIRNOW,AirNow (US EPA): AQI basics and sensitive groups,guidance,US EPA,https://www.airnow.gov/aqi/aqi-basics/,214
+AIRNOW_GROUPS,AirNow sensitive-groups guidance,guidance,US EPA,https://www.airnow.gov/aqi/aqi-basics/,397
+AIRNOW_SMOKE,AirNow / US EPA Wildfire Smoke Guide,guidance,US EPA,https://www.airnow.gov/wildfire-smoke-guide-publications/,163
+AQLI,AQLI (Univ. of Chicago) Thailand Fact Sheet 2025,fact sheet,Univ. of Chicago EPIC,https://aqli.epic.uchicago.edu/files/Thailand%20FactSheet_2025_FINAL.pdf,22
+CHEN_HOEK,"Chen & Hoek 2020, Environment International (long-term PM & mortality meta-analysis for WHO AQG)",meta-analysis,Environment International,https://doi.org/10.1016/j.envint.2020.105974,12
+EPA_CLEANER,US EPA Guide to Air Cleaners in the Home,guidance,US EPA,https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home,17
+EPA_CO,US EPA Integrated Science Assessment for Carbon Monoxide (2010),evidence review,US EPA,https://www.epa.gov/isa/integrated-science-assessment-isa-carbon-monoxide,15
+EPA_GHG,US EPA: Overview of greenhouse gases,guidance,US EPA,https://www.epa.gov/ghgemissions/overview-greenhouse-gases,14
+EPA_HEAT,"US EPA: Climate change and air quality (heat, ozone, wildfire)",guidance,US EPA,https://www.epa.gov/air-research/air-quality-and-climate-change-research,12
+EPA_IAQ,US EPA Indoor Air Quality,guidance,US EPA,https://www.epa.gov/indoor-air-quality-iaq,90
+EPA_NO2,US EPA Integrated Science Assessment for Oxides of Nitrogen (2016),evidence review,US EPA,https://www.epa.gov/isa/integrated-science-assessment-isa-oxides-nitrogen-health-criteria,104
+EPA_O3,US EPA Integrated Science Assessment for Ozone (2020),evidence review,US EPA,https://www.epa.gov/isa/integrated-science-assessment-isa-ozone-and-related-photochemical-oxidants,90
+EPA_PM,"US EPA Integrated Science Assessment for Particulate Matter (2019, + 2022 supplement)",evidence review,US EPA,https://www.epa.gov/isa/integrated-science-assessment-isa-particulate-matter,184
+EPA_SO2,US EPA Integrated Science Assessment for Sulfur Oxides (2017),evidence review,US EPA,https://www.epa.gov/isa/integrated-science-assessment-isa-sulfur-oxides-health-criteria,49
+GBD,"GBD 2019 Risk Factors Collaborators, The Lancet 2020",peer-reviewed study,The Lancet,https://doi.org/10.1016/S0140-6736(20)30752-2,66
+IARC,IARC (WHO) 2013: Outdoor air pollution classified as carcinogenic to humans (Group 1),classification,WHO/IARC,https://www.iarc.who.int/wp-content/uploads/2018/07/pr221_E.pdf,4
+IARC_DIESEL,IARC (WHO) 2012: Diesel engine exhaust carcinogenic (Group 1),classification,WHO/IARC,https://www.iarc.who.int/wp-content/uploads/2018/07/pr213_E.pdf,8
+MUELLER,"Mueller et al. 2020, Environmental Health 19:77 (northern Thailand PM & hospital visits)",peer-reviewed study (Thailand),Environmental Health,https://pmc.ncbi.nlm.nih.gov/articles/PMC7333306,29
+NASA_TH,NASA/GISTDA ASIA-AQ Thailand rapid science synthesis report,field campaign report (Thailand),NASA / GISTDA,https://espo.nasa.gov/sites/default/files/documents/2026-07/ASIA_AQ_RSSR_Thailand_EN%20_final.pdf,172
+ORELLANO,"Orellano et al. 2020, Environment International (short-term exposure & mortality meta-analysis for WHO AQG)",meta-analysis,Environment International,https://doi.org/10.1016/j.envint.2020.106010,18
+TH_AQI,Thai Government / Pollution Control Department: AQI criteria update (effective 1 June 2023),official standard,Thai PCD,https://www.thailand.go.th/event-detail/001_04_073,70
+WHO_AQG,WHO Global Air Quality Guidelines 2021,guideline,WHO,https://www.who.int/publications/i/item/9789240034228,103
+WHO_FS,WHO fact sheet: Ambient (outdoor) air pollution and health,fact sheet,WHO,https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health,81
+WHO_HH,WHO fact sheet: Household air pollution,fact sheet,WHO,https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health,25

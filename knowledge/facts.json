@@ -1,0 +1,26 @@
+{
+ "note": "Hand-maintained list of key numbers. confidence: sourced = stated by the source; estimate = approximate value from the source; team_judgment = Anemo team design choice (not from any source).",
+ "facts": [
+  {"id": "F01", "topic": "standard", "fact": "Thai PCD PM2.5 colour bands (24-h average), in use since 1 June 2023", "value": "1 Blue 0-15 · 2 Green 15.1-25 · 3 Yellow 25.1-37.5 · 4 Orange 37.6-75 · 5 Red 75.1+ µg/m³", "confidence": "sourced", "source_ids": ["TH_AQI"]},
+  {"id": "F02", "topic": "standard", "fact": "Thai PM2.5 standards", "value": "24-h 37.5 µg/m³; annual 15 µg/m³", "confidence": "sourced", "source_ids": ["TH_AQI"]},
+  {"id": "F03", "topic": "standard", "fact": "WHO 2021 PM2.5 guideline", "value": "annual 5 µg/m³; 24-h 15 µg/m³ (interim targets 24-h 75/50/37.5/25)", "confidence": "sourced", "source_ids": ["WHO_AQG"]},
+  {"id": "F04", "topic": "standard", "fact": "WHO 2021 guidelines for other pollutants", "value": "PM10 annual 15 / 24-h 45; O3 8-h 100 / peak season 60; NO2 annual 10 / 24-h 25; SO2 24-h 40 µg/m³; CO 24-h 4 mg/m³", "confidence": "sourced", "source_ids": ["WHO_AQG"]},
+  {"id": "F05", "topic": "thailand", "fact": "Thailand national average PM2.5 (2023) and life-expectancy loss", "value": "23.1 µg/m³; about 1.8 years lost on average, about 2.7 years in the North", "confidence": "sourced", "source_ids": ["AQLI"]},
+  {"id": "F06", "topic": "thailand", "fact": "Bangkok seasonal PM2.5", "value": "about 40 µg/m³ in Jan-Feb; about 12 µg/m³ in May-Oct", "confidence": "sourced", "source_ids": ["NASA_TH"]},
+  {"id": "F07", "topic": "thailand", "fact": "Northern burning season", "value": "Peak Feb-Apr; forest fires, crop burning and transboundary smoke; Chiang Mai valley traps smoke", "confidence": "sourced", "source_ids": ["NASA_TH"]},
+  {"id": "F08", "topic": "health", "fact": "Long-term PM2.5 and death", "value": "about +8% death risk per +10 µg/m³ (long-term)", "confidence": "sourced", "source_ids": ["CHEN_HOEK"]},
+  {"id": "F09", "topic": "health", "fact": "Short-term PM2.5 and death", "value": "RR about 1.0065 per +10 µg/m³ (all-cause, short-term)", "confidence": "sourced", "source_ids": ["ORELLANO"]},
+  {"id": "F10", "topic": "health", "fact": "Northern Thailand study: same-day PM10 and hospital visits", "value": "about +2% chronic lung disease and stroke visits per +10 µg/m³ PM10 (8 provinces)", "confidence": "sourced", "source_ids": ["MUELLER"]},
+  {"id": "F11", "topic": "health", "fact": "Outdoor air pollution and particulate matter cause cancer", "value": "IARC Group 1 carcinogen (2013); diesel exhaust Group 1 (2012)", "confidence": "sourced", "source_ids": ["IARC", "IARC_DIESEL"]},
+  {"id": "F12", "topic": "health", "fact": "US EPA causal determination for PM2.5", "value": "causal for cardiovascular effects and mortality; likely causal for respiratory effects", "confidence": "sourced", "source_ids": ["EPA_PM"]},
+  {"id": "F13", "topic": "timing", "fact": "Daily pattern", "value": "PM2.5 and NO2 worst at night, early morning and rush hour; ozone worst mid-afternoon", "confidence": "sourced", "source_ids": ["EPA_O3", "NASA_TH"]},
+  {"id": "F14", "topic": "protection", "fact": "Masks", "value": "Well-fitted N95/KN95 helps a lot; surgical/cloth much less; masks do not block gases such as ozone", "confidence": "sourced", "source_ids": ["AIRNOW_SMOKE"]},
+  {"id": "F15", "topic": "anemo", "fact": "Anemo risk score formula", "value": "Risk = Air level (1-5) x Sensitivity (1.0-2.0) x Time outside (1.0-1.5), scaled x100/15 to 0-100", "confidence": "team_judgment", "source_ids": ["TH_AQI"]},
+  {"id": "F16", "topic": "anemo", "fact": "Suggested sensitivity weights", "value": "healthy 1.0; allergy/smoker 1.2; child <12 / pregnant 1.3; 65+ / diabetes 1.4; asthma 1.5; COPD / heart disease 1.7; 2+ conditions multiply, cap 2.0", "confidence": "team_judgment", "source_ids": []},
+  {"id": "F17", "topic": "anemo", "fact": "Suggested time-outside factor", "value": "duration 1.0 / 1.2 / 1.4 (<1h / 1-3h / >3h) + activity (sit +0, walk +0.05, cycle or sport +0.1), cap 1.5", "confidence": "team_judgment", "source_ids": []},
+  {"id": "F18", "topic": "anemo", "fact": "Breathing multipliers by activity", "value": "approximate, for illustration only; not measured values", "confidence": "estimate", "source_ids": []},
+  {"id": "F19", "topic": "anemo", "fact": "Protection reducer", "value": "e.g. x0.8 with N95 or filtered room: design assumption, not measured", "confidence": "team_judgment", "source_ids": []},
+  {"id": "F20", "topic": "app", "fact": "maet web app warning thresholds (index.html)", "value": "everyone 37.5 (Thai 24-h standard); sensitive 25 (top of Green band); or user's own number", "confidence": "team_judgment", "source_ids": ["TH_AQI"]},
+  {"id": "F21", "topic": "app", "fact": "maet live data", "value": "hourly PM2.5 from Air4Thai stations; values between stations are distance-weighted estimates within 10 km", "confidence": "sourced", "source_ids": ["AIR4THAI"]}
+ ]
+}
