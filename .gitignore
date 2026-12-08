@@ -1,3 +1,7 @@
 knowledge/vault/.obsidian/workspace*.json
 knowledge/vault/.obsidian/cache
 knowledge/vault/.trash/
+
+# Cloudflare deploy
+.cloudflare/
+node_modules/
