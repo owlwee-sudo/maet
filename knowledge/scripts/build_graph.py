@@ -538,3 +538,7 @@ for f in FACTS["facts"]:
 (ROOT / "facts.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 print(json.dumps(stats, indent=1))
+
+# ------------------------------------------------------------------ Obsidian vault
+import runpy
+runpy.run_path(str(Path(__file__).with_name("build_vault.py")), run_name="__main__")

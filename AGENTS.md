@@ -20,6 +20,7 @@ This repo holds two things:
 4. Score design: [knowledge/risk-model.md](knowledge/risk-model.md).
 5. Precise lookups: `python3 knowledge/scripts/query.py ...` or load `knowledge/graph/graph.json`.
 6. Citations: [knowledge/sources.md](knowledge/sources.md).
+7. Same knowledge as an Obsidian vault (one note per node, wikilinks): [knowledge/vault/](knowledge/vault/), home note `Anemo Knowledge Map.md`.
 
 Example: "Why are teens in Chiang Mai at risk in March?"
 `python3 knowledge/scripts/query.py path region:northern group:teen`, then `evidence <edge id>` for the exact rows and sources.
@@ -29,7 +30,7 @@ Example: "Why are teens in Chiang Mai at risk in March?"
 - **Cite.** Every claim you make from the knowledge base should carry its source id (for example `EPA_PM`) or a link from `sources.md`. Do not invent numbers.
 - **Label team judgment.** Facts with `confidence: team_judgment` (sensitivity weights, time factor, x0.8 reducer, app thresholds) are design choices, not research results. Say so.
 - **Not medical advice.** Keep this line in user-facing text.
-- **Generated files.** Do not hand-edit files marked `GENERATED` (everything in `knowledge/graph/`, `knowledge/concepts/`, `map.md`, `sources.md`, `facts.md`). Edit `knowledge/research/anemo_air_health_relationships.csv`, `knowledge/facts.json` or `knowledge/scripts/build_graph.py`, then run `python3 knowledge/scripts/build_graph.py` and commit the output together.
+- **Generated files.** Do not hand-edit files marked `GENERATED` (everything in `knowledge/graph/`, `knowledge/concepts/`, `knowledge/vault/`, `map.md`, `sources.md`, `facts.md`). Edit `knowledge/research/anemo_air_health_relationships.csv`, `knowledge/facts.json` or `knowledge/scripts/build_graph.py`, then run `python3 knowledge/scripts/build_graph.py` and commit the output together.
 - **Hand-written files:** `AGENTS.md`, `knowledge/README.md`, `knowledge/risk-model.md`, `knowledge/facts.json`.
 - The build script checks integrity (every edge endpoint and source id exists, no orphan nodes). If it fails, fix the cause; do not remove the checks.
 - Audience is grades 7-12 in Thailand: plain English (or Thai), short sentences.

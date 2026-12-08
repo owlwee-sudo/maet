@@ -8,6 +8,7 @@ What makes the air dirty, how it hurts health, who is most at risk, what protect
 
 | Path | What it is | Edit? |
 |---|---|---|
+| [vault/](vault/) | **Obsidian vault**: one note per node, [[wikilinks]] for every link and source, tags, map-of-content notes, coloured graph view. Open this folder as a vault; start at `Anemo Knowledge Map` | generated |
 | [map.md](map.md) | Mermaid overview diagrams + node/edge counts | generated |
 | [risk-model.md](risk-model.md) | How the knowledge feeds the Anemo risk score | by hand |
 | [facts.md](facts.md) | Key numbers (standards, Thai stats, effect sizes, our design weights) | generated from `facts.json` |
@@ -22,6 +23,7 @@ What makes the air dirty, how it hurts health, who is most at risk, what protect
 | [graph/season_calendar.csv](graph/season_calendar.csv) | Region x month typical PM2.5 level | generated |
 | [research/](research/) | Original research: the 1,071-row dataset (.csv/.xlsx), summary, the script that built it, and the interview form | input |
 | [scripts/build_graph.py](scripts/build_graph.py) | Rebuilds everything generated | code |
+| [scripts/build_vault.py](scripts/build_vault.py) | Builds `vault/` from `graph/graph.json` (run by build_graph.py) | code |
 | [scripts/query.py](scripts/query.py) | CLI to search the graph | code |
 
 ## The model in one picture
@@ -40,6 +42,14 @@ Ids look like `type:slug`, for example `pollutant:pm25`, `group:people-with-asth
 
 Edge `strength`: Strong > Official guidance > Moderate > Limited (the strongest of the rows behind it).
 Fact `confidence`: `sourced`, `estimate`, or `team_judgment` (our own design choice).
+
+## Obsidian
+
+1. Install [Obsidian](https://obsidian.md) and choose **Open folder as vault** → `knowledge/vault`.
+2. Open the note **Anemo Knowledge Map**, then press Ctrl/Cmd+G for the graph view (colours by type are preset).
+3. Every claim links to a source note (for example `[[EPA_PM]]`), so backlinks show everything a source supports.
+
+Notes in the vault are generated: edit the research CSV / `facts.json` / `risk-model.md` and rebuild instead of editing notes (they are overwritten).
 
 ## Rebuild
 
