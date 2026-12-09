@@ -17258,6 +17258,14 @@
    "source_ids": [
     "AIR4THAI"
    ]
+  },
+  {
+   "id": "F26",
+   "topic": "app",
+   "fact": "maet personalized alerts (onboarding)",
+   "value": "Onboarding asks job, travel, work/school days and times, allergy and other conditions, mask. Morning alert 30 min before leaving on picked days; evening alert at home time on dusty days (above warning level or orange+, or yellow+ with allergy) suggesting nasal saline rinse (allergy/sensitive), washing face and closing windows; dust-spike alert once a day above the warning level. Advice: red = avoid outside; orange or above warning level = well-fitted N95 (F14), less time outside, plus a job tip (student PE indoors, office windows shut, outdoor worker indoor breaks, rider N95 under helmet, home windows shut early morning and night, F13) and one tip for each way of travel picked (mixed trips allowed, e.g. train + walk: mask to and from the station, least-dust walking route). Rules are the team's design, not medical advice",
+   "confidence": "team_judgment",
+   "source_ids": []
   }
  ]
 }
