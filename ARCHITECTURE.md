@@ -24,14 +24,16 @@ maet
 │   ├── Air4Thai ──────── ค่า PM2.5 / live PM2.5
 │   ├── OSRM, Photon ──── เส้นทางเดิน ค้นหา / routes, search
 │   ├── Open-Meteo/CAMS ─ ลม พยากรณ์ฝุ่น / wind, dust forecast
-│   └── TomTom, OSM ───── จราจร แผนที่ / traffic, map tiles
+│   ├── TomTom, OSM ───── จราจร แผนที่ / traffic, map tiles
+│   └── NASA FIRMS ────── จุดไฟจากดาวเทียม / satellite fire spots
 │
 ├── 3. Backend · หลังบ้าน (Supabase)
 │   ├── Auth ──────────── ล็อกอินไม่ระบุตัวตน / anonymous sign-in
 │   ├── REST + RPC API ── ทางเข้าเดียวของแอป / the app's only entry
 │   ├── Edge Functions
 │   │   ├── collect-pm25 ─ เก็บค่าฝุ่นทุกชั่วโมง / hourly PM2.5 collector
-│   │   └── load-kg ────── โหลด knowledge graph / knowledge graph loader
+│   │   ├── load-kg ────── โหลด knowledge graph / knowledge graph loader
+│   │   └── fires ──────── ส่งต่อจุดไฟจาก NASA FIRMS / NASA FIRMS fire spots
 │   ├── Vault ─────────── รหัสลับของตัวเก็บค่าฝุ่น / collector secret
 │   ├── pg_cron ───────── งานตั้งเวลา 5 งาน / 5 scheduled jobs
 │   └── Postgres

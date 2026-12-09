@@ -48,6 +48,47 @@ Suggested (team judgment): duration 1.0 / 1.2 / 1.4 for < 1 h / 1-3 h / > 3 h, p
 
 For example x0.8 with a well-fitted N95 or a filtered room. Masks do not block gases such as ozone (`AIRNOW_SMOKE`).
 
+## 4b. Fire-upwind smoke warning (maet app, team judgment)
+
+Evidence: wind blowing from burning areas raises PM2.5 and CO (`driver:wind-direction-from-burning-areas`, Strong, `NASA_TH`). The formula and cutoffs are ours (fact F22):
+
+```
+Smoke score = sum over fires of  FRP (MW) x cos^4(angle to wind) x e^(-km / 50)   /  wind speed (m/s, at least 1)
+```
+
+- Fire spots: NASA FIRMS VIIRS, last 24 h (low-confidence spots dropped).
+- Only fires the wind can reach in 24 h count (wind km/h x 24, max 300 km). Calm air: fires within 30 km, half weight.
+- 5+ = "smoke possible", 25+ = "smoke likely". It is a warning only; it does not change the PM2.5 value.
+- Next step: calibrate against `pm25_readings` history (does PM2.5 rise 6-24 h after the score jumps?).
+
+## 4c. How good is the 3-hour dust prediction? (backtest, 9 Dec 2026)
+
+Script: `python3 tools/backtest_trend.py`. It replays the app's `trend()` hour by hour at the 9 PCD stations in Bangkok (Air4Thai, `AIR4THAI`) for 9 Nov - 9 Dec 2026 and compares it with what really happened 3 hours later (fact F23).
+
+| Prediction (test days 30 Nov - 9 Dec, not used for learning) | Average error | Right direction* |
+|---|---|---|
+| maet now: CAMS change + stagnant-air index (team judgment weights) | 6.0 µg/m³ | 63% |
+| "No change" | 5.2 µg/m³ | - |
+| "Usual daily pattern" (typical 3-hour change at that hour) | 4.7 µg/m³ | 69% |
+| Learned model (linear regression on the first 3 weeks) | 4.5 µg/m³ | 68% |
+
+*Hours where PM2.5 really changed by 10% or more.
+
+- The current hand-made formula is **worse than guessing "no change"**. The CAMS part is the weakest (its grid is 10-40 km).
+- Most of what can be predicted 3 hours ahead is the **daily cycle** (night and morning build-up, afternoon clearing; facts F13). The learned model puts most of its weight there.
+- "Leave later" tips promised 18% less dust on average; the real median was 5% (waiting helped 59% of the time).
+- Caveat: weather and CAMS inputs are Open-Meteo's past values, not the forecasts the app saw at the time, so the formula's numbers are a best case.
+- **Since 9 Dec 2026 the app uses the learned model** (`TREND_ML` in `index.html`, exported to `tools/trend_model.json`), one set of weights per 1-6 hours ahead, blended in between. It beats "no change" and the daily pattern at every range on the test days:
+
+| Hours ahead | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Old formula | 2.8 | 4.6 | 6.0 | 7.0 | 7.7 | 8.2 |
+| No change | 2.6 | 4.1 | 5.2 | 6.0 | 6.6 | 7.2 |
+| Daily pattern | 2.3 | 3.7 | 4.7 | 5.4 | 6.0 | 6.5 |
+| Learned model | 2.2 | 3.6 | 4.5 | 5.2 | 5.7 | 6.1 |
+
+  (average error, µg/m³). Its "leave later" tips helped 61% of the time; predicted saving 16%, real median 7%. The model is trained on one month in the cool season, so it is **team judgment to keep using it** outside that season without retraining.
+
 ## 5. Long-term counter and 6. season warning
 
 Show "days in orange or red this month". Warn before the burning season using the region x month table (North: Feb-Apr high).

@@ -140,3 +140,4 @@ Type: [[MOC - Sources]] · id `source:NASA_TH`
 - [[F06 Bangkok seasonal PM2.5]]
 - [[F07 Northern burning season]]
 - [[F13 Daily pattern]]
+- [[F22 maet fire-upwind smoke warning (index.html)]]
