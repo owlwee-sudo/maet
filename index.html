@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>maet · เดินเลี่ยงฝุ่น PM2.5</title>
 <meta name="theme-color" content="#f1f3f4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -175,15 +177,19 @@ button{cursor:pointer}
 .suggest .s-msg:hover{background:none}
 .suggest .s-head{padding:8px 10px 2px;font-size:12px;font-weight:600;color:var(--muted);cursor:default}
 .suggest .s-head:hover{background:none}
+.suggest .s-head svg{width:14px;height:14px;vertical-align:-2.5px;margin-right:5px;color:var(--kc)}
+.suggest .s-st svg{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px;color:var(--muted)}
 .suggest li + .s-head{border-top:0}
 .suggest .s-sub b{font-weight:600;color:var(--ink2)}
 .suggest .s-name mark{background:none;color:var(--blue);font-weight:700}
 .suggest .s-where{font-size:12px;margin-top:1px}
 .suggest li.s-more .s-ic{background:rgba(0,122,255,.13);color:var(--blue)}
-.suggest li .s-ic.emo{background:rgba(118,118,128,.12);font-size:15px;line-height:1}
-.suggest li .s-ic.ph{width:46px;height:46px;border-radius:12px;position:relative;overflow:hidden;background:rgba(118,118,128,.12);font-size:18px;margin-top:0}
+.suggest li .s-ic.kic{background:var(--kc,#E5352B);color:#fff}
+.suggest li .s-ic.kic svg{width:15px;height:15px}
+.suggest li .s-ic.ph{width:46px;height:46px;border-radius:12px;position:relative;overflow:hidden;background:var(--kc,#8E8E93);color:#fff;margin-top:0}
+.suggest li .s-ic.ph svg{width:22px;height:22px}
 .suggest li .s-ic.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.suggest li .s-ic.ph.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.suggest li .s-ic.ph.logo{background:#fff;color:var(--kc,#8E8E93);box-shadow:inset 0 0 0 1px var(--line)}
 .suggest li .s-ic.ph.logo img{object-fit:contain;padding:5px;background:#fff}
 .ln{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap;font-weight:600;color:var(--ink2)}
 .ln i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
@@ -192,9 +198,12 @@ button{cursor:pointer}
 .fchip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--card-border);background:var(--card);border-radius:999px;
   padding:7px 12px;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.rpin{transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--red);display:grid;
-  place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .12s}
-.rpin.hl{transform:translate(-50%,-50%) scale(1.3);border-color:var(--blue)}
+.fchip svg{width:16px;height:16px;flex:none;color:var(--kc)}
+.fchip.on svg{color:#fff}
+.rpin{transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--kc,#E5352B);border:2px solid #fff;color:#fff;display:grid;
+  place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .12s, box-shadow .12s}
+.rpin svg{width:17px;height:17px}
+.rpin.hl{transform:translate(-50%,-50%) scale(1.3);box-shadow:0 0 0 2.5px var(--blue), 0 2px 8px rgba(0,0,0,.25)}
 .pc-photo{position:relative;height:160px;margin:2px 0 10px;border-radius:18px;overflow:hidden;background:rgba(118,118,128,.12)}
 .pc-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pc-photo.logo{height:96px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
@@ -202,6 +211,8 @@ button{cursor:pointer}
 .pc-credit{position:absolute;right:8px;bottom:8px;font-size:10.5px;line-height:1.4;background:rgba(0,0,0,.5);color:#fff !important;padding:1px 8px;border-radius:8px;text-decoration:none}
 .pc-info{margin-top:12px;padding:2px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);font-size:13.5px;color:var(--ink2);line-height:1.45}
 .pc-info .pc-row{display:flex;gap:10px;padding:9px 0;word-break:break-word}
+.pc-info .pc-ic{flex:none;width:18px;height:18px;margin-top:1px;color:var(--muted)}
+.pc-info .pc-ic svg{width:100%;height:100%;display:block}
 .pc-info .pc-row + .pc-row{border-top:1px solid var(--line)}
 .pc-info a{color:var(--blue);text-decoration:none}
 .vh-t p .ln{margin-right:6px}
@@ -248,6 +259,7 @@ button{cursor:pointer}
 .alert{margin:12px 0 0;display:flex;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--card-border);border-left:5px solid var(--c);box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .alert.high{background:color-mix(in srgb, var(--c) 14%, rgba(255,255,255,.88))}
 .alert .al-ic{width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:700;flex:none;color:var(--ink)}
+.alert .al-ic svg{width:16px;height:16px}
 .alert b{font-size:14px}
 .alert p{margin:3px 0 0;font-size:13px;color:var(--ink2);line-height:1.45}
 .alert .adv{color:var(--ink)}
@@ -2242,7 +2254,7 @@ function renderAlert() {
   el.className = 'alert' + (high ? ' high' : '');
   el.style.setProperty('--c', LV[i].c);
   const v = {max: f1(r.max), level: lvName(i), thr: thr()};
-  el.innerHTML = `<div class="al-ic">${high ? '!' : '✓'}</div><div><b>${esc(t(high ? 'alertTitle' : 'okTitle'))}</b>
+  el.innerHTML = `<div class="al-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${high ? '<path d="M12 5v9M12 19h.01"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>'}</svg></div><div><b>${esc(t(high ? 'alertTitle' : 'okTitle'))}</b>
     <p>${esc(t(high ? 'alertBody' : 'okBody', v))}</p><p class="adv">${esc(high && i <= 1 ? t('advPersonal') : ADV[state.lang][i])}</p>
     ${tipsHTML(high ? Math.max(i, 2) : i)}<button class="link-btn" id="alThr">${esc(t('changeThr'))}</button></div>`;
   $('#alThr').onclick = openSettings;
@@ -2315,19 +2327,66 @@ const IC = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
-const KIND = { // kind → Thai label, English label, icon
-  station: ['สถานี', 'Station', '🚇'], bus_station: ['สถานีขนส่ง', 'Bus station', '🚌'], bus_stop: ['ป้ายรถเมล์', 'Bus stop', '🚏'],
-  pier: ['ท่าเรือ', 'Pier', '⛴️'], university: ['มหาวิทยาลัย', 'University', '🎓'], school: ['โรงเรียน', 'School', '🏫'],
-  library: ['ห้องสมุด', 'Library', '📚'], hospital: ['โรงพยาบาล', 'Hospital', '🏥'], clinic: ['คลินิก', 'Clinic', '🩺'],
-  pharmacy: ['ร้านขายยา', 'Pharmacy', '💊'], cafe: ['ร้านกาแฟ', 'Café', '☕'], restaurant: ['ร้านอาหาร', 'Restaurant', '🍜'],
-  mall: ['ห้าง', 'Mall', '🛍️'], supermarket: ['ซูเปอร์มาร์เก็ต', 'Supermarket', '🛒'], convenience: ['ร้านสะดวกซื้อ', 'Convenience store', '🏪'],
-  shop: ['ร้านค้า', 'Shop', '🏬'], market: ['ตลาด', 'Market', '🧺'], park: ['สวน', 'Park', '🌳'], sports: ['สนามกีฬา', 'Sports', '⚽'],
-  temple: ['วัด/ศาสนสถาน', 'Place of worship', '🛕'], hotel: ['ที่พัก', 'Hotel', '🏨'], attraction: ['ที่เที่ยว', 'Attraction', '📸'],
-  police: ['สถานีตำรวจ', 'Police', '👮'], post: ['ไปรษณีย์', 'Post office', '📮'], bank: ['ธนาคาร', 'Bank', '🏦'],
-  fuel: ['ปั๊มน้ำมัน', 'Gas station', '⛽'], cinema: ['โรงหนัง', 'Cinema', '🎬'], civic: ['หน่วยงานรัฐ', 'Public office', '🏛️'],
-  area: ['ย่าน', 'Area', '📍'], road: ['ถนน', 'Road', '🛣️'], building: ['อาคาร', 'Building', '🏢'], office: ['สำนักงาน', 'Office', '🏢'],
-  service: ['ร้านบริการ', 'Service', '🛠️'], home: ['ที่พักอาศัย', 'Residence', '🏘️'],
+// Kind icons: drawn glyphs (24×24, stroked like IC) in the colour of their group, Apple Maps style. No emoji:
+// they look different on every phone and can't be coloured.
+const GLYPH = {
+  train: '<rect x="5" y="3" width="14" height="13" rx="3.5"/><path d="M5 10h14M8.5 20.5l2-4.5M15.5 20.5l-2-4.5M9 13h.01M15 13h.01"/>',
+  bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 18v2.5M17 18v2.5M8 14.5h.01M16 14.5h.01"/>',
+  boat: '<path d="M3.5 14h17l-2.5 5H6z"/><path d="M7 14v-4h10v4M12 10V5"/><path d="M2.5 21.5c1.6 0 1.6-.8 3.2-.8s1.6.8 3.2.8 1.6-.8 3.2-.8 1.6.8 3.2.8 1.6-.8 3.2-.8 1.6.8 3.2.8"/>',
+  cap: '<path d="M2 9.5L12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15"/>',
+  school: '<path d="M2 21h20M4 21V11l8-5 8 5v10M10 21v-5h4v5M12 6V2.5l3.5 1.2L12 5"/>',
+  book: '<path d="M2.5 5.5c3-1.5 6.5-1.5 9.5 1 3-2.5 6.5-2.5 9.5-1V19c-3-1.5-6.5-1.5-9.5 1-3-2.5-6.5-2.5-9.5-1z"/><path d="M12 6.5V20"/>',
+  cross: '<path fill="currentColor" stroke="none" d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>',
+  steth: '<path d="M5.5 3v5.5a4.5 4.5 0 0 0 9 0V3"/><path d="M10 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="20" cy="11" r="2"/>',
+  pill: '<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>',
+  cup: '<path d="M4 9h13v4.5a5.5 5.5 0 0 1-5.5 5.5h-2A5.5 5.5 0 0 1 4 13.5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c0 1.5 1.5 1.5 1.5 3.5M12.5 2.5c0 1.5 1.5 1.5 1.5 3.5"/>',
+  food: '<path d="M5.5 3v5a3 3 0 0 0 6 0V3M8.5 3v18"/><path d="M18.5 21V3c-2.4 1.6-3.5 4.3-3.5 8v2.5h3.5"/>',
+  bag: '<path d="M5 8h14l-1.2 13H6.2z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>',
+  cart: '<path d="M2.5 3.5h2.5l2.5 11.5h10.5l2.2-8.5H5.7"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/>',
+  store: '<path d="M3 9l1.5-5h15L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 11.5V20h14v-8.5M10 20v-5h4v5"/>',
+  tag: '<path d="M3 11.5V4a1 1 0 0 1 1-1h7.5L21 12.5 12.5 21z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  basket: '<path d="M2.5 10h19l-2.2 10.5H4.7z"/><path d="M7 10l4-6M17 10l-4-6M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"/>',
+  tree: '<path d="M12 2.5L6 11h3l-4 5.5h14L15 11h3z"/><path d="M12 16.5V22"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 3v5M15.8 10.8l4.7-1.6M14.3 15.2l2.8 4.1M9.7 15.2l-2.8 4.1M8.2 10.8L3.5 9.2"/>',
+  temple: '<path d="M12 2v3M7 9l5-4 5 4M3.5 13L7 9h10l3.5 4M6 13v8h12v-8M2.5 21h19M10 21v-4h4v4"/>',
+  bed: '<path d="M3 5.5V20M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7.5v6"/><circle cx="6.8" cy="12.3" r="1.8"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+  shield: '<path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6z"/><path d="M12 8.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
+  fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M4 10h10"/><path d="M14 13h1.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
+  columns: '<path d="M3 9.5h18L12 4z"/><path d="M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3 21h18M4 17.5h16"/>',
+  pin: '<path d="M12 21.5s7-6 7-11.5a7 7 0 0 0-14 0c0 5.5 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/>',
+  road: '<path d="M8.5 3L4 21M15.5 3L20 21M12 4v2.5M12 10.5v3M12 17.5V20"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1.5M13.5 7H15M9 11h1.5M13.5 11H15M9 15h1.5M13.5 15H15M10.5 21v-2.5h3V21"/>',
+  case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18"/>',
+  wrench: '<path d="M15 3a5 5 0 0 0-4.6 6.9l-6.9 6.9a1.9 1.9 0 0 0 2.7 2.7l6.9-6.9A5 5 0 0 0 20.1 7.3l-2.9 2.9-2.7-.7-.7-2.7 2.9-2.9A5 5 0 0 0 15 3z"/>',
+  house: '<path d="M3.5 11L12 3.5l8.5 7.5M5.5 9.5V20a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  phone: '<path d="M5 3h3.5l1.5 4.5-2.3 1.5a12 12 0 0 0 7.3 7.3l1.5-2.3L21 15.5V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
+// group colours keep a white glyph at 3:1 contrast or more
+const KC = {transit: '#007AFF', health: '#E5352B', food: '#E2700B', shop: '#DB2777', learn: '#9A7349',
+  nature: '#248A3D', culture: '#8250DF', stay: '#5856D6', service: '#6B7280', place: '#7C7C82'};
+const svgOf = g => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[g] || GLYPH.pin}</svg>`;
+const KIND = { // kind → Thai label, English label, glyph, colour group
+  station: ['สถานี', 'Station', 'train', 'transit'], bus_station: ['สถานีขนส่ง', 'Bus station', 'bus', 'transit'], bus_stop: ['ป้ายรถเมล์', 'Bus stop', 'bus', 'transit'],
+  pier: ['ท่าเรือ', 'Pier', 'boat', 'transit'], university: ['มหาวิทยาลัย', 'University', 'cap', 'learn'], school: ['โรงเรียน', 'School', 'school', 'learn'],
+  library: ['ห้องสมุด', 'Library', 'book', 'learn'], hospital: ['โรงพยาบาล', 'Hospital', 'cross', 'health'], clinic: ['คลินิก', 'Clinic', 'steth', 'health'],
+  pharmacy: ['ร้านขายยา', 'Pharmacy', 'pill', 'health'], cafe: ['ร้านกาแฟ', 'Café', 'cup', 'food'], restaurant: ['ร้านอาหาร', 'Restaurant', 'food', 'food'],
+  mall: ['ห้าง', 'Mall', 'bag', 'shop'], supermarket: ['ซูเปอร์มาร์เก็ต', 'Supermarket', 'cart', 'shop'], convenience: ['ร้านสะดวกซื้อ', 'Convenience store', 'store', 'shop'],
+  shop: ['ร้านค้า', 'Shop', 'tag', 'shop'], market: ['ตลาด', 'Market', 'basket', 'shop'], park: ['สวน', 'Park', 'tree', 'nature'], sports: ['สนามกีฬา', 'Sports', 'ball', 'nature'],
+  temple: ['วัด/ศาสนสถาน', 'Place of worship', 'temple', 'culture'], hotel: ['ที่พัก', 'Hotel', 'bed', 'stay'], attraction: ['ที่เที่ยว', 'Attraction', 'star', 'culture'],
+  police: ['สถานีตำรวจ', 'Police', 'shield', 'service'], post: ['ไปรษณีย์', 'Post office', 'mail', 'service'], bank: ['ธนาคาร', 'Bank', 'cash', 'service'],
+  fuel: ['ปั๊มน้ำมัน', 'Gas station', 'fuel', 'service'], cinema: ['โรงหนัง', 'Cinema', 'film', 'culture'], civic: ['หน่วยงานรัฐ', 'Public office', 'columns', 'service'],
+  area: ['ย่าน', 'Area', 'pin', 'place'], road: ['ถนน', 'Road', 'road', 'place'], building: ['อาคาร', 'Building', 'building', 'place'], office: ['สำนักงาน', 'Office', 'case', 'service'],
+  service: ['ร้านบริการ', 'Service', 'wrench', 'service'], home: ['ที่พักอาศัย', 'Residence', 'house', 'place'],
+};
+const kindIc = slug => KIND[slug] ? {svg: svgOf(KIND[slug][2]), c: KC[KIND[slug][3]]} : null;
 const OSM_KIND = new Map(Object.entries({ // Photon / Nominatim OSM key:value → kind
   station: 'railway:station railway:halt railway:stop railway:subway_entrance public_transport:station',
   bus_station: 'amenity:bus_station', bus_stop: 'highway:bus_stop', pier: 'amenity:ferry_terminal man_made:pier',
@@ -2345,7 +2404,7 @@ const OSM_KIND = new Map(Object.entries({ // Photon / Nominatim OSM key:value �
 }).flatMap(([kind, ks]) => ks.split(' ').map(k => [k, kind])));
 const slugOf = it => (KIND[it.kind] && it.kind) || OSM_KIND.get(`${it.key}:${it.val}`) || (it.type === 'street' ? 'road' : OSM_KIND.get(it.key)) || '';
 const kindOf = it => (KIND[slugOf(it)] || [])[state.lang === 'en' ? 1 : 0] || '';
-const emojiOf = it => (KIND[slugOf(it)] || [])[2] || '';
+const icOf = it => kindIc(slugOf(it));
 // a query that starts with a kind of place ("โรงพยาบาล…", "BTS …") ranks that kind first
 const WANT = [[/^สถานี(?!ตำรวจ|ขนส่ง)/, 'station'], [/^โรงพยาบาล/, 'hospital'], [/^(?:โรงเรียน|สาธิต)/, 'school'],
   [/^มหาวิทยาลัย/, 'university'], [/^ตลาด/, 'market'], [/^สวน/, 'park'], [/^วัด/, 'temple'], [/^(?:ห้าง|เซ็นทรัล|เดอะมอลล์)/, 'mall']];
@@ -2536,7 +2595,7 @@ function meta(it, ref) { // line 1: kind (or train lines) · distance · mall; l
   const st = slugOf(it) === 'station' && it.info?.lines, w = whereParts(it), d = ref ? fmtDist(dist(ref, it)) : '';
   const head = esc([st ? '' : kindOf(it), d].filter(Boolean).join(' · '));
   const one = [head && `<b>${head}</b>`, st && lineDots(it.info.lines), w.mall && esc(w.mall)].filter(Boolean).join(' · ');
-  const two = it.near ? [w.station && '🚇 ' + esc(w.station), esc(w.area)].filter(Boolean).join(' · ') : esc(it.area || '');
+  const two = it.near ? [w.station && `<span class="s-st">${svgOf('train')}${esc(w.station)}</span>`, esc(w.area)].filter(Boolean).join(' · ') : esc(it.area || '');
   return `<div class="s-sub">${one || two}</div>` + (one && two ? `<div class="s-sub s-where">${two}</div>` : '');
 }
 function hl(name, qs) { // show the typed part of the name in colour
@@ -2565,7 +2624,7 @@ function fbPic(id, w) { // the page's own picture, or null when Facebook only ha
     .then(d => d?.data && !d.data.is_silhouette && /^https:\/\/[^\s"'<>]+$/.test(d.data.url || '') ? d.data.url : null, () => null));
   return fbPics.get(k);
 }
-function fbFill(root) { // swap the emoji (list) or show the hidden photo box (place card) once a real picture is known
+function fbFill(root) { // swap the kind icon (list) or show the hidden photo box (place card) once a real picture is known
   root.querySelectorAll('[data-fb]').forEach(el => {
     const id = el.dataset.fb; el.removeAttribute('data-fb');
     fbPic(id, +el.dataset.w || 96).then(url => {
@@ -2588,7 +2647,7 @@ function showSuggest(items, o = {}) {
   if (was) { const k = was.row === 'more' ? moreAt : was.row === 'add' ? rows.length - 1 : rows.findIndex(r => r.row === 'place' && dupOf(r, was)); if (k >= 0) sug.active = k; }
   const firstRecent = o.recent ? rows.findIndex(r => r.row === 'place') : -1;
   let html = '';
-  if (o.near) html += `<li class="s-head">${esc(`${KIND[o.near.kinds[0]][2]} ${o.near[state.lang]} · ${o.whereText}`)}${items.length ? ' · ' + esc(t('placesN', {n: items.length})) : ''}</li>`;
+  if (o.near) html += `<li class="s-head" style="--kc:${KC[KIND[o.near.kinds[0]][3]]}">${svgOf(KIND[o.near.kinds[0]][2])}${esc(`${o.near[state.lang]} · ${o.whereText}`)}${items.length ? ' · ' + esc(t('placesN', {n: items.length})) : ''}</li>`;
   if (!items.length && !o.recent) html += `<li class="s-msg">${esc(o.near ? t('noNearby') : t(o.error ? 'searchFail' : o.full ? 'noResultsFull' : 'noResults'))}</li>`;
   html += rows.map((it, i) => {
     if (it.row === 'more') return `<li data-i="${i}" class="s-more"><span class="s-ic">${IC.search}</span><div><div class="s-name">${esc(t('searchMore', {q: it.q}))}</div><div class="s-sub">${esc(t('searchMoreSub'))}</div></div></li>`;
@@ -2599,10 +2658,10 @@ function showSuggest(items, o = {}) {
       return (i === firstRecent ? `<li class="s-head">${esc(t('recents'))}</li>` : '') +
         `<li data-i="${i}"><span class="s-ic recent">${IC.recent}</span><div><div class="s-name">${esc(it.name)}</div>${sub}</div></li>`;
     }
-    const e = emojiOf(it), ph = photoOf(it, 96);
-    const ic = ph?.fb ? `<span class="s-ic emo" data-fb="${esc(ph.fb)}" data-w="96">${e || '📍'}</span>`
-      : ph ? `<span class="s-ic ph${ph.logo ? ' logo' : ''}"><span>${e || '📍'}</span>${imgTag(ph.src, 'this.remove()')}</span>`
-      : e ?`<span class="s-ic emo">${e}</span>` : `<span class="s-ic">${IC.pin}</span>`;
+    const k = icOf(it), ph = photoOf(it, 96), kc = k ? ` style="--kc:${k.c}"` : '', kg = k ? k.svg : IC.pin;
+    const ic = ph?.fb ? `<span class="s-ic kic" data-fb="${esc(ph.fb)}" data-w="96"${kc}>${kg}</span>`
+      : ph ? `<span class="s-ic ph${ph.logo ? ' logo' : ''}"${kc}>${kg}${imgTag(ph.src, 'this.remove()')}</span>`
+      : k ? `<span class="s-ic kic"${kc}>${kg}</span>` : `<span class="s-ic">${IC.pin}</span>`;
     return `<li data-i="${i}">${ic}<div><div class="s-name">${o.hl ? hl(it.name, o.hl) : esc(it.name)}</div>${meta(it, ref)}</div></li>`;
   }).join('');
   if (o.busy) html += `<li class="s-msg">${esc(t('searchingMore'))}</li>`;
@@ -2713,7 +2772,8 @@ function renderChips() {
   el.hidden = search.target === 'from';
   el.innerHTML = CHIPS.map(id => {
     const c = CATS.find(c => c.id === id);
-    return `<button type="button" class="fchip${sug.cat === id ? ' on' : ''}" data-c="${id}"><span>${KIND[c.kinds[0]][2]}</span>${esc(c[state.lang])}</button>`;
+    const k = kindIc(c.kinds[0]);
+    return `<button type="button" class="fchip${sug.cat === id ? ' on' : ''}" data-c="${id}" style="--kc:${k.c}">${k.svg}${esc(c[state.lang])}</button>`;
   }).join('');
 }
 $('#fchips').addEventListener('mousedown', e => e.preventDefault());
@@ -2729,8 +2789,8 @@ $('#fchips').addEventListener('click', e => {
 const resultLayer = L.layerGroup().addTo(map);
 function showPins(items, fitMap) {
   resultLayer.clearLayers();
-  items.forEach((it, i) => L.marker(ll(it), {icon: icon(`<div class="rpin" data-i="${i}">${emojiOf(it) || '📍'}</div>`), zIndexOffset: 300, title: it.name, keyboard: false})
-    .on('click', () => pick(it)).addTo(resultLayer));
+  items.forEach((it, i) => { const k = icOf(it); L.marker(ll(it), {icon: icon(`<div class="rpin" data-i="${i}"${k ? ` style="--kc:${k.c}"` : ''}>${k ? k.svg : IC.pin}</div>`), zIndexOffset: 300, title: it.name, keyboard: false})
+    .on('click', () => pick(it)).addTo(resultLayer); });
   if (fitMap && items.length) {
     const ref = distRef(), near = ref ? items.filter(it => dist(ref, it) < 30000) : items;
     fit([...(near.length ? near : items).slice(0, 12), ...(ref ? [ref] : [])]);
@@ -2912,17 +2972,17 @@ function placePhoto(p) {
 }
 function placeInfo(p) { // which mall, nearest train station, neighbourhood, opening hours, phone, website
   const w = whereParts(p), info = p.info || {}, rows = [];
-  if (w.mall) rows.push(['🏬', esc(w.mall)]);
-  if (w.station) rows.push(['🚇', esc(w.station)]);
-  if (w.area && p.kind) rows.push(['📍', esc(w.area)]);
-  if (info.opening_hours) rows.push(['🕘', esc(info.opening_hours)]);
-  if (info.phone) rows.push(['📞', `<a href="tel:${esc(info.phone.replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a>`]);
+  if (w.mall) rows.push(['bag', esc(w.mall)]);
+  if (w.station) rows.push(['train', esc(w.station)]);
+  if (w.area && p.kind) rows.push(['pin', esc(w.area)]);
+  if (info.opening_hours) rows.push(['clock', esc(info.opening_hours)]);
+  if (info.phone) rows.push(['phone', `<a href="tel:${esc(info.phone.replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a>`]);
   if (/^https?:\/\/[^\s"<>]+$/i.test(info.website || ''))
-    rows.push(['🌐', `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
+    rows.push(['globe', `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
   else if (/^https:\/\/(www\.|m\.)?facebook\.com\/[^\s"<>]+$/i.test(info.social || ''))
-    rows.push(['👍', `<a href="${esc(info.social)}" target="_blank" rel="noopener">Facebook</a>`]);
-  if (info.user) rows.push(['👤', esc(t('addByUser'))]);
-  return rows.length ? `<div class="pc-info">${rows.map(([e, h]) => `<div class="pc-row"><span>${e}</span><div>${h}</div></div>`).join('')}</div>` : '';
+    rows.push(['link', `<a href="${esc(info.social)}" target="_blank" rel="noopener">Facebook</a>`]);
+  if (info.user) rows.push(['user', esc(t('addByUser'))]);
+  return rows.length ? `<div class="pc-info">${rows.map(([g, h]) => `<div class="pc-row"><span class="pc-ic">${svgOf(g)}</span><div>${h}</div></div>`).join('')}</div>` : '';
 }
 
 /* ---- add a place (signed-in users only) ---- */
@@ -2969,7 +3029,7 @@ function renderAdd() {
   $('#addForm').innerHTML = `<div class="af">
     <div class="af-note">${esc(t(loadAuth() ? 'addNoteIn' : 'addNoteOut'))}</div>
     ${field('afName', 'addName', `maxlength="100" placeholder="${esc(t('addNamePh'))}"`)}
-    <label class="af-f"><span>${esc(t('addKind'))}</span><select id="afKind"><option value="">${esc(t('addKindPh'))}</option>${ADD_KINDS.map(k => `<option value="${k}">${KIND[k][2]} ${esc(KIND[k][state.lang === 'en' ? 1 : 0])}</option>`).join('')}</select></label>
+    <label class="af-f"><span>${esc(t('addKind'))}</span><select id="afKind"><option value="">${esc(t('addKindPh'))}</option>${ADD_KINDS.map(k => `<option value="${k}">${esc(KIND[k][state.lang === 'en' ? 1 : 0])}</option>`).join('')}</select></label>
     <div class="af-f"><span>${esc(t('addWhere'))}</span>
       <div class="af-pos"><button type="button" class="af-btn" id="afMe">${esc(t('addUseMe'))}</button><button type="button" class="af-btn" id="afCenter">${esc(t('addCenter'))}</button></div>
       <small id="afPos"></small></div>

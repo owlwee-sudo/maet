@@ -117,37 +117,55 @@ Deno.serve(async (req) => {
   // Never match by raw email: map immutable owlwee sub -> synthetic unique account email.
   const internalEmail = `${sub}@users.owlwee.co`;
   const metadata = { owlwee_email: email, owlwee_sub: sub, email_verified: emailVerified };
+  const appMeta = { provider: "owlwee", owlwee_sub: sub };
+
+  const created = await admin.auth.admin.createUser({
+    email: internalEmail,
+    email_confirm: true,
+    user_metadata: metadata,
+    app_metadata: appMeta,
+  });
+  if (created.error && !/already|exists|registered/i.test(created.error.message)) {
+    console.error("createUser failed:", created.error.message);
+    return json(req, 500, { error: "auth_failed", step: "create_user" });
+  }
 
   let link = await admin.auth.admin.generateLink({ type: "magiclink", email: internalEmail });
-  if (link.error) {
-    const created = await admin.auth.admin.createUser({
-      email: internalEmail,
+  if (link.error || !link.data?.properties?.hashed_token) {
+    console.error("generateLink failed:", link.error?.message ?? "missing token");
+    return json(req, 500, { error: "auth_failed", step: "generate_link" });
+  }
+
+  const existing = link.data.user;
+  const existingMeta = existing?.user_metadata;
+  if (
+    existing?.id &&
+    (!existing.email_confirmed_at || existingMeta?.owlwee_email !== email || existingMeta?.email_verified !== emailVerified)
+  ) {
+    const updated = await admin.auth.admin.updateUserById(existing.id, {
       email_confirm: true,
       user_metadata: metadata,
-      app_metadata: { provider: "owlwee", owlwee_sub: sub },
+      app_metadata: appMeta,
     });
-    if (created.error && !created.error.message.toLowerCase().includes("already")) {
-      return json(req, 500, { error: "auth_failed" });
+    if (updated.error) {
+      console.error("updateUserById failed:", updated.error.message);
+      return json(req, 500, { error: "auth_failed", step: "update_user" });
     }
-    link = await admin.auth.admin.generateLink({ type: "magiclink", email: internalEmail });
-  } else {
-    const existingMeta = link.data.user?.user_metadata;
-    if (
-      link.data.user?.id &&
-      (existingMeta?.owlwee_email !== email || existingMeta?.email_verified !== emailVerified)
-    ) {
-      await admin.auth.admin.updateUserById(link.data.user.id, { user_metadata: metadata });
+    if (!existing.email_confirmed_at) {
+      link = await admin.auth.admin.generateLink({ type: "magiclink", email: internalEmail });
+      if (link.error || !link.data?.properties?.hashed_token) {
+        console.error("generateLink retry failed:", link.error?.message ?? "missing token");
+        return json(req, 500, { error: "auth_failed", step: "generate_link" });
+      }
     }
   }
 
-  const tokenHash = link.data?.properties?.hashed_token;
-  if (link.error || !tokenHash) {
-    return json(req, 500, { error: "auth_failed" });
-  }
-
-  const verified = await pub.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
+  const tokenHash = link.data.properties.hashed_token;
+  const otpType = (link.data.properties.verification_type || "magiclink") as "magiclink" | "signup" | "email";
+  const verified = await pub.auth.verifyOtp({ type: otpType, token_hash: tokenHash });
   if (verified.error || !verified.data.session || !verified.data.user) {
-    return json(req, 500, { error: "auth_failed" });
+    console.error("verifyOtp failed:", otpType, verified.error?.message ?? "missing session");
+    return json(req, 500, { error: "auth_failed", step: "verify_otp" });
   }
 
   return json(req, 200, {
