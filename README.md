@@ -22,6 +22,8 @@ Made for the Elemental hackathon (team air-08).
 - **Map gestures**: tap a grey route line to pick it; long-press the map (right-click on a computer) to drop a pin and get directions there.
 - **Bangkok dust season card**: near Bangkok, the home screen shows what this week is usually like (typical PM2.5, share of orange-or-worse days, whether the next 4 weeks usually get worse) with a 52-week chart, from 2021–2026 daily averages at 4 PCD stations (OpenAQ archive). Past years, not a forecast. Rebuild with `python3 tools/season_outlook.py --cache <folder> --export tools/season_bkk.json`.
 - **About you (personal settings)**: age group, health conditions (asthma, allergies, lung or heart disease, diabetes, pregnancy, smoking) and mask. maet sets your warning level (25 µg/m³ if you are more sensitive), shows **your risk score (0–100)** on each route, and adds advice for you (for example, carry your inhaler). Stored in this browser. If you sign in with owlwee, your health info and saved trip go to your account only if you turn on "Save health info and trip in my owlwee account" (off by default; turning it off deletes them from the account). The weights are our team's design choice, not medical advice.
+- **Place search (our own database)**: about 384,000 named places in and around Bangkok (OpenStreetMap + Overture Maps + Wikidata) in Supabase, searched as you type. Train stations show their line ("BTS อโศก", "MRT เตาปูน", line colours), branches show where they are (which mall, nearest BTS/MRT, neighbourhood), and famous places, chains and many shops have a photo or logo. It finds words in another order, close spellings, Thai abbreviations (รพ., รร., ม.), "ตึก" = "อาคาร" (so "ตึกวรรณสรณ์" finds อาคารวรรณสรณ์), and Thai typed on an English keyboard (or the other way round): "lpk," finds สยาม. "Near me" buttons (coffee, 7-Eleven, food, train, bus stop, school, park, hospital, mall) and phrases like "กาแฟแถวอารีย์" list places around you or around an area, with pins on the map. Press Enter for a deeper search that also asks Nominatim.
+- **Add a place (sign-in needed)**: if a place is missing, signed-in users can add it from the search list ("Not here? Add a place yourself") or from a dropped pin: name, type, a draggable pin, and optional hours / phone / website / street. It is searchable at once for everyone; only the person who added a place can delete it. Rules are enforced in the database: a real account (not anonymous), at most 20 places a day, no duplicates within 50 m, a spot inside Thailand. The team can remove places that do not belong (delete rows with `src = 'user'` in `places`).
 - Thai / English toggle. Start = your GPS location, or search for a start point.
 
 ## Run it
@@ -53,7 +55,7 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 
 - PM2.5: [Air4Thai](https://air4thai.pcd.go.th), Pollution Control Department
 - Walking routes: OSRM foot profile by FOSSGIS (routing.openstreetmap.de)
-- Place search: Photon (komoot), Nominatim
+- Place search: maet places database (© OpenStreetMap contributors, ODbL; Overture Maps places, CDLA-Permissive-2.0; Wikidata, CC0; photos from Wikimedia Commons and the places' own Facebook pages), Photon (komoot), Nominatim
 - Map and road types: © OpenStreetMap contributors (ODbL), Leaflet
 - Wind, pressure, humidity, mixing height: Open-Meteo
 - PM2.5 / NO₂ / CO forecast: CAMS via Open-Meteo

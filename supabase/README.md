@@ -17,6 +17,10 @@ URL: https://etjrrshffpkjsxppbhpj.supabase.co · publishable key: `sb_publishabl
 | `pm25_missing_hours` (view) | hours in the last 7 days when fewer than half the stations were collected | everyone reads |
 | `my_dose_by_month` (view) | long-term dust counter per month | owner only |
 | `kg_sources`, `kg_nodes`, `kg_edges`, `kg_evidence`, `kg_season_calendar`, `kg_facts` | Anemo knowledge graph | everyone reads |
+| `places` | ~384,000 named places for search (OpenStreetMap, Overture Maps, Wikidata; Bangkok area) + team nicknames in `aliases` | everyone reads; loaders write |
+| `transit_lines`, `transit_stations` | 10 rail lines (BTS, MRT, ARL, SRT red lines) with colours and their stations; gives stations their "BTS / MRT" label | everyone reads |
+| `place_owners` | who added each user-added place (`places.src = 'user'`, id `u:...`) | each user reads only their own; written only by `add_place` |
+| `places_load`, `places_copy`, `places_copy_src` | bookkeeping for the OpenStreetMap loader and the one-time copy from the old project | nobody (database only) |
 
 ## Walking: start, count steps, calories
 
@@ -49,6 +53,32 @@ Edge Functions (`functions/`):
   `npx supabase functions deploy auth-owlwee --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj`.
 - `load-kg` — reloads the knowledge graph from the `knowledge-map` branch (pinned commit). Run again after the graph changes (update `SHA`).
 
+## Place search
+
+The app calls these with the publishable key (`/rest/v1/rpc/...`):
+
+| Function | What it does |
+|---|---|
+| `search_places(p_q, p_q2?, p_lat?, p_lon?, p_lim?, p_more?)` | name search: exact > starts with > contains > all words in any order > close spelling (trigram), plus how well known the place is and how close. `p_q2` / `p_more` = other spellings the app tries (expanded abbreviation, the other keyboard layout). Each row has `near`: mall, nearest BTS/MRT/ARL/SRT with distance, neighbourhood, district |
+| `nearby_places(p_kinds, p_lat, p_lon, p_lim?, p_radius_m?, p_q?)` | "near me": places of these kinds around a point, nearest first |
+| `places_near(p_id, p_lat, p_lon)` | the `near` info for one place |
+| `add_place(p_name, p_kind, p_lat, p_lon, p_info?, p_name_en?)` → `{dup, place}` | **signed-in users only** (the JWT must be a real account, not anonymous). Checks name 2–100 characters, `p_kind` from a fixed list, a spot in Thailand, optional hours / phone / website (http or https) / street, at most 20 new places per user per 24 h. If a place with the same name is within ~50 m it returns that one (`dup: true`) instead of adding |
+| `delete_my_place(p_id)` → boolean | deletes a place the caller added (and only that) |
+
+Nobody can insert, update or delete in `places` directly (row-level security has no write policy); user places go in only through `add_place`. To remove an inappropriate place: `delete from places where id = 'u:...' and src = 'user';`.
+
+How the data got here: OpenStreetMap through Overpass (`places_reload()` queues 8 groups; a pg_cron job loads them and retries busy servers),
+a second pass `places_reload(array['named1','named2','named3','named4','named_alt'])` that takes every named place in the Bangkok area (not roads, routes, borders) in 4 tiles plus places with only a `name:th` / `name:en` (the first pass had missed about a third of inner Bangkok, for example อาคารวรรณสรณ์),
+Wikidata (`places_wikidata_fetch()` / `places_wikidata_import()`), photos and logos (`places_images_fetch()` / `places_images_apply()`),
+and Overture Maps places (uploaded once with a temporary Vault secret through `places_upsert`, which is now closed to everyone).
+After loading, `places_set_lines()` gives stations their lines. On 9 Dec 2026 everything was copied from the first project
+(`dmkndixpblxzkaaytzyy`) with `places_copy_start(url, publishable key)`, which pages through that project's public `places` table.
+
+Speed: the search functions run as `security definer` (under row-level security Postgres will not use the trigram index for `LIKE`),
+and `places_prewarm()` keeps the table and its two trigram indexes in memory. After a big load or copy, also run
+`cluster public.places using places_lat; analyze public.places; select places_prewarm();` so places that are close on the map sit
+together on disk (done on 9 Dec after the copy: searches take about 0.2–0.3 s, the first one after a restart up to ~4 s).
+
 ## Scheduled jobs (pg_cron)
 
 | Job | When | What |
@@ -57,6 +87,7 @@ Edge Functions (`functions/`):
 | `check-pm25-health` | every hour at :50 | writes a row to `pm25_health` |
 | `finish-stale-walks` | every 15 min | closes walks with no GPS point or pause for 2 h, at their last activity (idle time not counted) |
 | `prune-pm25` | 03:00 UTC daily | deletes readings older than 1 year |
+| `places-prewarm` | every 10 min | keeps the places table and search indexes in memory so the first search is fast |
 | `prune-walk-samples` | 03:30 UTC daily | deletes raw GPS samples of walks finished over 7 days ago (the route stays in `walks.route`); `pm25_health` rows over 90 days |
 
 Migrations are in `migrations/`, in the order they were applied; file names match the versions recorded in the database.

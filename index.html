@@ -51,7 +51,7 @@ button{cursor:pointer}
 /* ---------- views: home, search, place, dir (directions), nav ---------- */
 .v{display:none}
 #panel[data-view=home] .v-home,#panel[data-view=search] .v-search,#panel[data-view=place] .v-place,
-#panel[data-view=dir] .v-dir,#panel[data-view=nav] .v-nav{display:block}
+#panel[data-view=dir] .v-dir,#panel[data-view=nav] .v-nav,#panel[data-view=add] .v-add{display:block}
 #panel:not([data-view=home]):not([data-view=search]) .searchbar{display:none}
 #panel[data-view=home] .vh,#panel[data-view=search] .vh{display:none}
 .searchbar{display:flex;align-items:center;gap:8px}
@@ -173,6 +173,55 @@ button{cursor:pointer}
 .suggest .s-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
 .suggest .s-msg{padding:10px;color:var(--muted);font-size:13.5px;cursor:default}
 .suggest .s-msg:hover{background:none}
+.suggest .s-head{padding:8px 10px 2px;font-size:12px;font-weight:600;color:var(--muted);cursor:default}
+.suggest .s-head:hover{background:none}
+.suggest li + .s-head{border-top:0}
+.suggest .s-sub b{font-weight:600;color:var(--ink2)}
+.suggest .s-name mark{background:none;color:var(--blue);font-weight:700}
+.suggest .s-where{font-size:12px;margin-top:1px}
+.suggest li.s-more .s-ic{background:rgba(0,122,255,.13);color:var(--blue)}
+.suggest li .s-ic.emo{background:rgba(118,118,128,.12);font-size:15px;line-height:1}
+.suggest li .s-ic.ph{width:46px;height:46px;border-radius:12px;position:relative;overflow:hidden;background:rgba(118,118,128,.12);font-size:18px;margin-top:0}
+.suggest li .s-ic.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.suggest li .s-ic.ph.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.suggest li .s-ic.ph.logo img{object-fit:contain;padding:5px;background:#fff}
+.ln{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap;font-weight:600;color:var(--ink2)}
+.ln i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.fchips{display:flex;gap:6px;overflow-x:auto;margin:2px -16px 4px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--card-border);background:var(--card);border-radius:999px;
+  padding:7px 12px;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.fchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rpin{transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--red);display:grid;
+  place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .12s}
+.rpin.hl{transform:translate(-50%,-50%) scale(1.3);border-color:var(--blue)}
+.pc-photo{position:relative;height:160px;margin:2px 0 10px;border-radius:18px;overflow:hidden;background:rgba(118,118,128,.12)}
+.pc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-photo.logo{height:96px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pc-photo.logo img{object-fit:contain;padding:14px}
+.pc-credit{position:absolute;right:8px;bottom:8px;font-size:10.5px;line-height:1.4;background:rgba(0,0,0,.5);color:#fff !important;padding:1px 8px;border-radius:8px;text-decoration:none}
+.pc-info{margin-top:12px;padding:2px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);font-size:13.5px;color:var(--ink2);line-height:1.45}
+.pc-info .pc-row{display:flex;gap:10px;padding:9px 0;word-break:break-word}
+.pc-info .pc-row + .pc-row{border-top:1px solid var(--line)}
+.pc-info a{color:var(--blue);text-decoration:none}
+.vh-t p .ln{margin-right:6px}
+.add-place{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;border:0;border-radius:999px;padding:11px;
+  background:rgba(0,122,255,.12);color:var(--blue);font-weight:600;font-size:15.5px;cursor:pointer}
+.add-place svg{width:18px;height:18px}
+.del-place{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;padding:11px;background:rgba(255,59,48,.1);color:var(--red);font-weight:600;font-size:15px;cursor:pointer}
+.suggest li.s-add .s-ic{background:rgba(52,199,89,.16);color:var(--green)}
+.af{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.af-note{padding:10px 12px;border-radius:14px;background:rgba(0,122,255,.09);color:var(--ink2);font-size:13.5px;line-height:1.45}
+.af-f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.af-f input,.af-f select{height:42px;border:0;border-radius:12px;background:rgba(118,118,128,.14);padding:0 12px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);outline:none;min-width:0}
+.af-f small{font-size:12px;font-weight:400;line-height:1.4}
+.af-pos{display:flex;flex-wrap:wrap;gap:6px}
+.af-btn{border:0;border-radius:999px;padding:7px 12px;background:rgba(0,122,255,.12);color:var(--blue);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.af-more{border-radius:14px;background:var(--card);border:1px solid var(--card-border);padding:0 12px}
+.af-more summary{padding:11px 0;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.af-more .af-f{margin-bottom:10px}
+.af-err{margin:0;padding:9px 12px;border-radius:12px;background:rgba(255,59,48,.1);color:#b42318;font-size:13.5px;line-height:1.4}
+.af .go-dir:disabled{opacity:.55}
 
 .status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:12px 2px 0}
 .status .live{width:8px;height:8px;border-radius:50%;background:#34C759;box-shadow:0 0 0 3px rgba(52,199,89,.2);flex:none}
@@ -466,11 +515,14 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
     </section>
 
     <section class="v v-search">
+      <div class="fchips" id="fchips"></div>
       <ul class="suggest" id="suggest"></ul>
       <p class="hint" data-t="searchHint"></p>
     </section>
 
     <section class="v v-place" id="place"></section>
+
+    <section class="v v-add" id="addForm"></section>
 
     <section class="v v-dir">
       <div class="tripcard" id="tripcard"></div>
@@ -701,7 +753,27 @@ const I = {
 th: {
   tagline: 'เดินไปโรงเรียน เลี่ยงฝุ่น PM2.5',
   myLoc: 'ตำแหน่งของฉัน', toPh: 'จะไปที่ไหน?', useGps: 'ใช้ตำแหน่ง GPS', clear: 'ล้าง',
-  searchHint: 'พิมพ์ชื่อเต็มจะหาเจอง่ายกว่า',
+  searchHint: 'ไม่เจอ? กด Enter เพื่อค้นหาละเอียด · พิมพ์ผิดภาษา (ลืมเปลี่ยนแป้น) หรือสลับคำก็หาเจอ',
+  searchMore: 'ค้นหาละเอียด "{q}"', searchMoreSub: 'หาจากฐานข้อมูลที่ใหญ่กว่า · กด Enter', searchingMore: 'กำลังค้นหาเพิ่ม…',
+  noResultsFull: 'ไม่พบสถานที่ ลองพิมพ์ชื่ออื่น หรือกดค้างบนแผนที่เพื่อปักหมุด',
+  nearYou: 'ใกล้คุณ', nearPlace: 'ใกล้ {x}', nearStart: 'ใกล้จุดเริ่มต้น', nearMap: 'แถวกลางแผนที่', placesN: '{n} แห่ง',
+  noNearby: 'ไม่พบในระยะ 10 กม. ลองเลื่อนแผนที่แล้วกดอีกครั้ง', inMall: 'ใน {x}', nearSt: 'ใกล้ {x} {d}',
+  photoCommons: 'ภาพ: Wikimedia Commons', photoFb: 'ภาพ: Facebook ของสถานที่',
+  addRow: 'ไม่เจอสถานที่? เพิ่มสถานที่เอง', addRowSub: 'ต้องเข้าสู่ระบบ · ทุกคนจะค้นหาเจอ', addTitle: 'เพิ่มสถานที่',
+  addNoteOut: 'ต้องเข้าสู่ระบบด้วยบัญชี owlwee ก่อนจึงจะเพิ่มสถานที่ได้ กรอกข้อมูลไว้ก่อนได้เลย เข้าสู่ระบบแล้วจะกลับมาที่หน้านี้',
+  addNoteIn: 'สถานที่ที่เพิ่มจะค้นหาเจอทันที ทุกคนใช้ได้ และคุณลบสถานที่ของตัวเองได้',
+  addName: 'ชื่อสถานที่', addNamePh: 'เช่น ตึกวรรณสรณ์', addKind: 'ประเภท', addKindPh: 'เลือกประเภท…', addWhere: 'ตำแหน่ง',
+  addUseMe: 'ใช้ตำแหน่งของฉัน', addCenter: 'ตรงกลางแผนที่', addDrag: 'ลากหมุดสีน้ำเงินหรือแตะแผนที่เพื่อย้าย',
+  addMore: 'รายละเอียดเพิ่มเติม (ไม่บังคับ)', addNameEn: 'ชื่อภาษาอังกฤษ', addHours: 'เวลาเปิด', addPhone: 'โทรศัพท์', addWeb: 'เว็บไซต์', addStreet: 'ถนน / ซอย',
+  addSubmit: 'เพิ่มสถานที่', addSubmitLogin: 'เข้าสู่ระบบเพื่อเพิ่มสถานที่', addSaving: 'กำลังบันทึก…',
+  addHint: 'ใส่เฉพาะสถานที่จริง ห้ามใส่ข้อมูลส่วนตัวของใคร ทีมอาจลบสถานที่ที่ไม่เหมาะสม',
+  addDone: 'เพิ่มสถานที่แล้ว ทุกคนค้นหาเจอ', addDup: 'มีสถานที่นี้อยู่แล้วตรงนี้ เปิดอันเดิมให้',
+  addErrName: 'ใส่ชื่อ 2–100 ตัวอักษร', addErrKind: 'เลือกประเภทสถานที่', addErrPos: 'ตำแหน่งไม่ถูกต้อง (ต้องอยู่ในประเทศไทย)',
+  addErrWeb: 'เว็บไซต์ต้องขึ้นต้นด้วย http:// หรือ https://', addErrPhone: 'เบอร์โทรไม่ถูกต้อง', addErrHours: 'เวลาเปิดยาวเกินไป',
+  addErrLimit: 'วันนี้เพิ่มครบ 20 แห่งแล้ว ลองใหม่พรุ่งนี้', addErrSession: 'ต้องเข้าสู่ระบบ หรือเซสชันหมดอายุ ลองเข้าสู่ระบบอีกครั้ง',
+  addErrFail: 'เพิ่มไม่สำเร็จ ลองใหม่อีกครั้ง', addNoGps: 'ใช้ GPS ไม่ได้ ลากหมุดบนแผนที่แทน',
+  addAsPlace: 'เพิ่มเป็นสถานที่', addByUser: 'เพิ่มโดยผู้ใช้ maet', delBtn: 'ลบสถานที่นี้',
+  delAsk: 'ลบ "{x}" ใช่ไหม? ลบแล้วทุกคนจะไม่เห็นสถานที่นี้', delDone: 'ลบสถานที่แล้ว',
   searching: 'กำลังค้นหา…', noResults: 'ไม่พบสถานที่ ลองพิมพ์ชื่อเต็ม เว้นวรรคระหว่างคำ แล้วกด Enter',
   searchFail: 'ค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
   locating: 'กำลังหาตำแหน่งของคุณ…', gpsFail: 'ใช้ GPS ไม่ได้ แตะ "จาก" เพื่อเลือกจุดเริ่มต้นแทน',
@@ -828,7 +900,27 @@ th: {
 en: {
   tagline: 'Walk to school, dodge the PM2.5',
   myLoc: 'My location', toPh: 'Where to?', useGps: 'Use GPS location', clear: 'Clear',
-  searchHint: 'Full names work best',
+  searchHint: 'Not there? Press Enter for a deeper search · wrong keyboard language or words in another order still work',
+  searchMore: 'Deeper search "{q}"', searchMoreSub: 'Looks in a bigger database · press Enter', searchingMore: 'Searching more…',
+  noResultsFull: 'No places found. Try another name, or long-press the map to drop a pin',
+  nearYou: 'near you', nearPlace: 'near {x}', nearStart: 'near your start', nearMap: 'around the map centre', placesN: '{n} places',
+  noNearby: 'Nothing within 10 km. Move the map and try again', inMall: 'in {x}', nearSt: 'near {x} {d}',
+  photoCommons: 'Photo: Wikimedia Commons', photoFb: 'Photo: the place\'s Facebook page',
+  addRow: 'Not here? Add a place yourself', addRowSub: 'Sign-in needed · everyone will find it', addTitle: 'Add a place',
+  addNoteOut: 'You need to sign in with your owlwee account to add a place. Fill it in first: you come back to this page after signing in.',
+  addNoteIn: 'An added place can be found at once, everyone can use it, and you can delete your own places.',
+  addName: 'Place name', addNamePh: 'e.g. Wannasorn Building', addKind: 'Type', addKindPh: 'Choose a type…', addWhere: 'Location',
+  addUseMe: 'Use my location', addCenter: 'Middle of the map', addDrag: 'drag the blue pin or tap the map to move it',
+  addMore: 'More details (optional)', addNameEn: 'English name', addHours: 'Opening hours', addPhone: 'Phone', addWeb: 'Website', addStreet: 'Street / soi',
+  addSubmit: 'Add place', addSubmitLogin: 'Sign in to add the place', addSaving: 'Saving…',
+  addHint: 'Real places only. Do not put anyone\'s private information. The team may remove places that do not belong.',
+  addDone: 'Place added. Everyone can find it now', addDup: 'This place is already here. Opening the existing one',
+  addErrName: 'Enter a name of 2–100 characters', addErrKind: 'Choose a type of place', addErrPos: 'That location is not valid (it must be in Thailand)',
+  addErrWeb: 'The website must start with http:// or https://', addErrPhone: 'That phone number is not valid', addErrHours: 'The opening hours are too long',
+  addErrLimit: 'You added 20 places today. Try again tomorrow', addErrSession: 'You need to sign in, or your session ended. Please sign in again',
+  addErrFail: 'Could not add the place. Please try again', addNoGps: 'GPS is not available. Drag the pin on the map instead',
+  addAsPlace: 'Add as a place', addByUser: 'Added by a maet user', delBtn: 'Delete this place',
+  delAsk: 'Delete "{x}"? Nobody will see this place any more.', delDone: 'Place deleted',
   searching: 'Searching…', noResults: 'No places found. Try the full name with spaces, then press Enter',
   searchFail: 'Search failed. Check the internet and try again',
   locating: 'Finding your location…', gpsFail: 'GPS is not available. Tap From to choose a starting point.',
@@ -1728,7 +1820,8 @@ function applyLang() {
   $$('input[name=lang]').forEach(x => x.checked = x.value === state.lang);
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   $('#pinHint').textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pinHintMouse' : 'pinHint');
-  if (state.view === 'search') $('#q').placeholder = t(search.target === 'from' ? 'fromPh' : search.target === 'to' ? 'toPh' : 'searchPh');
+  if (state.view === 'search') { $('#q').placeholder = t(search.target === 'from' ? 'fromPh' : search.target === 'to' ? 'toPh' : 'searchPh'); renderChips(); }
+  if (state.view === 'add') renderAdd();
   const locBtn = locCtl.getContainer();
   if (locBtn) { locBtn.setAttribute('aria-label', t('useGps')); locBtn.title = t('useGps'); }
   renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT(); renderAuth();
@@ -1972,9 +2065,14 @@ async function route() {
 }
 
 /* ================= search ================= */
+// 1. maet's own places database (Supabase, about 384,000 places in and around Bangkok from OpenStreetMap, Overture Maps
+//    and Wikidata, plus team nicknames). Fast and Thai-aware: close spellings, words in any order, Thai typed on an
+//    English keyboard (and the other way round), train lines ("BTS อโศก"), "cafés near me". Used while you type.
+// 2. Photon (OpenStreetMap) while you type too: streets, addresses, places outside Bangkok.
+// 3. Nominatim only on Enter / "deeper search" (its usage policy forbids search-as-you-type, max 1 request per second).
 const q = $('#q');
 const search = {target: 'dest', prev: 'home'}; // target: 'dest' (opens a place card), 'from' or 'to' (edits the trip)
-const sug = {items: [], active: 0, seq: 0, timer: null};
+const sug = {items: [], active: -1, seq: 0, timer: null, q: '', cat: null, gpsAsked: false};
 const IC = {
   pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9.5A2.5 2.5 0 1 1 12 7.5a2.5 2.5 0 0 1 0 5z"/></svg>',
   me: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>',
@@ -1984,45 +2082,434 @@ const IC = {
   swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>',
   voiceOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   voiceOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
-function hideSuggest() { $('#suggest').innerHTML = ''; sug.items = []; }
-function suggestMsg(text) { $('#suggest').innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; }
-function showSuggest(items, quiet) {
-  const ul = $('#suggest');
-  if (!items.length) { if (quiet) hideSuggest(); else suggestMsg(t('noResults')); return; }
-  sug.items = items; sug.active = quiet ? -1 : 0;
-  ul.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === sug.active ? 'active' : ''}"><span class="s-ic ${it.kind || ''}">${IC[it.kind] || IC.pin}</span><div><div class="s-name">${esc(it.name)}</div>${it.sub ? `<div class="s-sub">${esc(it.sub)}</div>` : ''}</div></li>`).join('');
-  ul.querySelectorAll('li').forEach(li => li.addEventListener('click', () => pick(items[+li.dataset.i])));
+const KIND = { // kind → Thai label, English label, icon
+  station: ['สถานี', 'Station', '🚇'], bus_station: ['สถานีขนส่ง', 'Bus station', '🚌'], bus_stop: ['ป้ายรถเมล์', 'Bus stop', '🚏'],
+  pier: ['ท่าเรือ', 'Pier', '⛴️'], university: ['มหาวิทยาลัย', 'University', '🎓'], school: ['โรงเรียน', 'School', '🏫'],
+  library: ['ห้องสมุด', 'Library', '📚'], hospital: ['โรงพยาบาล', 'Hospital', '🏥'], clinic: ['คลินิก', 'Clinic', '🩺'],
+  pharmacy: ['ร้านขายยา', 'Pharmacy', '💊'], cafe: ['ร้านกาแฟ', 'Café', '☕'], restaurant: ['ร้านอาหาร', 'Restaurant', '🍜'],
+  mall: ['ห้าง', 'Mall', '🛍️'], supermarket: ['ซูเปอร์มาร์เก็ต', 'Supermarket', '🛒'], convenience: ['ร้านสะดวกซื้อ', 'Convenience store', '🏪'],
+  shop: ['ร้านค้า', 'Shop', '🏬'], market: ['ตลาด', 'Market', '🧺'], park: ['สวน', 'Park', '🌳'], sports: ['สนามกีฬา', 'Sports', '⚽'],
+  temple: ['วัด/ศาสนสถาน', 'Place of worship', '🛕'], hotel: ['ที่พัก', 'Hotel', '🏨'], attraction: ['ที่เที่ยว', 'Attraction', '📸'],
+  police: ['สถานีตำรวจ', 'Police', '👮'], post: ['ไปรษณีย์', 'Post office', '📮'], bank: ['ธนาคาร', 'Bank', '🏦'],
+  fuel: ['ปั๊มน้ำมัน', 'Gas station', '⛽'], cinema: ['โรงหนัง', 'Cinema', '🎬'], civic: ['หน่วยงานรัฐ', 'Public office', '🏛️'],
+  area: ['ย่าน', 'Area', '📍'], road: ['ถนน', 'Road', '🛣️'], building: ['อาคาร', 'Building', '🏢'], office: ['สำนักงาน', 'Office', '🏢'],
+  service: ['ร้านบริการ', 'Service', '🛠️'], home: ['ที่พักอาศัย', 'Residence', '🏘️'],
+};
+const OSM_KIND = new Map(Object.entries({ // Photon / Nominatim OSM key:value → kind
+  station: 'railway:station railway:halt railway:stop railway:subway_entrance public_transport:station',
+  bus_station: 'amenity:bus_station', bus_stop: 'highway:bus_stop', pier: 'amenity:ferry_terminal man_made:pier',
+  university: 'amenity:university amenity:college building:university', school: 'amenity:school amenity:kindergarten building:school',
+  library: 'amenity:library', hospital: 'amenity:hospital building:hospital', clinic: 'amenity:clinic amenity:doctors amenity:dentist',
+  pharmacy: 'amenity:pharmacy shop:chemist', cafe: 'amenity:cafe shop:coffee', restaurant: 'amenity:restaurant amenity:fast_food amenity:food_court',
+  mall: 'shop:mall shop:department_store', supermarket: 'shop:supermarket', convenience: 'shop:convenience', market: 'amenity:marketplace',
+  park: 'leisure:park leisure:garden', sports: 'leisure:stadium leisure:sports_centre leisure:pitch leisure:fitness_centre leisure:swimming_pool',
+  temple: 'amenity:place_of_worship', hotel: 'tourism:hotel tourism:hostel tourism:guest_house',
+  attraction: 'tourism:museum tourism:attraction tourism:viewpoint tourism:gallery tourism:zoo tourism:theme_park',
+  police: 'amenity:police', post: 'amenity:post_office', bank: 'amenity:bank', fuel: 'amenity:fuel', cinema: 'amenity:cinema',
+  civic: 'amenity:townhall amenity:community_centre',
+  area: 'place:suburb place:neighbourhood place:quarter place:locality place:city_district place:village boundary:administrative',
+  road: 'highway', building: 'building', shop: 'shop', office: 'office',
+}).flatMap(([kind, ks]) => ks.split(' ').map(k => [k, kind])));
+const slugOf = it => (KIND[it.kind] && it.kind) || OSM_KIND.get(`${it.key}:${it.val}`) || (it.type === 'street' ? 'road' : OSM_KIND.get(it.key)) || '';
+const kindOf = it => (KIND[slugOf(it)] || [])[state.lang === 'en' ? 1 : 0] || '';
+const emojiOf = it => (KIND[slugOf(it)] || [])[2] || '';
+// a query that starts with a kind of place ("โรงพยาบาล…", "BTS …") ranks that kind first
+const WANT = [[/^สถานี(?!ตำรวจ|ขนส่ง)/, 'station'], [/^โรงพยาบาล/, 'hospital'], [/^(?:โรงเรียน|สาธิต)/, 'school'],
+  [/^มหาวิทยาลัย/, 'university'], [/^ตลาด/, 'market'], [/^สวน/, 'park'], [/^วัด/, 'temple'], [/^(?:ห้าง|เซ็นทรัล|เดอะมอลล์)/, 'mall']];
+const wantOf = s => (WANT.find(([re]) => re.test(s)) || [])[1] || null;
+const JUNK = new Set(['amenity:parking', 'amenity:parking_entrance', 'amenity:parking_space', 'amenity:bicycle_parking',
+  'amenity:motorcycle_parking', 'public_transport:platform', 'public_transport:stop_position', 'railway:platform']);
+const norm = s => String(s || '').toLowerCase().replace(/[\s.\-–_,()'"ฯ]/g, '');
+
+// Thai queries the free geocoders miss: abbreviations, words typed without spaces, a few famous names.
+const TRANSIT = /^(?:bts|mrt|arl|srt|airport ?link|บีทีเอส|เอ็มอาร์ที|สถานีรถไฟฟ้า|รถไฟฟ้า)\s*/i;
+const ABBR = [
+  [/(^|\s)(?:รพ|ร\.พ)\.?\s*/g, '$1โรงพยาบาล'], [/(^|\s)(?:รร|ร\.ร)\.?\s*/g, '$1โรงเรียน'],
+  [/(^|\s)มรภ\.?\s*/g, '$1มหาวิทยาลัยราชภัฏ'], [/(^|\s)ม\.\s*(?=[ก-ฮเ-ไ])/g, '$1มหาวิทยาลัย'],
+  [/(^|\s)ซ\.\s*/g, '$1ซอย'], [/(^|\s)ถ\.\s*/g, '$1ถนน'],
+];
+const GLUE = /^(สาธิต|เซ็นทรัล|เดอะมอลล์|โลตัส|บิ๊กซี|แม็คโคร|ท็อปส์|เทอร์มินอล|ฟิวเจอร์พาร์ค|ซีคอน|โรบินสัน)(?=[ก-ฮเ-ไ0-9])/;
+const FAMOUS = {'สยามพารากอน': 'Siam Paragon', 'พารากอน': 'Siam Paragon', 'มาบุญครอง': 'MBK Center', 'เอ็มบีเค': 'MBK Center',
+  'สวนลุม': 'สวนลุมพินี', 'อนุสาวรีย์ชัย': 'อนุสาวรีย์ชัยสมรภูมิ'};
+// Typed with the keyboard in the wrong language (Thai Kedmanee <-> English QWERTY): "าฟะหี" -> "katsu", "lpk," -> "สยาม"
+const KB_EN = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:\"ZXCVBNM<>?";
+const KB_TH = "_ๅ/-ภถุึคตจขชๆไำพะัีรนยบลฃฟหกดเ้่าสวงผปแอิืทมใฝ%+๑๒๓๔ู฿๕๖๗๘๙๐\"ฎฑธํ๊ณฯญฐ,ฅฤฆฏโฌ็๋ษศซ.()ฉฮฺ์?ฒฬฦ";
+const KB_E2T = new Map([...KB_EN].map((c, i) => [c, [...KB_TH][i]]));
+const KB_T2E = new Map([...KB_TH].map((c, i) => [c, [...KB_EN][i]]));
+function otherLayout(s0) {
+  const s = s0.trim(), th = /[฀-๿]/.test(s), en = /[A-Za-z]/.test(s);
+  if (s.length < 2 || th === en) return null;
+  if (en) { const r = [...s].map(c => c === ' ' ? c : KB_E2T.get(c) ?? c).join(''); return /[ก-ฮ].*[ก-ฮ]/.test(r) ? r : null; }
+  const r = [...s].map(c => c === ' ' ? c : KB_T2E.get(c) ?? c).join('').toLowerCase();
+  return /^[a-z0-9 .'&-]+$/.test(r) && /[aeiouy]/.test(r) ? r : null;
 }
-function emptySuggest() { // before typing: "My location" (when editing the trip) and recent places
-  const items = search.target === 'dest' ? [] : [{kind: 'me', me: true, name: t('myLoc')}];
-  items.push(...recents().map(r => ({...r, kind: 'recent'})));
-  showSuggest(items, true);
+// Words that mean the same in Thai place names: "ตึกวรรณสรณ์" is saved on the map as "อาคารวรรณสรณ์" (and the other way round).
+// Also tries the name without that first word, so "ตึกวรรณสรณ์" still finds the tutoring schools inside it.
+const SYN_FIRST = [['ตึก', 'อาคาร'], ['อาคาร', 'ตึก']];
+function synonyms(s) {
+  const out = [];
+  for (const [a, b] of SYN_FIRST) {
+    if (!s.startsWith(a)) continue;
+    const rest = s.slice(a.length).trim();
+    if (norm(rest).length >= 2 && !/^[ะัาำิีึืุู็่้๊๋์]/.test(rest)) out.push(b + rest, rest); // not "ตึก" as part of a longer word
+  }
+  return [...new Set(out)];
+}
+function expand(raw) {
+  const x = expand1(raw), sw = otherLayout(x.q), sy = synonyms(x.q);
+  x.more = [...(sw ? [sw] : []), ...sy];
+  x.targets = [...x.targets, ...x.more];
+  if (sy.length) x.nom = [...x.nom, sy[0]];
+  return x;
+}
+function expand1(raw) {
+  const s = raw.trim().replace(/\s+/g, ' ');
+  const tm = s.match(TRANSIT);
+  if (tm && s.length > tm[0].length) { // "BTS อโศก" → look for "อโศก" among railway stations only
+    const rest = s.slice(tm[0].length).trim(), thai = /[฀-๿]/.test(rest);
+    return {q: s, alt: rest, tag: 'railway', want: 'station', nom: thai ? ['สถานี' + rest, s] : [s], targets: [s, rest, 'สถานี' + rest]};
+  }
+  let alt = FAMOUS[norm(s)] || ABBR.reduce((v, [re, to]) => v.replace(re, to), s);
+  alt = alt.replace(GLUE, '$1 ').replace(/([ก-๎])(\d)/g, '$1 $2').replace(/([ก-๎])มศว/g, '$1 มศว').trim();
+  if (alt === s) return {q: s, alt: null, tag: null, want: wantOf(s), nom: [s], targets: [s]};
+  return {q: s, alt, tag: null, want: wantOf(alt), nom: [alt, s], targets: [s, alt]};
+}
+
+// "near me" categories: buttons above the list, or typed ("ร้านกาแฟ", "เซเว่นใกล้ฉัน", "กาแฟแถวอารีย์")
+const CATS = [
+  {id: 'cafe', kinds: ['cafe'], th: 'กาแฟ', en: 'Coffee', words: ['ร้านกาแฟ', 'คาเฟ่', 'คาเฟ', 'cafe', 'cafes', 'café']},
+  {id: '711', kinds: ['convenience'], q: ['7-eleven', '7eleven', 'เซเว่น'], th: 'เซเว่น', en: '7-Eleven', words: ['7-11', '711', 'เซเว่นอีเลฟเว่น', 'seven']},
+  {id: 'food', kinds: ['restaurant'], th: 'ร้านอาหาร', en: 'Food', words: ['อาหาร', 'ของกิน', 'restaurant', 'restaurants']},
+  {id: 'station', kinds: ['station'], th: 'รถไฟฟ้า', en: 'Train', words: ['สถานีรถไฟฟ้า', 'สถานี', 'bts', 'mrt', 'station', 'stations']},
+  {id: 'bus', kinds: ['bus_stop'], th: 'ป้ายรถเมล์', en: 'Bus stop', words: ['รถเมล์', 'bus', 'bus stops']},
+  {id: 'school', kinds: ['school'], th: 'โรงเรียน', en: 'Schools', words: ['school']},
+  {id: 'park', kinds: ['park'], th: 'สวน', en: 'Parks', words: ['สวนสาธารณะ', 'park']},
+  {id: 'hospital', kinds: ['hospital', 'clinic'], th: 'โรงพยาบาล', en: 'Hospitals', words: ['รพ', 'คลินิก', 'hospital', 'clinic']},
+  {id: 'pharmacy', kinds: ['pharmacy'], th: 'ร้านขายยา', en: 'Pharmacy', words: ['ขายยา', 'drugstore']},
+  {id: 'mall', kinds: ['mall'], th: 'ห้าง', en: 'Malls', words: ['ห้างสรรพสินค้า', 'mall', 'shopping mall']},
+  {id: 'market', kinds: ['market'], th: 'ตลาด', en: 'Markets', words: ['market']},
+  {id: 'store', kinds: ['convenience', 'supermarket'], th: 'ร้านสะดวกซื้อ', en: 'Stores', words: ['ซูเปอร์มาร์เก็ต', 'supermarket', 'convenience store']},
+];
+CATS.forEach(c => { c.words = [...c.words, c.th, c.en].map(norm); });
+const CHIPS = ['cafe', '711', 'food', 'station', 'bus', 'school', 'park', 'hospital', 'mall'];
+const NEAR_WORDS = /\s*(?:ใกล้ฉัน|ใกล้ๆ\s*นี้|ใกล้ๆ|ใกล้\s*ๆ|แถวนี้|ใกล้ที่นี่|near\s*me|nearby|around\s*me)$/i;
+function catOf(raw) { const n = norm(raw.replace(NEAR_WORDS, '')); return n ? CATS.find(c => c.words.includes(n)) || null : null; }
+
+const searchCache = new Map();
+function cached(key, get) {
+  if (!searchCache.has(key)) {
+    if (searchCache.size > 80) searchCache.delete(searchCache.keys().next().value);
+    searchCache.set(key, get(key).catch(e => { searchCache.delete(key); throw e; }));
+  }
+  return searchCache.get(key);
+}
+let nomNext = 0;
+async function nomGet(url) { // Nominatim policy: at most 1 request per second
+  const wait = nomNext - Date.now(); nomNext = Math.max(Date.now(), nomNext) + 1100;
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  return getJSON(url);
+}
+async function sbRpc(fn, args, ms = 6000, tries = 2, tok = null) { // read-only calls to the places database (publishable key, row-level security)
+  for (let i = 1; ; i++) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method: 'POST', signal: ctl.signal,
+        headers: {apikey: SB_KEY, 'Content-Type': 'application/json', ...(tok ? {Authorization: `Bearer ${tok}`} : {})}, body: JSON.stringify(args)});
+      if (!r.ok) { const e = new Error('db ' + r.status); e.status = r.status; try { e.msg = (await r.json()).message || ''; } catch {} throw e; }
+      return await r.json();
+    } catch (e) {
+      if (i >= tries || (e.status && e.status < 500)) throw e;
+      await new Promise(r => setTimeout(r, 600));
+    } finally { clearTimeout(tm); }
+  }
 }
 function bias() { return state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng}; }
-async function photon(qs) {
-  const seq = ++sug.seq; suggestMsg(t('searching'));
+function distRef() { return search.target === 'to' ? fromPoint() : state.gps; } // distances are shown from here
+function stationLabel(r, base) { // "อโศก" -> "BTS อโศก", "MRT สุขุมวิท", "ARL มักกะสัน", "สถานีรถไฟกรุงเทพ"
+  const sys = r.info?.sys;
+  if (r.kind !== 'station' || !sys) return base;
+  if (sys === 'รถไฟ') return state.lang === 'en' ? `${base} railway station` : (base.startsWith('สถานี') ? base : `สถานีรถไฟ${base}`);
+  return base.toUpperCase().startsWith(sys) ? base : `${sys} ${base}`;
+}
+const fromDb = r => ({id: r.id, name: stationLabel(r, (state.lang === 'en' ? r.name_en : r.name_th) || r.name),
+  area: [r.info?.street, r.area].filter(v => /[A-Za-z0-9ก-ฮ]{2}/.test(v || '')).filter((v, i, a) => a.indexOf(v) === i).join(', '),
+  kind: r.kind, key: r.osm_key, val: r.osm_val, lat: r.lat, lon: r.lon, info: r.info || {}, near: r.near || null, db: r.match});
+function dbSearch(x) {
+  const c = distRef() || bias();
+  const key = `db|${x.q}|${x.alt || ''}|${x.more.join(',')}|${c.lat.toFixed(3)},${c.lon.toFixed(3)}`;
+  return cached(key, () => sbRpc('search_places', {p_q: x.q, p_q2: x.alt, p_lat: c.lat, p_lon: c.lon, p_lim: 8, p_more: x.more.length ? x.more : null}))
+    .then(rows => rows.map(fromDb));
+}
+function photonSearch(s, tag) {
   const c = bias();
+  const url = `${PHOTON}?q=${encodeURIComponent(s)}&lat=${c.lat.toFixed(3)}&lon=${c.lon.toFixed(3)}&limit=10&bbox=${TH_BBOX}&lang=${state.lang === 'en' ? 'en' : 'default'}${tag ? '&osm_tag=' + tag : ''}`;
+  return cached(url, u => getJSON(u, 6000)).then(d => (d.features || []).map(f => {
+    const p = f.properties;
+    const area = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== p.name).slice(0, 3).join(', ');
+    return {id: (p.osm_type || '').toLowerCase() + p.osm_id, name: p.name || p.street, area, key: p.osm_key, val: p.osm_value, type: p.type,
+      lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]};
+  }).filter(it => it.name));
+}
+function nomSearch(s) {
+  const c = bias(), vb = [c.lon - 0.4, c.lat + 0.4, c.lon + 0.4, c.lat - 0.4].map(x => x.toFixed(2)).join(',');
+  const url = `${NOMINATIM}?format=jsonv2&limit=8&countrycodes=th&accept-language=${state.lang}&viewbox=${vb}&q=${encodeURIComponent(s)}`;
+  return cached(url, nomGet).then(d => d.map(x => {
+    const parts = x.display_name.split(', '), name = x.name || parts[0];
+    const area = parts.slice(1).filter(v => v !== name && !/^\d+$/.test(v) && !/^(ประเทศไทย|Thailand)$/.test(v)).slice(-3).join(', ');
+    return {id: (x.osm_type || ' ')[0] + x.osm_id, name, area, key: x.category, val: x.type, lat: +x.lat, lon: +x.lon};
+  }));
+}
+async function photonAll(x) {
+  const jobs = [photonSearch(x.q)]; if (x.alt) jobs.push(photonSearch(x.alt, x.tag));
+  const res = await Promise.allSettled(jobs);
+  if (res.every(r => r.status === 'rejected')) throw new Error('search');
+  return res.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+}
+// exact name > starts with > contains > close spelling; wanted kind first; nearer first; drop noise and duplicates
+// same place from two sources (same id, or same name + kind close by, or same OSM type very close)
+const dupOf = (o, it) => (o.id && o.id === it.id) || (norm(o.name) === norm(it.name) && slugOf(o) === slugOf(it) && dist(o, it) < 400)
+  || (o.key && o.key === it.key && o.val === it.val && dist(o, it) < 150);
+function rank(list, x) {
+  const targets = x.targets.map(norm).filter(Boolean), ref = distRef() || bias();
+  const text = it => { const n = norm(it.name); return Math.max(it.db || 0, ...targets.map(s => n === s ? 3 : n.startsWith(s) ? 2 : n.includes(s) ? 1 : 0)); };
+  const scored = list.filter(it => !JUNK.has(`${it.key}:${it.val}`)).map((it, i) => {
+    const m = text(it);
+    return {it, m, i, s: m + (x.want && slugOf(it) === x.want ? 0.5 : 0) - 0.35 * Math.log(1 + dist(ref, it) / 1000)};
+  }).sort((a, b) => b.s - a.s || a.i - b.i);
+  const out = [];
+  for (const {it, m} of scored) {
+    if (out.length >= 8) break;
+    if (out.some(o => dupOf(o, it))) continue;
+    out.push({...it, exact: m >= 3});
+  }
+  return out;
+}
+
+// ---------- the list ----------
+function hideSuggest() { $('#suggest').innerHTML = ''; sug.items = []; sug.active = -1; }
+function suggestMsg(text) { $('#suggest').innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; sug.active = -1; }
+function markActive() { $$('#suggest li[data-i]').forEach(li => li.classList.toggle('active', +li.dataset.i === sug.active)); hlPin(sug.active); }
+const lineDots = lines => (lines || []).map(l => `<span class="ln"><i style="--c:${esc(l.colour)}"></i>${esc(state.lang === 'en' ? l.en : l.th)}</span>`).join('');
+function whereParts(it) { // {mall, station, area}: which mall it is in, the nearest BTS/MRT/ARL/SRT, neighbourhood + district
+  const n = it.near || {}, slug = slugOf(it), out = {};
+  if (n.mall && slug !== 'mall' && slug !== 'station' && !norm(it.name).includes(norm(n.mall))) out.mall = t('inMall', {x: n.mall});
+  if (n.station && slug !== 'station') out.station = t('nearSt', {x: `${n.station.sys} ${n.station.name}`, d: fmtDist(n.station.m)});
+  const district = n.district && (state.lang === 'en' || /^(เขต|อำเภอ|อ\.)/.test(n.district) ? n.district : 'เขต' + n.district);
+  const street = it.info?.street && /[A-Za-z0-9ก-ฮ]{2}/.test(it.info.street) ? it.info.street : '';
+  out.area = [!out.mall && street, n.local, district].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || it.area || '';
+  return out;
+}
+function meta(it, ref) { // line 1: kind (or train lines) · distance · mall; line 2: nearest station · area
+  const st = slugOf(it) === 'station' && it.info?.lines, w = whereParts(it), d = ref ? fmtDist(dist(ref, it)) : '';
+  const head = esc([st ? '' : kindOf(it), d].filter(Boolean).join(' · '));
+  const one = [head && `<b>${head}</b>`, st && lineDots(it.info.lines), w.mall && esc(w.mall)].filter(Boolean).join(' · ');
+  const two = it.near ? [w.station && '🚇 ' + esc(w.station), esc(w.area)].filter(Boolean).join(' · ') : esc(it.area || '');
+  return `<div class="s-sub">${one || two}</div>` + (one && two ? `<div class="s-sub s-where">${two}</div>` : '');
+}
+function hl(name, qs) { // show the typed part of the name in colour
+  for (const s of qs) {
+    const i = s ? name.toLowerCase().indexOf(s.toLowerCase()) : -1;
+    if (i >= 0) return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + s.length)) + '</mark>' + esc(name.slice(i + s.length));
+  }
+  return esc(name);
+}
+// photo: Wikimedia Commons for famous places (via Wikidata), a chain's logo, or the place's own Facebook page picture
+function photoOf(it, w) {
+  const i = it.info || {};
+  const commons = u => /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^\s"'<>?#]+$/.test(u || '');
+  if (commons(i.img)) return {src: `${i.img}?width=${w}`, page: i.img.replace('/wiki/Special:FilePath/', '/wiki/File:'), by: 'photoCommons'};
+  if (commons(i.logo))
+    return {src: `${i.logo}?width=${Math.min(w, 240)}`, page: i.logo.replace('/wiki/Special:FilePath/', '/wiki/File:'), by: 'photoCommons', logo: true};
+  const fb = (i.social || '').match(/^https:\/\/(?:www\.|m\.)?facebook\.com\/(\d{5,20})\/?$/);
+  if (fb) return {fb: fb[1], page: i.social, by: 'photoFb'}; // filled in later by fbFill (many pages only have a grey placeholder)
+  return null;
+}
+const imgTag = (src, onFail) => `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="${onFail}">`;
+const fbPics = new Map();
+function fbPic(id, w) { // the page's own picture, or null when Facebook only has a grey placeholder ("silhouette") for it
+  const k = id + '/' + w;
+  if (!fbPics.has(k)) fbPics.set(k, getJSON(`https://graph.facebook.com/${id}/picture?redirect=0&width=${w}&height=${w}`, 6000)
+    .then(d => d?.data && !d.data.is_silhouette && /^https:\/\/[^\s"'<>]+$/.test(d.data.url || '') ? d.data.url : null, () => null));
+  return fbPics.get(k);
+}
+function fbFill(root) { // swap the emoji (list) or show the hidden photo box (place card) once a real picture is known
+  root.querySelectorAll('[data-fb]').forEach(el => {
+    const id = el.dataset.fb; el.removeAttribute('data-fb');
+    fbPic(id, +el.dataset.w || 96).then(url => {
+      if (!url || !el.isConnected) return;
+      if (el.classList.contains('pc-photo')) { el.insertAdjacentHTML('afterbegin', imgTag(url, 'this.parentNode.remove()')); el.hidden = false; }
+      else { el.className = 's-ic ph'; el.insertAdjacentHTML('beforeend', imgTag(url, 'this.remove()')); }
+    });
+  });
+}
+function showSuggest(items, o = {}) {
+  const ul = $('#suggest'), ref = o.ref || distRef();
+  sug.q = o.q || '';
+  const rows = items.map(it => ({...it, row: it.row || 'place'}));
+  if (!o.full && !o.recent && !o.near && sug.q.length >= 2) rows.push({row: 'more', q: sug.q});
+  if (!o.recent && !o.near && sug.q.length >= 2) rows.push({row: 'add', q: sug.q});
+  const moreAt = rows.findIndex(r => r.row === 'more'), was = o.keep ? sug.items[sug.active] : null;
+  sug.items = rows;
+  // highlighted row = what Enter does: an exact name match is picked, otherwise Enter runs the deeper search
+  sug.active = o.recent || !items.length ? -1 : o.full || o.near || rows[0]?.exact ? 0 : moreAt >= 0 ? moreAt : rows.length - 1;
+  if (was) { const k = was.row === 'more' ? moreAt : was.row === 'add' ? rows.length - 1 : rows.findIndex(r => r.row === 'place' && dupOf(r, was)); if (k >= 0) sug.active = k; }
+  const firstRecent = o.recent ? rows.findIndex(r => r.row === 'place') : -1;
+  let html = '';
+  if (o.near) html += `<li class="s-head">${esc(`${KIND[o.near.kinds[0]][2]} ${o.near[state.lang]} · ${o.whereText}`)}${items.length ? ' · ' + esc(t('placesN', {n: items.length})) : ''}</li>`;
+  if (!items.length && !o.recent) html += `<li class="s-msg">${esc(o.near ? t('noNearby') : t(o.error ? 'searchFail' : o.full ? 'noResultsFull' : 'noResults'))}</li>`;
+  html += rows.map((it, i) => {
+    if (it.row === 'more') return `<li data-i="${i}" class="s-more"><span class="s-ic">${IC.search}</span><div><div class="s-name">${esc(t('searchMore', {q: it.q}))}</div><div class="s-sub">${esc(t('searchMoreSub'))}</div></div></li>`;
+    if (it.row === 'add') return `<li data-i="${i}" class="s-add"><span class="s-ic">${IC.plus}</span><div><div class="s-name">${esc(t('addRow'))}</div><div class="s-sub">${esc(t('addRowSub'))}</div></div></li>`;
+    if (it.row === 'me') return `<li data-i="${i}"><span class="s-ic me">${IC.me}</span><div><div class="s-name">${esc(it.name)}</div></div></li>`;
+    if (o.recent) {
+      const sub = slugOf(it) || it.near ? meta(it, ref) : it.sub ? `<div class="s-sub">${esc(it.sub)}</div>` : '';
+      return (i === firstRecent ? `<li class="s-head">${esc(t('recents'))}</li>` : '') +
+        `<li data-i="${i}"><span class="s-ic recent">${IC.recent}</span><div><div class="s-name">${esc(it.name)}</div>${sub}</div></li>`;
+    }
+    const e = emojiOf(it), ph = photoOf(it, 96);
+    const ic = ph?.fb ? `<span class="s-ic emo" data-fb="${esc(ph.fb)}" data-w="96">${e || '📍'}</span>`
+      : ph ? `<span class="s-ic ph${ph.logo ? ' logo' : ''}"><span>${e || '📍'}</span>${imgTag(ph.src, 'this.remove()')}</span>`
+      : e ?`<span class="s-ic emo">${e}</span>` : `<span class="s-ic">${IC.pin}</span>`;
+    return `<li data-i="${i}">${ic}<div><div class="s-name">${o.hl ? hl(it.name, o.hl) : esc(it.name)}</div>${meta(it, ref)}</div></li>`;
+  }).join('');
+  if (o.busy) html += `<li class="s-msg">${esc(t('searchingMore'))}</li>`;
+  ul.innerHTML = html;
+  ul.querySelectorAll('li[data-i]').forEach(li => {
+    li.addEventListener('mousedown', e => e.preventDefault()); // keep the focus in the search box
+    li.addEventListener('click', () => pick(sug.items[+li.dataset.i]));
+    li.addEventListener('mouseenter', () => hlPin(+li.dataset.i));
+  });
+  markActive(); fbFill(ul);
+}
+function emptySuggest() { // before typing: "My location" (when editing the trip) and recent places
+  if (sug.cat) sug.cat = null;
+  renderChips(); clearPins();
+  const items = search.target === 'dest' ? [] : [{row: 'me', me: true, name: t('myLoc')}];
+  const list = recents();
+  if (!items.length && !list.length) { hideSuggest(); sug.q = ''; return; }
+  showSuggest([...items, ...list], {recent: true});
+}
+// After Enter or a "near me" button on a phone: drop the keyboard and lower the sheet so the pins show on the map.
+function showMapHalf() { if (isPhone() && state.view === 'search') { q.blur(); setSheet('mid'); } }
+// Run several sources without the list jumping: rows already on screen never move (a late answer only adds rows
+// below), so a tap always lands on the place you aimed at. Enter waits for every source (at most 4 s) and shows one list.
+async function gather(x, jobs, full) {
+  const seq = ++sug.seq; clearTimeout(sug.timer);
+  if (sug.cat) { sug.cat = null; renderChips(); }
+  if (full || !sug.items.length || !sug.q) suggestMsg(t('searching'));
+  const got = jobs.map(() => null); let pending = jobs.length, ok = 0, shown = null, late = false, waitDb = true;
+  const render = () => {
+    if (seq !== sug.seq || (!ok && pending)) return;
+    if (full && pending && !late) return;
+    if (waitDb && got[0] === null && pending) return; // our own database (jobs[0]) is the best source: give it 0.7 s to go first
+    if (!ok) { showSuggest([], {q: x.q, error: true, full}); return; }
+    let items = rank(got.flatMap(v => v || []), x);
+    if (shown?.length) items = [...shown, ...items.filter(it => !shown.some(o => dupOf(o, it)))].slice(0, 8);
+    const keep = !!shown?.length; shown = items;
+    showSuggest(items, {q: x.q, hl: [x.q, x.alt, ...x.more], full, busy: pending > 0, keep});
+    if (full) { if (!keep) showMapHalf(); showPins(items, !keep); } else clearPins();
+  };
+  const timer = full && setTimeout(() => { late = true; render(); }, 4000);
+  const dbTimer = setTimeout(() => { waitDb = false; render(); }, 700);
+  await Promise.all(jobs.map((p, i) => p.then(v => { got[i] = v; ok++; }, () => {}).then(() => { pending--; render(); })));
+  clearTimeout(timer); clearTimeout(dbTimer);
+}
+async function quick(raw) { // as you type
+  const cat = catOf(raw); if (cat) return nearby(cat, raw, false);
+  if (await catNearArea(raw, false)) return;
+  const x = expand(raw); return gather(x, [dbSearch(x), photonAll(x)], false);
+}
+async function full(raw) { // on Enter / "deeper search"
+  const cat = catOf(raw); if (cat) return nearby(cat, raw, true);
+  if (await catNearArea(raw, true)) return;
+  const x = expand(raw); return gather(x, [dbSearch(x), photonAll(x), ...x.nom.map(nomSearch)], true);
+}
+// "กาแฟแถวอารีย์", "ร้านอาหารใกล้สยาม", "cafe near siam", "เซเว่น จุฬา": a kind of place + an area →
+// find the area first, then list that kind of place around it. Without "แถว/ใกล้/near" the second word must be an
+// area-like place (station, mall, district...), so "โรงเรียน บดินทร" stays a normal name search.
+const NEAR_LINK = /^(.+?)\s*(?:แถว|ใกล้ๆ|ใกล้|ย่าน|รอบๆ|รอบ|near|around|in)\s+(.+)$|^(.+?)(?:แถว|ใกล้ๆ|ใกล้|ย่าน|รอบๆ)(.+)$/i;
+const AREA_KINDS = new Set(['area', 'station', 'mall', 'market', 'university', 'park', 'attraction', 'pier', 'road', 'hospital', 'building', 'temple']);
+async function catNearArea(raw, fitMap) {
+  const s = raw.trim().replace(/\s+/g, ' '); let cat = null, area = '', linked = false;
+  const m = s.match(NEAR_LINK);
+  if (m) { const a = m[1] || m[3], b = m[2] || m[4]; if (catOf(a)) { cat = catOf(a); area = b; linked = true; } }
+  if (!cat && s.includes(' ')) {
+    const i = s.indexOf(' '), j = s.lastIndexOf(' ');
+    if (catOf(s.slice(0, i))) { cat = catOf(s.slice(0, i)); area = s.slice(i + 1); }
+    else if (catOf(s.slice(j + 1))) { cat = catOf(s.slice(j + 1)); area = s.slice(0, j); }
+  }
+  if (!cat || norm(area).length < 2) return false;
+  const seq = ++sug.seq;
+  let hit;
+  try { hit = (await dbSearch(expand(area))).find(it => linked || AREA_KINDS.has(slugOf(it))); } catch { return false; }
+  if (seq !== sug.seq) return true;  // a newer search took over
+  if (!hit) return false;
+  nearby(cat, raw, fitMap, {p: {lat: hit.lat, lon: hit.lon}, name: hit.name});
+  return true;
+}
+
+// ---------- near me ----------
+function nearRef() {
+  if (search.target === 'to' && state.from.type === 'place') return {p: state.from, where: 'nearStart'};
+  if (state.gps) return {p: state.gps, where: 'nearYou'};
+  const c = map.getCenter(); return {p: {lat: c.lat, lon: c.lng}, where: 'nearMap'};
+}
+async function nearby(cat, raw, fitMap, at) { // at = {p, name}: around a searched place instead of you
+  const seq = ++sug.seq; clearTimeout(sug.timer); sug.cat = cat.id; renderChips();
+  suggestMsg(t('searching'));
+  if (!at && fitMap && !state.gps && state.from.type !== 'place' && !sug.gpsAsked) { // ask for GPS once, but don't wait long
+    sug.gpsAsked = true;
+    await Promise.race([locate().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+  }
+  if (seq !== sug.seq) return;
+  const {p, where} = at ? {p: at.p, where: ''} : nearRef();
+  const whereText = at ? t('nearPlace', {x: at.name}) : t(where);
   try {
-    const d = await getJSON(`${PHOTON}?q=${encodeURIComponent(qs)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&limit=6&bbox=${TH_BBOX}&lang=${state.lang === 'en' ? 'en' : 'default'}`);
+    const args = {p_kinds: cat.kinds, p_lat: p.lat, p_lon: p.lon, p_lim: 20, p_q: cat.q || null};
+    let rows = await sbRpc('nearby_places', {...args, p_radius_m: 2000});
+    if (rows.length < 5) rows = await sbRpc('nearby_places', {...args, p_radius_m: 10000});
     if (seq !== sug.seq) return;
-    showSuggest((d.features || []).map(f => {
-      const p = f.properties;
-      const sub = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== p.name).join(', ');
-      return {name: p.name || p.street || qs, sub, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]};
-    }));
+    const items = rows.map(fromDb);
+    showSuggest(items, {q: raw, near: cat, whereText, ref: p});
+    if (fitMap) showMapHalf();
+    showPins(items, fitMap);
   } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
 }
-async function nominatim(qs) { // only on Enter (Nominatim does not allow search-as-you-type)
-  const seq = ++sug.seq; suggestMsg(t('searching'));
-  const c = bias();
-  try {
-    const vb = [c.lon - 0.4, c.lat + 0.4, c.lon + 0.4, c.lat - 0.4].map(x => x.toFixed(3)).join(',');
-    const d = await getJSON(`${NOMINATIM}?format=jsonv2&limit=6&countrycodes=th&accept-language=${state.lang}&viewbox=${vb}&q=${encodeURIComponent(qs)}`);
-    if (seq !== sug.seq) return;
-    showSuggest(d.map(x => { const parts = x.display_name.split(', '); return {name: x.name || parts[0], sub: parts.slice(1, 4).join(', '), lat: +x.lat, lon: +x.lon}; }));
-  } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
+function renderChips() {
+  const el = $('#fchips');
+  el.hidden = search.target === 'from';
+  el.innerHTML = CHIPS.map(id => {
+    const c = CATS.find(c => c.id === id);
+    return `<button type="button" class="fchip${sug.cat === id ? ' on' : ''}" data-c="${id}"><span>${KIND[c.kinds[0]][2]}</span>${esc(c[state.lang])}</button>`;
+  }).join('');
 }
+$('#fchips').addEventListener('mousedown', e => e.preventDefault());
+$('#fchips').addEventListener('click', e => {
+  const b = e.target.closest('.fchip'); if (!b) return;
+  const c = CATS.find(c => c.id === b.dataset.c);
+  if (sug.cat === c.id) { q.value = ''; $('#qClear').hidden = true; sug.seq++; emptySuggest(); return; }
+  q.value = c[state.lang]; $('#qClear').hidden = false;
+  nearby(c, q.value, true);
+});
+
+// ---------- result pins (after Enter or a "near me" button) ----------
+const resultLayer = L.layerGroup().addTo(map);
+function showPins(items, fitMap) {
+  resultLayer.clearLayers();
+  items.forEach((it, i) => L.marker(ll(it), {icon: icon(`<div class="rpin" data-i="${i}">${emojiOf(it) || '📍'}</div>`), zIndexOffset: 300, title: it.name, keyboard: false})
+    .on('click', () => pick(it)).addTo(resultLayer));
+  if (fitMap && items.length) {
+    const ref = distRef(), near = ref ? items.filter(it => dist(ref, it) < 30000) : items;
+    fit([...(near.length ? near : items).slice(0, 12), ...(ref ? [ref] : [])]);
+  }
+}
+function clearPins() { resultLayer.clearLayers(); }
+function hlPin(i) { $$('.rpin').forEach(el => el.classList.toggle('hl', +el.dataset.i === i)); }
+
+// ---------- open / close / pick ----------
 function openSearch(target) {
   search.target = target;
   if (state.view !== 'search') search.prev = state.view;
@@ -2032,12 +2519,24 @@ function openSearch(target) {
   if (document.activeElement !== q) q.focus();
 }
 function closeSearch() {
-  clearTimeout(sug.timer); sug.seq++;
+  clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
   q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
   setView(search.prev && search.prev !== 'search' ? search.prev : 'home');
 }
+// A search result as a place for the card / trip: keeps what the card shows (kind, photo, lines, where, hours, phone).
+function toPlace(it) {
+  const p = {type: 'place', name: it.name, sub: it.sub || '', lat: +it.lat, lon: +it.lon};
+  const kind = slugOf(it); if (kind) p.kind = kind;
+  for (const k of ['id', 'key', 'val', 'area', 'near']) if (it[k]) p[k] = it[k];
+  if (it.info && Object.keys(it.info).length) p.info = it.info;
+  if (!p.sub) { const w = whereParts(p); p.sub = [kindOf(p), w.mall || w.area].filter(Boolean).join(' · '); }
+  return p;
+}
 async function pick(it) {
-  clearTimeout(sug.timer); sug.seq++;
+  if (!it) return;
+  if (it.row === 'more') { full(it.q); return; }
+  if (it.row === 'add') { openAdd({name: it.q}); return; }
+  clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
   q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
   const tg = search.target;
   if (it.me) {
@@ -2048,28 +2547,33 @@ async function pick(it) {
     }
     setView('dir'); route(); return;
   }
-  const place = {type: 'place', name: it.name, sub: it.sub || '', lat: it.lat, lon: it.lon};
+  const place = toPlace(it);
   addRecent(place);
   if (tg === 'dest') { showPlace(place); return; }
   if (tg === 'from') state.from = place; else { state.to = place; state.place = place; }
   setView('dir'); route();
 }
-q.addEventListener('focus', () => { if (state.view !== 'search') openSearch('dest'); });
+q.addEventListener('focus', () => {
+  if (state.view !== 'search') openSearch('dest');
+  else if (isPhone() && sheet.d !== 'max') setSheet('max');
+});
 q.addEventListener('input', () => {
   clearTimeout(sug.timer);
   const v = q.value.trim(); $('#qClear').hidden = !q.value;
+  if (sug.cat) { sug.cat = null; renderChips(); clearPins(); }
   if (v.length < 2) { sug.seq++; emptySuggest(); return; }
-  sug.timer = setTimeout(() => photon(v), 380);
+  sug.timer = setTimeout(() => quick(v), 300);
 });
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     if (!sug.items.length) return; e.preventDefault();
     sug.active = (sug.active + (e.key === 'ArrowDown' ? 1 : -1) + sug.items.length) % sug.items.length;
-    $$('#suggest li').forEach((li, i) => li.classList.toggle('active', i === sug.active));
+    markActive();
   } else if (e.key === 'Enter') {
     e.preventDefault(); clearTimeout(sug.timer);
-    if (sug.items.length && sug.active >= 0) pick(sug.items[sug.active]);
-    else if (q.value.trim().length >= 2) nominatim(q.value.trim());
+    const v = q.value.trim().replace(/\s+/g, ' ');
+    if (v.length >= 2 && sug.q !== v) { full(v); return; } // the list on screen is for an older query
+    if (sug.items[sug.active]) pick(sug.items[sug.active]); else if (v.length >= 2) full(v);
   } else if (e.key === 'Escape') closeSearch();
 });
 $('#qClear').onclick = () => { q.value = ''; $('#qClear').hidden = true; sug.seq++; emptySuggest(); q.focus(); };
@@ -2084,7 +2588,14 @@ function recents() {
   } catch { return []; }
 }
 function addRecent(p) {
-  const list = [{name: p.name, sub: p.sub || '', lat: p.lat, lon: p.lon}, ...recents().filter(x => x.name !== p.name || dist(x, p) > 50)].slice(0, 8);
+  if (p.pin) return;
+  const r = {name: p.name, sub: p.sub || '', lat: +(+p.lat).toFixed(6), lon: +(+p.lon).toFixed(6)};
+  for (const k of ['id', 'kind', 'key', 'val', 'area', 'near']) if (p[k]) r[k] = p[k];
+  if (p.info) { // only what the card shows
+    const i = Object.fromEntries(['img', 'logo', 'social', 'phone', 'website', 'opening_hours', 'street', 'sys', 'lines', 'user'].filter(k => p.info[k]).map(k => [k, p.info[k]]));
+    if (Object.keys(i).length) r.info = i;
+  }
+  const list = [r, ...recents().filter(x => x.name !== p.name || dist(x, p) > 50)].slice(0, 8);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
   renderRecents();
 }
@@ -2097,10 +2608,11 @@ function renderRecents() {
 
 /* ================= views: home → search → place card → directions → turn-by-turn ================= */
 const panel = $('#panel'), scrollEl = $('#scroll');
-const DETENTS = {home: ['min', 'mid', 'max'], search: ['max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid']};
-const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min'};
+const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max']};
+const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid'};
 function setView(v) {
   state.view = v; panel.dataset.view = v;
+  if (v !== 'add') addLayer.clearLayers();
   document.body.classList.toggle('nav', v === 'nav');
   $('#navBan').hidden = v !== 'nav';
   showMsg('');
@@ -2114,6 +2626,7 @@ function renderView() {
   if (v === 'place') renderPlace();
   else if (v === 'dir') renderTrip();
   else if (v === 'nav') renderNav(true);
+  else if (v === 'add') renderAdd();
   else $('#vh').innerHTML = '';
   if (v === 'home') { renderHere(); renderRecents(); renderSeason(); }
 }
@@ -2135,9 +2648,9 @@ function showPlace(p) {
 }
 function renderPlace() {
   const p = state.place; if (!p) return;
-  const d = state.gps ? dist(state.gps, p) : null;
-  const sub = [p.sub, d != null ? t('away', {d: fmtDist(d)}) : ''].filter(Boolean).join(' · ');
-  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(p.name)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${closeBtn()}`;
+  const d = state.gps ? dist(state.gps, p) : null, lines = p.kind === 'station' && p.info?.lines;
+  const sub = [lines ? lineDots(lines) : esc(KIND[p.kind] ? kindOf(p) : p.sub), d != null ? esc(t('away', {d: fmtDist(d)})) : ''].filter(Boolean).join(' · ');
+  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(p.name)}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${closeBtn()}`;
   $('#vClose').onclick = goHome;
   const live = liveStations(), w = state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null;
   const v = live.length ? pmAt(p, live, w) : null, fr = fireRisk(p, state.model);
@@ -2149,8 +2662,169 @@ function renderPlace() {
       (fr?.lvl ? `<div class="o-fire${fr.lvl === 2 ? ' hi' : ''}">${FLAME}<div>${esc(fireText(fr))}</div></div>` : '') +
       `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p>${tipsHTML(v > thr() ? Math.max(i, 2) : i)}</div>`;
   }
-  $('#place').innerHTML = `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>${air}`;
+  $('#place').innerHTML = placePhoto(p) + `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>` +
+    (p.pin ? `<button class="add-place" id="pinAdd" type="button">${IC.plus}${esc(t('addAsPlace'))}</button>` : '') + placeInfo(p) + air;
+  fbFill($('#place'));
+  if ($('#pinAdd')) $('#pinAdd').onclick = () => openAdd({lat: p.lat, lon: p.lon, target: 'dest'});
+  if (p.info?.user && p.id && loadAuth()) loadMine().then(ids => {
+    if (state.place !== p || state.view !== 'place' || !ids.has(p.id) || $('#delBtn')) return;
+    $('#place').insertAdjacentHTML('beforeend', `<button class="del-place" id="delBtn" type="button">${esc(t('delBtn'))}</button>`);
+    $('#delBtn').onclick = () => deleteMyPlace(p);
+  });
   $('#dirBtn').onclick = () => { state.to = state.place; setView('dir'); route(); };
+}
+
+function placePhoto(p) {
+  const ph = photoOf(p, 640); if (!ph) return '';
+  const credit = `<a class="pc-credit" href="${esc(ph.page)}" target="_blank" rel="noopener">${esc(t(ph.by))}</a>`;
+  if (ph.fb) return `<div class="pc-photo" data-fb="${esc(ph.fb)}" data-w="640" hidden>${credit}</div>`;
+  return `<div class="pc-photo${ph.logo ? ' logo' : ''}">${imgTag(ph.src, 'this.parentNode.remove()')}${credit}</div>`;
+}
+function placeInfo(p) { // which mall, nearest train station, neighbourhood, opening hours, phone, website
+  const w = whereParts(p), info = p.info || {}, rows = [];
+  if (w.mall) rows.push(['🏬', esc(w.mall)]);
+  if (w.station) rows.push(['🚇', esc(w.station)]);
+  if (w.area && p.kind) rows.push(['📍', esc(w.area)]);
+  if (info.opening_hours) rows.push(['🕘', esc(info.opening_hours)]);
+  if (info.phone) rows.push(['📞', `<a href="tel:${esc(info.phone.replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a>`]);
+  if (/^https?:\/\/[^\s"<>]+$/i.test(info.website || ''))
+    rows.push(['🌐', `<a href="${esc(info.website)}" target="_blank" rel="noopener">${esc(info.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
+  else if (/^https:\/\/(www\.|m\.)?facebook\.com\/[^\s"<>]+$/i.test(info.social || ''))
+    rows.push(['👍', `<a href="${esc(info.social)}" target="_blank" rel="noopener">Facebook</a>`]);
+  if (info.user) rows.push(['👤', esc(t('addByUser'))]);
+  return rows.length ? `<div class="pc-info">${rows.map(([e, h]) => `<div class="pc-row"><span>${e}</span><div>${h}</div></div>`).join('')}</div>` : '';
+}
+
+/* ---- add a place (signed-in users only) ---- */
+// The form is filled in here; the database checks everything again (add_place): real account, name, kind, spot in Thailand,
+// 20 places a day, no duplicates. An added place is searchable at once; only the person who added it can delete it.
+const ADD_KINDS = ['restaurant', 'cafe', 'shop', 'convenience', 'supermarket', 'mall', 'market', 'school', 'university', 'library',
+  'hospital', 'clinic', 'pharmacy', 'park', 'sports', 'temple', 'hotel', 'attraction', 'police', 'post', 'bank', 'fuel', 'cinema',
+  'civic', 'building', 'office', 'service', 'home', 'area'];
+const ADD_DRAFT_KEY = 'maet.addDraft'; // kept in this tab while you go to sign in, so the form is still filled in when you come back
+const ADD_PIN = '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#007AFF" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>';
+const addp = {name: '', nameEn: '', kind: '', lat: null, lon: null, hours: '', phone: '', web: '', street: '', busy: false, target: 'dest', back: 'home'};
+const addLayer = L.layerGroup().addTo(map);
+let addMarker = null;
+function openAdd(o = {}) {
+  if (state.view !== 'add') {
+    addp.target = o.draft?.target || o.target || (state.view === 'search' ? search.target : 'dest');
+    addp.back = o.draft?.back || (state.view === 'place' ? 'place' : state.view === 'search' ? 'search' : 'home');
+  }
+  const d = o.draft, pos = o.lat != null ? {lat: o.lat, lon: o.lon} : state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
+  Object.assign(addp, {name: o.name || '', nameEn: '', kind: '', hours: '', phone: '', web: '', street: '', lat: pos.lat, lon: pos.lon, busy: false});
+  if (d) for (const k of ['name', 'nameEn', 'kind', 'hours', 'phone', 'web', 'street', 'lat', 'lon']) if (d[k] != null) addp[k] = d[k];
+  clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins(); q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  setView('add');
+  drawAddMarker(true);
+}
+function closeAdd() {
+  if (addp.busy) return;
+  if (addp.back === 'place' && state.place) showPlace(state.place);
+  else if (addp.back === 'search') openSearch(addp.target);
+  else goHome();
+}
+function drawAddMarker(focus) {
+  addLayer.clearLayers();
+  addMarker = L.marker([addp.lat, addp.lon], {draggable: true, zIndexOffset: 900, icon: icon(ADD_PIN), keyboard: false}).addTo(addLayer);
+  addMarker.on('dragend', () => { const p = addMarker.getLatLng(); addp.lat = p.lat; addp.lon = p.lng; updateAddUi(); });
+  if (focus) focusAt(addp, Math.max(map.getZoom(), 17), 0.3);
+}
+function setAddPos(lat, lon, focus = true) { addp.lat = lat; addp.lon = lon; drawAddMarker(focus); updateAddUi(); }
+map.on('click', e => { if (state.view === 'add' && !addp.busy) setAddPos(e.latlng.lat, e.latlng.lng, false); });
+function renderAdd() {
+  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(t('addTitle'))}</h2></div>${closeBtn()}`;
+  $('#vClose').onclick = closeAdd;
+  const field = (id, label, attrs = '') => `<label class="af-f"><span>${esc(t(label))}</span><input id="${id}" autocomplete="off" ${attrs}></label>`;
+  $('#addForm').innerHTML = `<div class="af">
+    <div class="af-note">${esc(t(loadAuth() ? 'addNoteIn' : 'addNoteOut'))}</div>
+    ${field('afName', 'addName', `maxlength="100" placeholder="${esc(t('addNamePh'))}"`)}
+    <label class="af-f"><span>${esc(t('addKind'))}</span><select id="afKind"><option value="">${esc(t('addKindPh'))}</option>${ADD_KINDS.map(k => `<option value="${k}">${KIND[k][2]} ${esc(KIND[k][state.lang === 'en' ? 1 : 0])}</option>`).join('')}</select></label>
+    <div class="af-f"><span>${esc(t('addWhere'))}</span>
+      <div class="af-pos"><button type="button" class="af-btn" id="afMe">${esc(t('addUseMe'))}</button><button type="button" class="af-btn" id="afCenter">${esc(t('addCenter'))}</button></div>
+      <small id="afPos"></small></div>
+    <details class="af-more"><summary>${esc(t('addMore'))}</summary>
+      ${field('afNameEn', 'addNameEn', 'maxlength="100"')}${field('afHours', 'addHours', 'maxlength="120" placeholder="Mo-Fr 08:00-17:00"')}
+      ${field('afPhone', 'addPhone', 'maxlength="30" type="tel" inputmode="tel"')}${field('afWeb', 'addWeb', 'maxlength="200" type="url" placeholder="https://"')}
+      ${field('afStreet', 'addStreet', 'maxlength="80"')}</details>
+    <p class="af-err" id="afErr" hidden></p>
+    <button class="go-dir" id="afSubmit" type="button"></button>
+    <p class="hint">${esc(t('addHint'))}</p></div>`;
+  for (const [id, k] of [['afName', 'name'], ['afKind', 'kind'], ['afNameEn', 'nameEn'], ['afHours', 'hours'], ['afPhone', 'phone'], ['afWeb', 'web'], ['afStreet', 'street']]) {
+    const el = $('#' + id); el.value = addp[k];
+    for (const ev of ['input', 'change']) el.addEventListener(ev, () => { addp[k] = el.value; $('#afErr').hidden = true; });
+  }
+  if (addp.nameEn || addp.hours || addp.phone || addp.web || addp.street) $('.af-more').open = true;
+  $('#afMe').onclick = async () => { try { const g = state.gps || await locate(); setAddPos(g.lat, g.lon); } catch { toast(t('addNoGps')); } };
+  $('#afCenter').onclick = () => { const c = map.getCenter(); setAddPos(c.lat, c.lng, false); };
+  $('#afSubmit').onclick = submitAdd;
+  updateAddUi();
+}
+function updateAddUi() {
+  if (state.view !== 'add') return;
+  const pos = $('#afPos'), b = $('#afSubmit'); if (!pos || !b) return;
+  pos.textContent = `${(+addp.lat).toFixed(5)}, ${(+addp.lon).toFixed(5)} · ${t('addDrag')}`;
+  b.disabled = addp.busy; b.textContent = t(addp.busy ? 'addSaving' : loadAuth() ? 'addSubmit' : 'addSubmitLogin');
+}
+async function submitAdd() {
+  if (addp.busy) return;
+  const err = m => { const el = $('#afErr'); el.textContent = t(m); el.hidden = false; };
+  const v = k => String(addp[k] || '').trim().replace(/\s+/g, ' ');
+  if (v('name').length < 2) { err('addErrName'); $('#afName').focus(); return; }
+  if (!addp.kind) { err('addErrKind'); return; }
+  if (!isFinite(addp.lat) || !isFinite(addp.lon)) { err('addErrPos'); return; }
+  if (v('web') && !/^https?:\/\/[^\s"<>]{3,200}$/i.test(v('web'))) { err('addErrWeb'); return; }
+  if (v('phone') && !/^[0-9+() .,#-]{5,30}$/.test(v('phone'))) { err('addErrPhone'); return; }
+  if (!loadAuth()) { // sign in first, then come back to this filled-in form
+    try { sessionStorage.setItem(ADD_DRAFT_KEY, JSON.stringify({...addp, busy: false})); } catch {}
+    startOwlweeLogin(); return;
+  }
+  const tok = await getAccessToken();
+  if (!tok) { renderAdd(); err('addErrSession'); return; }
+  addp.busy = true; updateAddUi();
+  try {
+    const res = await sbRpc('add_place', {p_name: v('name'), p_kind: addp.kind, p_lat: +addp.lat, p_lon: +addp.lon, p_name_en: v('nameEn') || null,
+      p_info: {opening_hours: v('hours'), phone: v('phone'), website: v('web'), street: v('street')}}, 12000, 1, tok);
+    addp.busy = false; searchCache.clear();
+    if (!res.dup && mine.ids) mine.ids.add(res.place.id);
+    toast(t(res.dup ? 'addDup' : 'addDone'));
+    search.target = addp.target;
+    pick(fromDb(res.place)); // opens its place card (or sets it as start / destination when you were editing a trip)
+  } catch (e) {
+    addp.busy = false; updateAddUi();
+    const m = String(e.msg || '').toLowerCase();
+    err(m.includes('too many') ? 'addErrLimit' : m.includes('bad name') ? 'addErrName' : m.includes('bad kind') ? 'addErrKind'
+      : m.includes('bad position') ? 'addErrPos' : m.includes('bad website') ? 'addErrWeb' : m.includes('bad phone') ? 'addErrPhone'
+      : m.includes('bad hours') ? 'addErrHours' : e.status === 401 || e.status === 403 ? 'addErrSession' : 'addErrFail');
+  }
+}
+function resumeAdd() { // back from signing in: open the form again with what was typed
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(ADD_DRAFT_KEY) || 'null'); sessionStorage.removeItem(ADD_DRAFT_KEY); } catch {}
+  if (d && isFinite(d.lat) && isFinite(d.lon)) openAdd({draft: d});
+}
+// places you added (kept private: only you can read place_owners); used to show the Delete button
+const mine = {uid: null, ids: null};
+async function loadMine() {
+  const a = loadAuth(); if (!a) return new Set();
+  if (mine.uid === a.user.id && mine.ids) return mine.ids;
+  const tok = await getAccessToken(); if (!tok) return new Set();
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/place_owners?select=place_id`, {headers: {apikey: SB_KEY, Authorization: `Bearer ${tok}`}});
+    const rows = r.ok ? await r.json() : null; if (!Array.isArray(rows)) return new Set();
+    mine.uid = a.user.id; mine.ids = new Set(rows.map(x => x.place_id));
+    return mine.ids;
+  } catch { return new Set(); }
+}
+async function deleteMyPlace(p) {
+  if (!confirm(t('delAsk', {x: p.name}))) return;
+  const tok = await getAccessToken(); if (!tok) { toast(t('addErrSession')); return; }
+  try {
+    if (!await sbRpc('delete_my_place', {p_id: p.id}, 10000, 1, tok)) { toast(t('addErrFail')); return; }
+    mine.ids?.delete(p.id); searchCache.clear();
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recents().filter(x => x.id !== p.id))); } catch {}
+    renderRecents(); toast(t('delDone')); goHome();
+  } catch { toast(t('addErrFail')); }
 }
 
 /* ---- directions: from / to card ---- */
@@ -2852,7 +3526,7 @@ $$('input[name=lang]').forEach(x => x.addEventListener('change', () => { state.l
 applyLang();
 setView('home');
 refreshAll(false);
-handleOwlweeCallback().then(() => { if (loadAuth()) syncFromCloud(); });
+handleOwlweeCallback().then(() => { if (loadAuth()) syncFromCloud(); resumeAdd(); });
 if (navigator.permissions?.query) {
   navigator.permissions.query({name: 'geolocation'}).then(p => {
     if (p.state === 'granted') locate().then(g => { if (state.view === 'home') { focusAt(g, 15, 0.5, false); refreshAll(false); } }).catch(() => {});
