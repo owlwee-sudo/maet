@@ -1554,9 +1554,20 @@ function bestTime(r, ctx) { // best departure in the next 6 hours for this route
   const best = opts.reduce((a, b) => b.e < a.e ? b : a);
   return {t: best.t, save: (r.exposure - best.e) / r.exposure, isNow: best.t === now};
 }
-function prefilter(cands) {
-  cands.sort((a, b) => a.dur - b.dur);
-  const ok = cands.filter(r => r.dur <= cands[0].dur * 1.4 + 120), uniq = [];
+// How far the route walks away from the destination, in metres (going back the way you came, zig-zags, loops).
+function backtrack(r, B) {
+  let tot = 0, prev = null;
+  for (const p of sample(r.coords, 15)) { const d = dist(p, B); if (prev != null && d > prev) tot += d - prev; prev = d; }
+  return tot;
+}
+// The shortest walking route is the baseline. Other routes (made with via points to find cleaner air) are kept only if
+// they are at most 15% + 100 m longer and do not walk away from the destination much more than the shortest one does.
+const MAX_LONGER = 1.15, MAX_EXTRA_M = 100, MAX_BACK_M = 100;
+function prefilter(cands, B) {
+  cands.sort((a, b) => a.dist - b.dist);
+  const base = cands[0], back0 = backtrack(base, B);
+  const ok = cands.filter(r => r === base || (r.dist <= base.dist * MAX_LONGER + MAX_EXTRA_M &&
+    backtrack(r, B) <= back0 + Math.max(MAX_BACK_M, 0.08 * dist(r.coords[0], B)))), uniq = [];
   for (const r of ok) if (!uniq.some(u => overlap(r, u) > 0.85 && overlap(u, r) > 0.85)) uniq.push(r);
   return uniq;
 }
@@ -1584,7 +1595,7 @@ async function computeTrip(A, B, force) {
   if (a.status === 'rejected') state.airError = true;
   const model = w.status === 'fulfilled' ? buildModel(w.value, localPM(mid)) : flatModel;
   const wind = model.windFrom != null ? {from: model.windFrom, kmh: model.windKmh} : null;
-  const uniq = prefilter(c.value);
+  const uniq = prefilter(c.value, B);
   const tr = state.ttKey ? await loadTraffic(uniq).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};
   // Warning only: the fire score does not change the PM2.5 numbers (not calibrated yet).
   const ctx = {model, wind, trafficLive: tr.ok, fire: fireRisk(mid, model), mid};
