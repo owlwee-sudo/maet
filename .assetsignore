@@ -1,4 +1,4 @@
-# Only the app (index.html, sw.js, roads-bkk.json) is published.
+# Only the app (index.html, sw.js, manifest, icons, roads-bkk.json, fires.json) is published.
 # Everything below stays out of the Cloudflare upload.
 .git
 .claude
@@ -19,3 +19,6 @@ docs
 knowledge
 supabase
 tools
+# Local-only files (backups, SQL scratch) never go online
+*.zip
+*.sql
