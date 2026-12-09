@@ -75,8 +75,8 @@ button{cursor:pointer}
 .vh p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.35}
 .xbtn{width:30px;height:30px;border-radius:50%;border:0;padding:0;background:rgba(118,118,128,.16);color:var(--ink2);display:grid;place-items:center;flex:none}
 .xbtn svg{width:13px;height:13px}
-.go-dir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:0;border-radius:14px;padding:12px;
-  background:var(--blue);color:#fff;font-weight:600;font-size:16px;box-shadow:0 6px 18px rgba(0,122,255,.28)}
+.go-dir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:0;border-radius:999px;padding:12px;
+  background:var(--blue);color:#fff;font-weight:600;font-size:16px}
 .go-dir svg{width:19px;height:19px}
 .pc-air{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);font-size:13px;color:var(--ink2);line-height:1.45}
 .pc-air .r-pm{margin-top:0}
@@ -89,7 +89,7 @@ button{cursor:pointer}
 .tc-swap{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;padding:0;
   background:rgba(118,118,128,.14);color:var(--ink2);display:grid;place-items:center}
 .tc-swap svg{width:17px;height:17px}
-.r-go{flex:none;border:0;border-radius:12px;padding:8px 16px;background:#34C759;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(52,199,89,.3)}
+.r-go{flex:none;border:0;border-radius:999px;padding:8px 18px;background:#34C759;color:#fff;font-weight:700;font-size:15px}
 .r-go:active{transform:scale(.96)}
 
 /* ---------- turn-by-turn ---------- */
@@ -498,7 +498,7 @@ const I = {
 th: {
   tagline: 'เดินไปโรงเรียน เลี่ยงฝุ่น PM2.5',
   myLoc: 'ตำแหน่งของฉัน', toPh: 'จะไปที่ไหน?', useGps: 'ใช้ตำแหน่ง GPS', clear: 'ล้าง',
-  searchHint: 'พิมพ์ชื่อเต็มจะหาเจอง่ายกว่า เช่น "สาธิต มศว ประสานมิตร"',
+  searchHint: 'พิมพ์ชื่อเต็มจะหาเจอง่ายกว่า',
   searching: 'กำลังค้นหา…', noResults: 'ไม่พบสถานที่ ลองพิมพ์ชื่อเต็ม เว้นวรรคระหว่างคำ แล้วกด Enter',
   searchFail: 'ค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
   locating: 'กำลังหาตำแหน่งของคุณ…', gpsFail: 'ใช้ GPS ไม่ได้ แตะ "จาก" เพื่อเลือกจุดเริ่มต้นแทน',
@@ -587,7 +587,7 @@ th: {
 en: {
   tagline: 'Walk to school, dodge the PM2.5',
   myLoc: 'My location', toPh: 'Where to?', useGps: 'Use GPS location', clear: 'Clear',
-  searchHint: 'Full names work best, e.g. "Srinakharinwirot"',
+  searchHint: 'Full names work best',
   searching: 'Searching…', noResults: 'No places found. Try the full name with spaces, then press Enter',
   searchFail: 'Search failed. Check the internet and try again',
   locating: 'Finding your location…', gpsFail: 'GPS is not available. Tap From to choose a starting point.',
