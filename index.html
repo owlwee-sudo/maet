@@ -4,196 +4,261 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>maet · เดินเลี่ยงฝุ่น PM2.5</title>
-<meta name="theme-color" content="#0f2228">
+<meta name="theme-color" content="#f1f3f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{
-  --ink:#0f2228; --ink2:#38494f; --muted:#68797e; --line:rgba(15,34,40,.10);
-  --panel:rgba(255,255,255,.90); --card:#fff; --soft:#eef2f3;
-  --accent:#0b7a75; --accent-soft:#e2f2f0; --blue:#1a73e8; --red:#e5484d;
-  --shadow:0 12px 32px rgba(15,34,40,.16), 0 1px 3px rgba(15,34,40,.08);
-  font-family:'Anuphan', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ink:#1c1c1e; --ink2:#3c3c43; --muted:rgba(60,60,67,.62); --line:rgba(60,60,67,.11);
+  --panel:linear-gradient(180deg, rgba(255,255,255,.74) 0%, rgba(248,249,251,.64) 100%);
+  --card:rgba(255,255,255,.68); --card-border:rgba(255,255,255,.82);
+  --soft:rgba(118,118,128,.11);
+  --accent:#007AFF; --accent-soft:rgba(0,122,255,.12);
+  --blue:#007AFF; --green:#248A3D; --red:#FF3B30; --orange:#FF9500;
+  --shadow:0 20px 50px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.88);
+  --pill-shadow:0 6px 20px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.9);
+  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Anuphan', system-ui, sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html,body{margin:0;height:100%;color:var(--ink);background:#e7ecee;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;color:var(--ink);background:#f1f3f4;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 #map{position:fixed;inset:0}
-.leaflet-container{font-family:inherit;background:#e7ecee}
-.leaflet-tile-pane{filter:saturate(.45) brightness(1.05) contrast(.95)}
+.leaflet-container{font-family:inherit;background:#f1f3f4}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none !important}
+.leaflet-popup-content-wrapper{background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-radius:16px;border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 28px rgba(0,0,0,.14);color:var(--ink)}
+.leaflet-popup-tip{background:rgba(255,255,255,.88)}
 .leaflet-popup-content{margin:10px 14px;font-size:13px;line-height:1.5}
-.leaflet-control-attribution{font-size:10px}
+.leaflet-control-attribution{background:rgba(255,255,255,.65) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-radius:999px;margin:0 10px 8px 0 !important;padding:2px 8px !important;color:var(--muted) !important;font-size:10px;
+  border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.leaflet-control-attribution a{color:var(--ink2)}
 
 /* ---------- panel ---------- */
-#panel{position:fixed;top:16px;left:16px;width:392px;max-height:calc(100% - 32px);display:flex;flex-direction:column;
-  background:var(--panel);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-  border-radius:22px;box-shadow:var(--shadow);z-index:1001;overflow:hidden}
-.grab{display:none}
-.scroll{overflow:auto;padding:16px 16px 18px;overscroll-behavior:contain}
+#panel{position:fixed;top:14px;left:14px;width:376px;max-height:calc(100% - 28px);display:flex;flex-direction:column;
+  background:var(--panel);backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%);
+  border-radius:28px;border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow);z-index:1001;overflow:hidden}
+.grab{display:block;border:0;background:none;padding:9px 0 2px;width:100%;cursor:default}
+.grab span{display:block;margin:0 auto;width:36px;height:4px;border-radius:99px;background:rgba(60,60,67,.22)}
+.scroll{overflow:auto;padding:8px 16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:24px;letter-spacing:-.02em}
-.brand svg{width:30px;height:30px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:-.025em}
+.brand svg{width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(0,122,255,.28))}
 .head-actions{display:flex;gap:6px}
-.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}
-.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
-.icon-btn svg{width:18px;height:18px}
+.pill{border:1px solid rgba(255,255,255,.88);background:rgba(255,255,255,.74);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;
+  color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06);transition:background .15s,transform .12s}
+.pill:hover{background:rgba(255,255,255,.94)}
+.pill:active{transform:scale(.96)}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.88);background:rgba(255,255,255,.74);
+  display:grid;place-items:center;padding:0;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06);transition:background .15s,transform .12s}
+.icon-btn:hover{background:rgba(255,255,255,.94)}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:17px;height:17px}
 .icon-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.tagline{margin:2px 0 14px;color:var(--muted);font-size:14px}
+.tagline{margin:2px 0 12px;color:var(--muted);font-size:13px}
 
-.trip{position:relative;background:var(--soft);border-radius:16px;padding:4px 6px 4px 14px}
-.trip .row{display:flex;align-items:center;gap:10px;min-height:46px}
-.trip .sep{height:1px;background:var(--line);margin-left:22px}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.dot.from{background:var(--blue);box-shadow:0 0 0 3px rgba(26,115,232,.2)}
-.dot.to{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.2)}
-.trip .link{position:absolute;left:19px;top:33px;height:24px;border-left:2px dotted #b6c1c4}
-.trip input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:8px 0;outline:none}
+.trip{position:relative;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.04), 0 2px 10px rgba(0,0,0,.04);border-radius:20px;padding:3px 8px 3px 14px}
+.trip .row{display:flex;align-items:center;gap:10px;min-height:44px}
+.trip .sep{height:1px;background:var(--line);margin-left:23px}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;border:2px solid #fff}
+.dot.from{background:var(--blue);box-shadow:0 0 0 3px rgba(0,122,255,.18), 0 1px 3px rgba(0,0,0,.15)}
+.dot.to{background:var(--red);box-shadow:0 0 0 3px rgba(255,59,48,.18), 0 1px 3px rgba(0,0,0,.15)}
+.trip .link{position:absolute;left:20px;top:32px;height:24px;border-left:2px dotted rgba(60,60,67,.25)}
+.trip input{flex:1;min-width:0;border:0;background:transparent;font-size:15.5px;padding:8px 0;outline:none}
 #fromInput::placeholder{color:var(--blue);opacity:1;font-weight:500}
 #fromInput.typed::placeholder{color:var(--muted);font-weight:400}
-.mini{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none}
-.mini:hover{background:rgba(15,34,40,.06)}
-.mini svg{width:18px;height:18px}
-.hint{font-size:12.5px;color:var(--muted);margin:8px 4px 0}
+#toInput::placeholder{color:var(--muted);opacity:1}
+.mini{width:32px;height:32px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;transition:background .15s}
+#gpsBtn{color:var(--blue)}
+.mini:hover{background:rgba(118,118,128,.12)}
+.mini svg{width:17px;height:17px}
+.hint{font-size:12px;color:var(--muted);margin:8px 4px 0}
 
-.suggest{list-style:none;margin:6px 0 0;padding:4px;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(15,34,40,.12);border:1px solid var(--line)}
-.suggest li{padding:9px 10px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
-.suggest li:hover,.suggest li.active{background:var(--soft)}
-.suggest li .s-ic{width:26px;height:26px;border-radius:50%;background:#fde8e8;color:var(--red);display:grid;place-items:center;flex:none;margin-top:1px}
+.suggest{list-style:none;margin:6px 0 0;padding:4px;background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.13);border:1px solid rgba(255,255,255,.9)}
+.suggest li{padding:9px 10px;border-radius:12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:background .12s}
+.suggest li + li{border-top:1px solid rgba(60,60,67,.06)}
+.suggest li:hover,.suggest li.active{background:rgba(0,122,255,.09)}
+.suggest li .s-ic{width:26px;height:26px;border-radius:50%;background:rgba(255,59,48,.13);color:var(--red);display:grid;place-items:center;flex:none;margin-top:1px}
 .suggest li .s-ic svg{width:14px;height:14px}
 .suggest .s-name{font-weight:600;font-size:14.5px;line-height:1.3}
 .suggest .s-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
 .suggest .s-msg{padding:10px;color:var(--muted);font-size:13.5px;cursor:default}
 .suggest .s-msg:hover{background:none}
 
-.status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:12px 2px 0}
-.status .live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);flex:none}
-.status .live.off{background:#c2c9cb;box-shadow:none}
-.status .live.warn{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
-.status button{margin-left:auto;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:2px 4px}
-.msg{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;background:var(--soft);color:var(--ink2);display:flex;gap:8px;align-items:center}
-.msg.warn{background:#fff4e0}
-.msg.err{background:#fde8e8}
-.msg button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12.5px}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:12px 2px 0}
+.status .live{width:8px;height:8px;border-radius:50%;background:#34C759;box-shadow:0 0 0 3px rgba(52,199,89,.2);flex:none}
+.status .live.off{background:#c7c7cc;box-shadow:none}
+.status .live.warn{background:var(--orange);box-shadow:0 0 0 3px rgba(255,149,0,.22)}
+.status button{margin-left:auto;border:0;background:none;color:var(--accent);font-weight:600;font-size:12px;padding:2px 4px}
+.msg{margin:10px 0 0;padding:10px 12px;border-radius:14px;font-size:13px;background:rgba(255,255,255,.65);border:1px solid var(--card-border);color:var(--ink2);display:flex;gap:8px;align-items:center}
+.msg.warn{background:rgba(255,244,224,.88);border-color:rgba(255,149,0,.25)}
+.msg.err{background:rgba(255,232,232,.9);border-color:rgba(255,59,48,.22)}
+.msg button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 
-.here{margin:12px 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px}
-.here .num{font-weight:700;font-size:18px}
+.here{margin:12px 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13.5px}
+.here .num{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 
-.alert{margin:12px 0 0;display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c)}
-.alert.high{background:color-mix(in srgb, var(--c) 16%, #fff)}
+.alert{margin:12px 0 0;display:flex;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--card-border);border-left:5px solid var(--c);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.alert.high{background:color-mix(in srgb, var(--c) 14%, rgba(255,255,255,.88))}
 .alert .al-ic{width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:700;flex:none;color:var(--ink)}
-.alert b{font-size:14.5px}
-.alert p{margin:3px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.alert b{font-size:14px}
+.alert p{margin:3px 0 0;font-size:13px;color:var(--ink2);line-height:1.45}
 .alert .adv{color:var(--ink)}
-.alert .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:13px;margin-top:6px}
+.alert .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:12.5px;margin-top:6px}
 
 .routes{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.route{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:#fff;border:2px solid transparent;border-radius:18px;padding:13px 15px;box-shadow:0 1px 3px rgba(15,34,40,.08)}
-.route:focus-visible{outline:3px solid rgba(11,122,117,.35)}
-.route.sel{border-color:var(--ink)}
+.route{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--card);border:2px solid transparent;border-radius:18px;padding:13px 15px;
+  box-shadow:0 2px 10px rgba(0,0,0,.04), inset 0 1px 0 rgba(255,255,255,.8);transition:border-color .15s,box-shadow .15s,background .15s}
+.route:hover{background:rgba(255,255,255,.82)}
+.route:focus-visible{outline:3px solid rgba(0,122,255,.35)}
+.route.sel{border-color:var(--blue);background:rgba(255,255,255,.88);box-shadow:0 6px 20px rgba(0,122,255,.16)}
 .r-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.r-time{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
-.r-time small{font-size:15px;font-weight:600;margin-left:3px}
+.r-time{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.r-time small{font-size:14px;font-weight:600;margin-left:3px}
 .r-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.tag.clean{background:var(--accent);color:#fff}
-.tag.fast{background:#e8eefc;color:#1d4ed8}
-.r-meta{color:var(--muted);font-size:13.5px;margin-top:3px;display:flex;align-items:center;gap:5px}
+.tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.clean{background:var(--green);color:#fff}
+.tag.fast{background:var(--accent-soft);color:var(--blue)}
+.r-meta{color:var(--muted);font-size:13px;margin-top:3px;display:flex;align-items:center;gap:5px}
 .r-meta svg{width:14px;height:14px}
 .r-pm{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:13px}
-.pm-chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb, var(--c) 24%, #fff);border:1px solid color-mix(in srgb, var(--c) 70%, #000 0%);border-radius:999px;padding:3px 10px 3px 6px}
-.pm-chip i{width:12px;height:12px;border-radius:50%;background:var(--c);display:block}
-.pm-chip b{font-size:15px}
+.pm-chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb, var(--c) 22%, #fff);border:1px solid color-mix(in srgb, var(--c) 65%, #000 0%);border-radius:999px;padding:3px 10px 3px 6px}
+.pm-chip i{width:11px;height:11px;border-radius:50%;background:var(--c);display:block}
+.pm-chip b{font-size:14.5px;font-variant-numeric:tabular-nums}
 .pm-sub{color:var(--muted)}
-.r-bar{height:7px;border-radius:99px;margin-top:10px;background:#dfe5e6}
+.r-bar{height:7px;border-radius:99px;margin-top:10px;background:rgba(118,118,128,.16)}
 .r-cmp{margin-top:8px;font-size:13px;color:var(--ink2)}
-.r-cmp.good{color:var(--accent);font-weight:600}
-.note{margin:10px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
-.skel{height:118px;border-radius:18px;background:linear-gradient(90deg,#eef2f3 0%,#f7f9f9 50%,#eef2f3 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.r-cmp.good{color:var(--green);font-weight:600}
+.note{margin:10px 2px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.skel{height:118px;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.4) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
-.outlook{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.outlook{margin:12px 0 0;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13px}
 .o-head{display:flex;align-items:center;gap:8px}
-.o-head b{font-size:14.5px;margin-right:auto}
-.warrow{width:20px;height:20px;color:var(--accent);flex:none}
+.o-head b{font-size:14px;margin-right:auto}
+.warrow{width:18px;height:18px;color:var(--blue);flex:none}
 .o-wind{color:var(--ink2)}
 .o-line{margin-top:6px;color:var(--ink2)}
 .o-line.up{color:#b45309;font-weight:600}
-.o-warn{margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff4e0;color:#8a4b00;font-weight:600}
-.o-best{margin-top:6px;color:var(--accent);font-weight:600}
+.o-warn{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(255,244,224,.9);color:#8a4b00;font-weight:600}
+.o-best{margin-top:6px;color:var(--green);font-weight:600}
+.o-fire{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,237,213,.92);color:#9a3412;font-weight:600;display:flex;gap:7px;align-items:flex-start;line-height:1.4}
+.o-fire.hi{background:rgba(254,226,226,.95);color:#b91c1c}
+.o-fire svg,.h-fire svg{width:15px;height:15px;flex:none;margin-top:1px}
+.o-fire .link-btn{display:block;border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:12.5px;margin-top:3px}
+.h-fire{display:flex;gap:5px;align-items:flex-start;margin-top:5px;padding:0;border:0;background:none;text-align:left;color:#9a3412;font-weight:600;font-size:12.5px;line-height:1.35;cursor:pointer}
+.h-fire.hi{color:#b91c1c}
 .more{display:block;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;padding:0;margin-top:8px}
-.r-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.r-detail{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:12.5px}
 .r-detail .dl{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:5px 0}
-.r-detail .dl>span{font-weight:600;white-space:nowrap}
-.r-detail .sub{color:var(--muted);font-size:12px;line-height:1.4;margin:2px 0 0}
-.r-detail .tot{border-top:1px dashed #c9d1d3;margin-top:3px;padding-top:7px;font-weight:600}
-.wind-ctl{background:#fff;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.25);padding:6px 9px;display:flex;align-items:center;gap:5px;font:600 13px/1 'Anuphan',system-ui,sans-serif;color:var(--ink)}
-.wind-ctl svg{width:18px;height:18px;color:var(--accent)}
-.wind-ctl small{font-weight:500;color:var(--muted);margin-left:2px}
+.r-detail .dl>span{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r-detail .sub{color:var(--muted);font-size:11.5px;line-height:1.4;margin:2px 0 0}
+.r-detail .tot{border-top:1px dashed rgba(60,60,67,.22);margin-top:3px;padding-top:7px;font-weight:600}
+
+/* ---------- right-side Apple Maps controls ---------- */
+.leaflet-top.leaflet-right{top:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.leaflet-top.leaflet-right .leaflet-control{margin:0 !important}
+.leaflet-control-zoom.leaflet-bar{border:1px solid rgba(255,255,255,.82) !important;background:rgba(255,255,255,.74);
+  backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
+  border-radius:999px !important;box-shadow:var(--pill-shadow) !important;overflow:hidden}
+.leaflet-control-zoom a{width:38px !important;height:38px !important;line-height:38px !important;background:transparent !important;
+  color:var(--ink) !important;font-size:19px !important;font-weight:400 !important;border:0 !important;transition:background .15s}
+.leaflet-control-zoom a:hover{background:rgba(118,118,128,.12) !important}
+.leaflet-control-zoom-in{border-bottom:1px solid var(--line) !important}
+.loc-ctl{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.74);
+  backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
+  border:1px solid rgba(255,255,255,.82);box-shadow:var(--pill-shadow);display:grid;place-items:center;color:var(--blue);cursor:pointer;padding:0;transition:background .15s,transform .12s}
+.loc-ctl:hover{background:rgba(255,255,255,.92)}
+.loc-ctl:active{transform:scale(.94)}
+.loc-ctl svg{width:17px;height:17px}
+.leaflet-bottom.leaflet-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.wind-ctl{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
+  border:1px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:var(--pill-shadow);padding:7px 12px;margin:0 12px 0 0 !important;
+  display:flex;align-items:center;gap:6px;font:600 13px/1 inherit;color:var(--ink);font-variant-numeric:tabular-nums}
+.wind-ctl svg{width:15px;height:15px;color:var(--blue)}
+.wind-ctl small{font-weight:500;color:var(--muted);margin-left:1px}
+.wind-ctl .w-sep{width:1px;height:13px;background:var(--line);margin:0 2px}
+.wind-ctl .w-temp{font-weight:700;color:var(--ink)}
+
 .tt-row{display:flex;gap:8px}
-.tt-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:15px}
+.tt-row input{flex:1;min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:12px;padding:7px 10px;font-size:15px}
 .sheet .link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
-.legend{margin-top:16px}
-.legend h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
-.lg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.legend{margin-top:14px;padding:12px 13px;border-radius:18px;background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.72)}
+.legend h4{margin:0 0 8px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.lg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .lg div{font-size:10.5px;line-height:1.25;color:var(--ink2)}
-.lg span{display:block;height:6px;border-radius:3px;background:var(--c);margin-bottom:4px}
-.about{margin-top:14px;font-size:12.5px;color:var(--ink2);line-height:1.55}
+.lg span{display:block;height:6px;border-radius:99px;background:var(--c);margin-bottom:4px}
+.about{margin-top:10px;padding:10px 13px;border-radius:16px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65);font-size:12px;color:var(--ink2);line-height:1.55}
 .about summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:12.5px}
 .about p{margin:6px 0}
 .about a{color:var(--accent)}
 
 /* ---------- map markers ---------- */
-.st{transform:translate(-50%,-50%);min-width:28px;height:22px;padding:0 6px;border-radius:11px;background:var(--c);color:var(--ink);
-  font:600 11.5px/18px 'Anuphan',system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);white-space:nowrap}
-.bubble{transform:translate(-50%,-50%);background:#fff;color:var(--ink);border-radius:12px;padding:5px 10px;font:600 13.5px/1.25 'Anuphan',system-ui,sans-serif;
-  box-shadow:0 3px 12px rgba(0,0,0,.22);white-space:nowrap;display:flex;align-items:center;gap:7px;cursor:pointer}
-.bubble i{width:10px;height:10px;border-radius:50%;background:var(--c);display:block;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
-.bubble.sel{background:var(--ink);color:#fff;font-size:15px;padding:7px 12px}
-.bubble small{font-weight:500;opacity:.8;font-size:12px}
-.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 7px rgba(26,115,232,.18),0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
-.startpin{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.endpin{transform:translate(-50%,-100%);width:30px;height:40px}
+.st{transform:translate(-50%,-50%);min-width:28px;height:22px;padding:0 7px;border-radius:999px;background:var(--c);color:var(--ink);
+  font:600 11.5px/18px inherit;font-variant-numeric:tabular-nums;text-align:center;border:2px solid #fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;transition:transform .15s ease}
+.st.hi{color:#fff}
+.bubble{transform:translate(-50%,-50%);background:rgba(255,255,255,.88);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.9);color:var(--ink);border-radius:14px;padding:6px 11px;font:600 13px/1.25 inherit;font-variant-numeric:tabular-nums;
+  box-shadow:0 6px 20px rgba(0,0,0,.14);white-space:nowrap;display:flex;align-items:center;gap:7px;cursor:pointer}
+.bubble i{width:10px;height:10px;border-radius:50%;background:var(--c);display:block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.bubble.sel{background:var(--blue);border-color:rgba(255,255,255,.35);color:#fff;font-size:14.5px;padding:7px 12px;box-shadow:0 8px 24px rgba(0,122,255,.32)}
+.bubble.sel i{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.bubble small{font-weight:500;opacity:.85;font-size:11.5px}
+.me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 8px rgba(0,122,255,.22),0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%)}
+.startpin{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--blue);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.endpin{transform:translate(-50%,-100%);width:30px;height:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22))}
 
 /* ---------- dialog ---------- */
-dialog{border:0;padding:0;border-radius:22px;box-shadow:var(--shadow);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}
-dialog::backdrop{background:rgba(15,34,40,.35)}
+dialog{border:0;padding:0;border-radius:26px;background:rgba(255,255,255,.86);backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%);
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 64px rgba(0,0,0,.22);width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:blur(4px)}
 .sheet{padding:18px 18px 20px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center}
-.sheet h2{margin:0;font-size:19px}
+.sheet h2{margin:0;font-size:19px;letter-spacing:-.015em}
 .sheet h3{margin:18px 0 8px;font-size:14.5px}
 .small{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opt{border:2px solid var(--line);border-radius:14px;padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative}
-.opt:has(input[type=radio]:checked){border-color:var(--ink);background:var(--soft)}
+.opt{border:2px solid var(--line);background:rgba(255,255,255,.65);border-radius:16px;padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;transition:border-color .15s,background .15s}
+.opt:has(input[type=radio]:checked){border-color:var(--blue);background:var(--accent-soft)}
 .opt input[type=radio]{position:absolute;opacity:0;pointer-events:none}
-.opt .v{font-weight:700;font-size:18px}
+.opt .v{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .opt .l{font-size:12px;color:var(--ink2);line-height:1.3}
 .opt input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-weight:700;font-size:16px;background:#fff}
 .switch,.check{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:8px 0;cursor:pointer}
-.switch input,.check input{width:20px;height:20px;accent-color:var(--accent)}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.switch input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:rgba(120,120,128,.26);position:relative;transition:background .2s;flex:none;cursor:pointer;margin:0}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s}
+.switch input:checked{background:#34C759}
+.switch input:checked::after{transform:translateX(18px)}
 .timefield{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:8px 0}
-.timefield input{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px}
-.saved{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+.timefield input{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:10px;padding:6px 10px;font-size:16px}
+.saved{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:10px 12px;font-size:13.5px;margin:8px 0}
 .saved b{display:block;margin:2px 0 6px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px}
-.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);width:100%;padding:11px 14px;font-size:15px;margin-top:10px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);width:100%;padding:11px 14px;font-size:15px;margin-top:10px}
 
-.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:var(--ink);color:#fff;border-radius:16px;padding:11px 16px;font-size:14px;
-  max-width:min(520px,calc(100% - 24px));box-shadow:var(--shadow);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:rgba(28,28,30,.86);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;
+  max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 
 /* ---------- phone ---------- */
 @media (max-width:720px){
-  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:57%;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:57%;border-radius:28px 28px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
   #panel.collapsed{max-height:176px}
-  .grab{display:block;border:0;background:none;padding:8px 0 0;width:100%}
-  .grab span{display:block;margin:0 auto;width:40px;height:5px;border-radius:3px;background:#c4cdd0}
+  .grab{cursor:pointer}
   .scroll{padding-top:6px}
-  .leaflet-top.leaflet-right{top:env(safe-area-inset-top)}
+  .leaflet-top.leaflet-right{top:calc(10px + env(safe-area-inset-top));right:10px}
+  .wind-ctl{margin:0 !important}
+  .leaflet-control-attribution{margin:8px 0 0 8px !important}
 }
 </style>
 </head>
@@ -205,7 +270,7 @@ dialog::backdrop{background:rgba(15,34,40,.35)}
   <div class="scroll" id="scroll">
     <div class="head">
       <div class="brand">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b7a75"/><path d="M7 12.5h12.5a3.5 3.5 0 1 0-3.4-4.3M7 17h17a3.5 3.5 0 1 1-3.4 4.3M7 21.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#32ADE6"/><stop offset="100%" stop-color="#007AFF"/></linearGradient></defs><rect width="32" height="32" rx="8.5" fill="url(#mg)"/><path d="M7 12.5h12.5a3.5 3.5 0 1 0-3.4-4.3M7 17h17a3.5 3.5 0 1 1-3.4 4.3M7 21.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
         <span>maet</span>
       </div>
       <div class="head-actions">
@@ -223,7 +288,7 @@ dialog::backdrop{background:rgba(15,34,40,.35)}
         <span class="dot from"></span>
         <input id="fromInput" autocomplete="off" enterkeyhint="search" data-t-ph="myLoc">
         <button class="mini" id="gpsBtn" data-t-aria="useGps">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>
         </button>
       </div>
       <div class="sep"></div>
@@ -297,6 +362,8 @@ dialog::backdrop{background:rgba(15,34,40,.35)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script>
 (() => {
 'use strict';
@@ -313,6 +380,13 @@ const FRESH_HOURS = 3;      // readings older than this (vs newest) are dropped
 const MAX_WALK_KM = 25;
 const BKK = {lat: 13.7466, lon: 100.5480};
 const TH_BBOX = '97.3,5.6,105.7,20.5';
+// Fire spots from NASA FIRMS satellites. NASA blocks browser requests from other sites,
+// so the Supabase function `fires` passes them on; fires.json is a saved copy (tools/fires_snapshot.py).
+const FIRES_LIVE = 'https://dmkndixpblxzkaaytzyy.supabase.co/functions/v1/fires';
+const FIRES_SAVED = 'fires.json';
+const FIRE_MAX_AGE = 36 * 3600e3;   // ignore fire spots older than this
+// Smoke score (team judgment, not calibrated): see fireRisk().
+const FIRE_KM = 300, FIRE_FADE_KM = 50, FIRE_CALM_KM = 30, FIRE_SOME = 5, FIRE_HIGH = 25;
 
 /* ================= state ================= */
 const saved = (() => { try { return JSON.parse(localStorage.getItem('maet') || '{}'); } catch { return {}; } })();
@@ -360,7 +434,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: ค่าเฉลี่ยของพยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ)</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: ค่าเฉลี่ยของพยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ)</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
   settings: 'ตั้งค่าการแจ้งเตือน', close: 'ปิด',
   thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
   thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
@@ -390,6 +464,17 @@ th: {
   oPressure: 'ความกดอากาศ', oTend: '{v} hPa ใน 3 ชม.', oHumidity: 'ความชื้น', oTemp: 'อุณหภูมิ',
   oBlh: 'ความสูงชั้นผสมอากาศ', oStag: 'ดัชนีอากาศนิ่ง', oNo2: 'NO₂ (แบบจำลอง)', oCo: 'CO (แบบจำลอง)',
   oSrc: 'ลม ความกดอากาศ ความชื้น: Open-Meteo · พยากรณ์ PM2.5, NO₂, CO: CAMS ผ่าน Open-Meteo (ละเอียดราว 10–40 กม. ใช้ดูแนวโน้มตามเวลาเท่านั้น)',
+  fireNone: 'ไม่มีจุดไฟไหม้อยู่ต้นลมใน 24 ชม. ที่ผ่านมา',
+  fireLow: 'มีไฟเล็ก ๆ อยู่ต้นลม ({n} จุด) คาดว่าควันไม่มาก',
+  fireSome: 'อาจมีควันไฟจากทิศ{dir}: ไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม.',
+  fireHigh: 'ควันไฟน่าจะมาถึงจากทิศ{dir}: ไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม.',
+  fireCalm: 'ลมสงบ ควันจากไฟใกล้ ๆ อาจค้างอยู่ ({n} จุดในรัศมี 30 กม. ใกล้สุด {km} กม.)',
+  fireShow: 'ดูจุดไฟบนแผนที่',
+  firePop: 'จุดความร้อน (ดาวเทียม NASA)', fireFrp: 'ความแรงของไฟ {v} MW · เห็นเมื่อ {time}',
+  fireAway: 'ห่าง {km} กม. ทางทิศ{dir}', fireUpwind: 'อยู่ต้นลม นับในคะแนนควัน',
+  oFire: 'จุดไฟต้นลม (24 ชม.)', oFireV: '{n} จุด · คะแนนควัน {v}',
+  fireNote: 'จุดไฟ: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม (5 ขึ้นไป = อาจมีควัน, 25 ขึ้นไป = น่าจะมาถึง) เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
+  fireSaved: '(ใช้ข้อมูลไฟที่บันทึกไว้ เพราะโหลดสดไม่ได้)',
   noWeather: 'โหลดข้อมูลลมและพยากรณ์ไม่ได้ คะแนนใช้ค่าสถานีและถนนอย่างเดียว',
   ttTitle: 'จราจรสด (TomTom)', ttNote: 'สมัครฟรีที่ developer.tomtom.com แล้ววางคีย์ที่นี่ คีย์เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub ถ้าไม่มีคีย์ แอปจะประมาณจากช่วงเวลา',
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
@@ -423,7 +508,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: average of the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure)</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: average of the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure)</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
   settings: 'Alert settings', close: 'Close',
   thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
   thrNote: 'The app warns when any point on your route is above this level.',
@@ -453,6 +538,17 @@ en: {
   oPressure: 'Pressure', oTend: '{v} hPa in 3 h', oHumidity: 'Humidity', oTemp: 'Temperature',
   oBlh: 'Mixing height', oStag: 'Stagnant-air index', oNo2: 'NO₂ (model)', oCo: 'CO (model)',
   oSrc: 'Wind, pressure, humidity: Open-Meteo · PM2.5, NO₂, CO forecast: CAMS via Open-Meteo (10–40 km grid, used only for the trend over time)',
+  fireNone: 'No fires upwind in the last 24 h',
+  fireLow: 'Small fires upwind ({n}), little smoke expected',
+  fireSome: 'Smoke possible from fires to the {dir}: {n} upwind, nearest {km} km',
+  fireHigh: 'Smoke likely from fires to the {dir}: {n} upwind, nearest {km} km',
+  fireCalm: 'Calm air: smoke from fires nearby may linger ({n} within 30 km, nearest {km} km)',
+  fireShow: 'Show fires on map',
+  firePop: 'Fire spot (NASA satellite)', fireFrp: 'Fire power {v} MW · seen {time}',
+  fireAway: '{km} km to the {dir}', fireUpwind: 'Upwind: counted in the smoke score',
+  oFire: 'Fires upwind (24 h)', oFireV: '{n} · smoke score {v}',
+  fireNote: 'Fires: NASA FIRMS satellites (VIIRS), newest spot {time} · Smoke score = fire power × how straight upwind × distance fade ÷ wind speed (5+ = possible, 25+ = likely). Our own estimate, not measured: a warning only, it does not change the PM2.5 numbers.',
+  fireSaved: '(saved fire data: live data could not load)',
   noWeather: 'Could not load wind and forecast; the score uses stations and roads only',
   ttTitle: 'Live traffic (TomTom)', ttNote: 'Get a free key at developer.tomtom.com and paste it here. It is stored only in this browser, never uploaded to GitHub. Without a key the app estimates traffic from the time of day.',
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
@@ -723,6 +819,54 @@ function buildModel(W) {
 }
 const flatModel = buildModel(null);
 
+/* ================= fires upwind (NASA FIRMS) ================= */
+const fires = {list: null, at: 0, newest: 0, live: false, loading: null};
+async function fetchFires() {
+  let d = null, live = false;
+  try { d = await getJSON(FIRES_LIVE, 15000); live = Array.isArray(d?.f); } catch {}
+  if (!live) { try { d = await getJSON(FIRES_SAVED, 10000); } catch { d = null; } }
+  if (!Array.isArray(d?.f)) throw new Error('fires');
+  // Two satellites often see the same fire: keep one spot per ~400 m cell, with the largest fire power.
+  const now = Date.now(), cells = new Map();
+  for (const [lat, lon, frp, ts] of d.f) {
+    const t = ts * 1000; if (!(frp > 0) || now - t > FIRE_MAX_AGE) continue;
+    const k = Math.round(lat / 0.004) * 1e5 + Math.round(lon / 0.004), c = cells.get(k);
+    if (!c) cells.set(k, {lat, lon, frp, t});
+    else { c.frp = Math.max(c.frp, frp); c.t = Math.max(c.t, t); }
+  }
+  Object.assign(fires, {list: [...cells.values()], live, at: now});
+  fires.newest = fires.list.reduce((m, f) => Math.max(m, f.t), 0);
+  return fires;
+}
+function loadFires(force) {
+  if (!force && fires.list && Date.now() - fires.at < 30 * 60e3) return Promise.resolve(fires);
+  return fires.loading ||= fetchFires().finally(() => { fires.loading = null; });
+}
+// Smoke score at p (team judgment, not measured):
+//   sum over fires of  fire power (MW) × cos⁴(angle between fire and where the wind comes from) × e^(−km / 50)
+//   divided by wind speed (m/s, at least 1): more wind carries smoke farther but thins it out.
+// Only fires the wind can reach in 24 h count (wind km/h × 24, up to 300 km). Calm air: fires within 30 km, half weight.
+function fireRisk(p, m) {
+  if (!p || !fires.list || !m || m.windKmh == null) return null;
+  const calm = m.windFrom == null || m.windKmh < 3;
+  const reach = calm ? FIRE_CALM_KM : Math.min(FIRE_KM, m.windKmh * 24), u = Math.max(m.windKmh / 3.6, 1);
+  let sum = 0, frp = 0, near = Infinity, sx = 0, sy = 0; const hits = [];
+  for (const f of fires.list) {
+    if (Math.abs(f.lat - p.lat) > reach / 100 || Math.abs(f.lon - p.lon) > reach / 100) continue;
+    const km = dist(p, f) / 1000; if (km > reach) continue;
+    const b = bearing(p, f);
+    let a = 0.5;
+    if (!calm) { const c = Math.cos((b - m.windFrom) * RAD); a = c > 0 ? c ** 4 : 0; }
+    if (a < 0.05) continue; // more than about 60° off the wind
+    const w = f.frp * a * Math.exp(-km / FIRE_FADE_KM);
+    sum += w; frp += f.frp; near = Math.min(near, km);
+    sx += w * Math.sin(b * RAD); sy += w * Math.cos(b * RAD); hits.push(f);
+  }
+  const score = sum / u;
+  return {score, lvl: score >= FIRE_HIGH ? 2 : score >= FIRE_SOME ? 1 : 0, n: hits.length, frp, near,
+    dir: hits.length ? (Math.atan2(sx, sy) / RAD + 360) % 360 : null, hits, calm, live: fires.live, newest: fires.newest};
+}
+
 /* ================= routing ================= */
 async function osrm(pts, alts) {
   const url = OSRM_FOOT + pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';') +
@@ -838,14 +982,15 @@ function choose(uniq, live, ctx) {
 }
 async function computeTrip(A, B, force) {
   const D = dist(A, B), mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
-  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force), loadWeather(mid, force), loadRoads()]);
+  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
   if (c.status === 'rejected') throw c.reason;
   if (a.status === 'rejected') state.airError = true;
   const model = w.status === 'fulfilled' ? buildModel(w.value) : flatModel;
   const wind = model.windFrom != null ? {from: model.windFrom, kmh: model.windKmh} : null;
   const uniq = prefilter(c.value);
   const tr = state.ttKey ? await loadTraffic(uniq).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};
-  const ctx = {model, wind, trafficLive: tr.ok};
+  // Warning only: the fire score does not change the PM2.5 numbers (not calibrated yet).
+  const ctx = {model, wind, trafficLive: tr.ok, fire: fireRisk(mid, model), mid};
   const routes = choose(uniq, a.status === 'fulfilled' ? liveStations() : [], ctx);
   return {routes, airOk: a.status === 'fulfilled', ctx, traffic: tr, roadsOk: inRoadArea(mid), best: bestTime(routes[0], ctx)};
 }
@@ -853,30 +998,144 @@ async function computeTrip(A, B, force) {
 /* ================= map ================= */
 const map = L.map('map', {zoomControl: false}).setView([BKK.lat, BKK.lon], 13);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+const osmFallback = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
 }).addTo(map);
+function applyGoogleMapPalette(style) {
+  const exact = {
+    background: {'background-color': '#f1f3f4'},
+    natural_earth: {'raster-opacity': 0},
+    landuse_residential: {'fill-color': '#f1f3f4'},
+    park: {'fill-color': '#c3ecc9', 'fill-opacity': 1, 'fill-outline-color': '#b0e2b8'},
+    park_outline: {'line-color': '#a7ddb0'},
+    landcover_grass: {'fill-color': '#d2f1d5', 'fill-opacity': 1},
+    landcover_wood: {'fill-color': '#c3ecc9', 'fill-opacity': 0.85},
+    landuse_pitch: {'fill-color': '#b4e6bc'},
+    landuse_track: {'fill-color': '#d7ecdb'},
+    landuse_cemetery: {'fill-color': '#d8eedb'},
+    landuse_hospital: {'fill-color': '#fce8e6'},
+    landuse_school: {'fill-color': '#e8eaed'},
+    landcover_sand: {'fill-color': '#f5f0e1'},
+    aeroway_fill: {'fill-color': '#e4e7eb'},
+    aeroway_runway: {'line-color': '#ffffff'},
+    aeroway_taxiway: {'line-color': '#ffffff'},
+    water: {'fill-color': '#9ad8f8'},
+    waterway_river: {'line-color': '#9ad8f8'},
+    waterway_other: {'line-color': '#9ad8f8'},
+    waterway_tunnel: {'line-color': '#bde5fb'},
+    building: {'fill-color': '#e4e7eb', 'fill-outline-color': '#d6dae0'},
+    'building-3d': {'fill-extrusion-color': '#dfe3e8', 'fill-extrusion-opacity': 0.75},
+    boundary_2: {'line-color': '#bdc3cc'},
+    boundary_3: {'line-color': '#bdc3cc'},
+    boundary_disputed: {'line-color': '#bdc3cc'},
+    waterway_line_label: {'text-color': '#2f75b5', 'text-halo-color': 'rgba(255,255,255,0.85)'},
+    water_name_point_label: {'text-color': '#2f75b5', 'text-halo-color': 'rgba(255,255,255,0.85)'},
+    water_name_line_label: {'text-color': '#2f75b5', 'text-halo-color': 'rgba(255,255,255,0.85)'},
+    'highway-name-major': {'text-color': '#5f6368', 'text-halo-color': '#ffffff'},
+    'highway-name-minor': {'text-color': '#5f6368', 'text-halo-color': '#ffffff'},
+    'highway-name-path': {'text-color': '#5f6368', 'text-halo-color': '#ffffff'},
+  };
+  for (const l of style.layers || []) {
+    const p = l.paint || (l.paint = {});
+    if (exact[l.id]) { Object.assign(p, exact[l.id]); continue; }
+    if (l.id.startsWith('label_')) {
+      Object.assign(p, {'text-color': '#3c4043', 'text-halo-color': '#ffffff'});
+      continue;
+    }
+    const isTunnel = l.id.startsWith('tunnel_');
+    const isRoad = isTunnel || l.id.startsWith('road_') || l.id.startsWith('bridge_');
+    if (!isRoad || l.type !== 'line') continue;
+    const isCasing = l.id.endsWith('_casing');
+    if (l.id.includes('_motorway')) {
+      p['line-color'] = isCasing ? (isTunnel ? '#b2bccb' : '#95a0b2') : (isTunnel ? '#d5dce6' : '#bcc5d3');
+    } else if (l.id.includes('_trunk_primary')) {
+      p['line-color'] = isCasing ? (isTunnel ? '#c9d0da' : '#b4bdc9') : (isTunnel ? '#e8ebf0' : '#dbe0e8');
+    } else if (l.id.includes('_secondary_tertiary')) {
+      p['line-color'] = isCasing ? (isTunnel ? '#d3d8df' : '#c5ccd6') : (isTunnel ? '#f4f6f8' : '#ffffff');
+    } else if (/_(minor|street|link|service_track)(_casing)?$/.test(l.id)) {
+      p['line-color'] = isCasing ? (isTunnel ? '#dde0e5' : '#dadce0') : (isTunnel ? '#f5f6f8' : '#ffffff');
+    } else if (l.id.includes('_path_pedestrian')) {
+      p['line-color'] = isCasing ? '#e4e7eb' : '#d0d5dd';
+    } else if (l.id.includes('_rail_hatching')) {
+      p['line-color'] = '#eceff3';
+    } else if (l.id.includes('_rail')) {
+      p['line-color'] = '#c4cad3';
+    }
+  }
+  return style;
+}
+(async () => {
+  try {
+    if (typeof L.maplibreGL !== 'function') { osmFallback(); return; }
+    const style = await getJSON('https://tiles.openfreemap.org/styles/liberty', 15000);
+    L.maplibreGL({
+      style: applyGoogleMapPalette(style),
+      attributionControl: false,
+      attribution: '© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+    }).addTo(map);
+  } catch {
+    osmFallback();
+  }
+})();
 const isPhone = () => matchMedia('(max-width:720px)').matches;
+const LocCtl = L.Control.extend({
+  onAdd() {
+    const btn = L.DomUtil.create('button', 'loc-ctl');
+    btn.type = 'button';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>';
+    L.DomEvent.disableClickPropagation(btn);
+    btn.onclick = () => $('#gpsBtn').click();
+    return btn;
+  }
+});
+const locCtl = new LocCtl({position: 'topright'}).addTo(map);
 L.control.zoom({position: 'topright'}).addTo(map);
 if (isPhone()) map.attributionControl.setPosition('topleft');
 const stationLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map), pinLayer = L.layerGroup().addTo(map);
 const WindCtl = L.Control.extend({onAdd() { const d = L.DomUtil.create('div', 'wind-ctl'); d.hidden = true; return d; }});
-const windCtl = new WindCtl({position: 'topright'}).addTo(map);
+const windCtl = new WindCtl({position: isPhone() ? 'topright' : 'bottomright'}).addTo(map);
 function renderWind() {
   const el = windCtl.getContainer(), m = state.model;
   if (!m || m.windFrom == null) { el.hidden = true; return; }
   el.hidden = false; el.title = windText(m);
-  el.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${(m.windFrom + 180) % 360}deg)"><path d="M12 2l6 10h-4v10h-4V12H6z" fill="currentColor"/></svg>${Math.round(m.windKmh)}<small>${state.lang === 'th' ? 'กม./ชม.' : 'km/h'}</small>`;
+  const temp = m.temp != null ? `<span class="w-sep"></span><span class="w-temp">${Math.round(m.temp)}°</span>` : '';
+  el.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${(m.windFrom + 180) % 360}deg)"><path d="M12 2l6 10h-4v10h-4V12H6z" fill="currentColor"/></svg>${Math.round(m.windKmh)}<small>${state.lang === 'th' ? 'กม./ชม.' : 'km/h'}</small>${temp}`;
 }
 const ll = p => [p.lat, p.lon];
 const icon = (html) => L.divIcon({className: '', html, iconSize: null});
+
+// Fire spots: upwind ones (counted in the smoke score) big and red, the others small and faint.
+map.createPane('fires').style.zIndex = 390; // under routes and station markers
+const fireCanvas = L.canvas({pane: 'fires', padding: 0.3}), fireLayer = L.layerGroup().addTo(map);
+const dayTime = d => new Intl.DateTimeFormat(state.lang === 'th' ? 'th-TH' : 'en-GB', {timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}).format(d);
+function drawFires() {
+  fireLayer.clearLayers();
+  const F = state.fire; if (!F?.p || !fires.list) return;
+  const hit = new Set(F.risk?.hits || []);
+  for (const f of fires.list) {
+    if (Math.abs(f.lat - F.p.lat) > 3 || Math.abs(f.lon - F.p.lon) > 3 || dist(F.p, f) > FIRE_KM * 1000) continue;
+    const on = hit.has(f);
+    L.circleMarker([f.lat, f.lon], on
+      ? {renderer: fireCanvas, radius: clamp(3 + Math.sqrt(f.frp), 4, 10), color: '#fff', weight: 1.5, fillColor: '#dc2626', fillOpacity: 0.9}
+      : {renderer: fireCanvas, radius: 3, stroke: false, fillColor: '#f97316', fillOpacity: 0.4})
+      .bindPopup(() => `<b>${esc(t('firePop'))}</b><br>${esc(t('fireFrp', {v: f1(f.frp), time: dayTime(new Date(f.t))}))}<br>` +
+        `${esc(t('fireAway', {km: Math.round(dist(F.p, f) / 1000), dir: dirName(bearing(F.p, f))}))}` +
+        (on ? `<br><b style="color:#b91c1c">${esc(t('fireUpwind'))}</b>` : '') + `<br><span style="color:#68797e">NASA FIRMS</span>`)
+      .addTo(fireLayer);
+  }
+}
+function showFires() {
+  const F = state.fire; if (!F?.risk?.n) return;
+  if (isPhone()) $('#panel').classList.add('collapsed');
+  fit([F.p, ...F.risk.hits]);
+}
 
 function drawStations() {
   stationLayer.clearLayers();
   for (const s of liveStations()) {
     const i = lvIdx(s.v);
-    L.marker(ll(s), {icon: icon(`<div class="st" style="--c:${LV[i].c}">${Math.round(s.v)}</div>`), keyboard: false})
+    L.marker(ll(s), {icon: icon(`<div class="st${i === 4 ? ' hi' : ''}" style="--c:${LV[i].c}">${Math.round(s.v)}</div>`), keyboard: false})
       .bindPopup(`<b>${esc(s[state.lang] || s.th)}</b><br>PM2.5 <b>${f1(s.v)}</b> µg/m³ · ${esc(lvName(i))}<br><span style="color:#68797e">${hhmm(s.t)} · Air4Thai</span>`)
       .addTo(stationLayer);
   }
@@ -886,7 +1145,7 @@ function drawPins() {
   if (state.gps) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
   if (state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
   if (state.to) L.marker(ll(state.to), {zIndexOffset: 700, interactive: false, icon: icon(
-    '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#e5484d" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
+    '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#FF3B30" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
 }
 function runs(r) { // consecutive segments with the same colour level
   const out = [];
@@ -913,11 +1172,11 @@ function drawRoutes() {
   if (!state.routes.length) return;
   state.routes.forEach((r, i) => {
     if (i === state.sel) return;
-    L.polyline(r.coords.map(ll), {color: '#ffffff', weight: 10, opacity: .8}).addTo(routeLayer);
-    L.polyline(r.coords.map(ll), {color: '#7b8d92', weight: 6, opacity: .9}).on('click', () => select(i)).addTo(routeLayer);
+    L.polyline(r.coords.map(ll), {color: '#ffffff', weight: 10, opacity: .85}).addTo(routeLayer);
+    L.polyline(r.coords.map(ll), {color: '#8e9aa8', weight: 6, opacity: .9}).on('click', () => select(i)).addTo(routeLayer);
   });
   const r = state.routes[state.sel];
-  L.polyline(r.coords.map(ll), {color: '#0f2228', weight: 13, opacity: .9, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
+  L.polyline(r.coords.map(ll), {color: '#1f2937', weight: 11, opacity: .78, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
   for (const run of runs(r))
     L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
   state.routes.forEach((r, i) => {
@@ -943,6 +1202,8 @@ function applyLang() {
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   if (state.from.type === 'gps') $('#fromInput').value = '';
   else if (state.from.name === '__saved') $('#fromInput').value = t('savedLoc');
+  const locBtn = locCtl.getContainer();
+  if (locBtn) { locBtn.setAttribute('aria-label', t('useGps')); locBtn.title = t('useGps'); }
   renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT();
   document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
 }
@@ -979,9 +1240,16 @@ function renderHere() {
   if (!state.gps || !live.length || state.routes.length) { el.hidden = true; return; }
   const v = pmAt(state.gps, live, state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null);
   if (v == null) { el.hidden = true; return; }
-  const i = lvIdx(v);
+  const i = lvIdx(v), fr = fireRisk(state.gps, state.model);
   el.hidden = false;
-  el.innerHTML = `<span class="pm-chip" style="--c:${LV[i].c}"><i></i><span class="num">${f1(v)}</span></span><div><b>${esc(t('hereNow'))}</b> · ${esc(lvName(i))}<br><span class="pm-sub">${esc(t('estimated'))}</span></div>`;
+  el.innerHTML = `<span class="pm-chip" style="--c:${LV[i].c}"><i></i><span class="num">${f1(v)}</span></span><div><b>${esc(t('hereNow'))}</b> · ${esc(lvName(i))}<br><span class="pm-sub">${esc(t('estimated'))}</span>` +
+    (fr?.lvl ? `<button class="h-fire${fr.lvl === 2 ? ' hi' : ''}" id="hereFire">${FLAME}<span>${esc(fireText(fr))}</span></button>` : '') + '</div>';
+  const hf = $('#hereFire'); if (hf) hf.onclick = showFires;
+}
+// Fire spots on the map and "Show on map" follow the trip midpoint, or else this point.
+function updateFire(p) {
+  if (state.trip) return;
+  state.fire = {p, risk: fireRisk(p, state.model)}; drawFires();
 }
 
 /* ================= UI: routes ================= */
@@ -1063,10 +1331,23 @@ function windText(m) {
   if (m.windFrom == null) return '';
   return m.windKmh < 2 ? t('calm') : t('windLine', {dir: dirName(m.windFrom), v: Math.round(m.windKmh)});
 }
+const FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.6-1.6 5.1-1.6 7.6 0 1.4 1 2.5 2.4 2.5 1.6 0 2.4-1.4 2.2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.2 10.5 7.6 12 2z"/></svg>';
+function fireText(fr) {
+  const v = {n: fr.n, km: Math.round(fr.near), dir: fr.dir != null ? dirName(fr.dir) : ''};
+  if (!fr.n) return t('fireNone');
+  if (!fr.lvl) return t('fireLow', v);
+  if (fr.calm) return t('fireCalm', v);
+  return t(fr.lvl === 2 ? 'fireHigh' : 'fireSome', v);
+}
+function fireHTML(fr) {
+  if (!fr) return '';
+  if (!fr.lvl) return `<div class="o-line">${esc(fireText(fr))}</div>`;
+  return `<div class="o-fire${fr.lvl === 2 ? ' hi' : ''}">${FLAME}<div>${esc(fireText(fr))}<button class="link-btn" id="fireShow">${esc(t('fireShow'))}</button></div></div>`;
+}
 function renderOutlook() {
   const el = $('#outlook'), tr = state.trip;
   if (!tr || !state.routes.length || !tr.ctx.model.ok) { el.hidden = true; return; }
-  const m = tr.ctx.model, now = Date.now(), ch = m.trend(now + 3 * 3600e3) - 1;
+  const m = tr.ctx.model, fr = tr.ctx.fire, now = Date.now(), ch = m.trend(now + 3 * 3600e3) - 1;
   const trendLine = Math.abs(ch) < 0.03 ? t('flat3') : t('trend3', {dir: t(ch > 0 ? 'up' : 'down'), p: pct(ch)});
   const b = tr.best;
   const bestLine = !b ? '' : (b.isNow || b.save < 0.05) ? t('bestNow') : t('bestLater', {time: hhmm(new Date(b.t)), p: pct(b.save)});
@@ -1078,6 +1359,7 @@ function renderOutlook() {
   el.innerHTML = `<div class="o-head"><b>${esc(t('outTitle'))}</b>${arrow}<span class="o-wind">${esc(windText(m))}</span></div>
     <div class="o-line${ch > 0.03 ? ' up' : ''}">${esc(trendLine)}</div>
     ${buildUp ? `<div class="o-warn">${esc(t(buildUp))}</div>` : ''}
+    ${fireHTML(tr.ctx.fire)}
     ${bestLine ? `<div class="o-best">${esc(bestLine)}</div>` : ''}
     <button class="more" id="outMore">${esc(t(open ? 'hide' : 'details'))}</button>
     ${open ? `<div class="r-detail">
@@ -1088,8 +1370,11 @@ function renderOutlook() {
       ${row(t('oStag'), m.s0 != null ? `${Math.round(m.s0 * 100)}/100` : null)}
       ${row(t('oNo2'), m.no2 != null ? `${f1(m.no2)} µg/m³` : null)}
       ${row(t('oCo'), m.co != null ? `${Math.round(m.co)} µg/m³` : null)}
-      <p class="sub">${esc(t('oSrc'))}</p></div>` : ''}`;
+      ${row(t('oFire'), fr ? esc(t('oFireV', {n: fr.n, v: Math.round(fr.score)})) : null)}
+      <p class="sub">${esc(t('oSrc'))}</p>
+      ${fr ? `<p class="sub">${esc(t('fireNote', {time: fr.newest ? dayTime(new Date(fr.newest)) : '—'}))}${fr.live ? '' : ' ' + esc(t('fireSaved'))}</p>` : ''}</div>` : ''}`;
   $('#outMore').onclick = () => { state.open.has('out') ? state.open.delete('out') : state.open.add('out'); renderOutlook(); };
+  const fs = $('#fireShow'); if (fs) fs.onclick = showFires;
 }
 function renderAlert() {
   const el = $('#alert'), r = state.routes[state.sel];
@@ -1140,6 +1425,7 @@ async function route() {
     if (seq !== routeSeq) return;
     state.routes = res.routes; state.sel = 0; state.trip = res; state.open.clear();
     if (res.ctx.model.ok) { state.model = res.ctx.model; renderWind(); }
+    state.fire = {p: res.ctx.mid, risk: res.ctx.fire}; drawFires();
     showMsg('');
     renderStatus(); renderRoutes(); drawStations(); drawRoutes();
     fit(res.routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]]));
@@ -1235,15 +1521,17 @@ $('#gpsBtn').onclick = async () => {
 $('#clearTo').onclick = () => {
   state.to = null; state.routes = []; state.trip = null; $('#toInput').value = ''; $('#clearTo').hidden = true; $('#hint').hidden = false;
   routeLayer.clearLayers(); drawPins(); renderRoutes(); renderHere(); showMsg(''); $('#toInput').focus();
+  updateFire(state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng});
 };
-$('#grab').onclick = () => $('#panel').classList.toggle('collapsed');
+$('#grab').onclick = () => { if (isPhone()) $('#panel').classList.toggle('collapsed'); };
 
 /* ================= data refresh ================= */
 async function refreshAll(force) {
   const center = state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
   renderStatus(true);
   loadRoads();
-  loadWeather(center, force).then(W => { const m = buildModel(W); if (m.ok) { state.model = m; renderWind(); renderHere(); } }).catch(() => {});
+  loadWeather(center, force).then(W => { const m = buildModel(W); if (m.ok) { state.model = m; renderWind(); renderHere(); updateFire(center); } }).catch(() => {});
+  loadFires(force).then(() => { renderHere(); updateFire(center); }).catch(() => {});
   try {
     await ensureAir([{p: center, r: 30000}], force);
   } catch { state.airError = true; }

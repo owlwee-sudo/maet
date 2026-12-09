@@ -41,6 +41,10 @@ Edge Functions (`functions/`):
   Only pg_cron can run it: the job sends `x-collector-secret` (a random secret kept in Vault as
   `collect_pm25_secret`), and the function checks it with `check_collector_secret()` (service role only). Other callers get 401.
   Air4Thai's server sends the wrong intermediate certificate, so the function carries the right Let's Encrypt chain.
+- `fires` — passes NASA FIRMS satellite fire spots (VIIRS, last 24 h, Thailand and neighbours) to the app, because NASA's files
+  block browser requests from other sites. Public data, no secret. Deploy (JWT check off, so the browser can call it):
+  `npx supabase functions deploy fires --no-verify-jwt --project-ref dmkndixpblxzkaaytzyy`.
+  Until it is deployed the app uses the saved copy `fires.json` (refresh it with `python3 tools/fires_snapshot.py`).
 - `load-kg` — reloads the knowledge graph from the `knowledge-map` branch (pinned commit). Run again after the graph changes (update `SHA`).
 
 ## Scheduled jobs (pg_cron)

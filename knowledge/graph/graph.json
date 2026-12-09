@@ -17220,6 +17220,16 @@
    "source_ids": [
     "AIR4THAI"
    ]
+  },
+  {
+   "id": "F22",
+   "topic": "app",
+   "fact": "maet fire-upwind smoke warning (index.html)",
+   "value": "NASA FIRMS VIIRS fire spots, last 24 h. Smoke score = sum of fire power (MW) x cos^4(angle between fire and wind direction) x e^(-km/50) / wind speed (m/s, at least 1); only fires the wind reaches in 24 h (wind km/h x 24, max 300 km); calm air (<3 km/h): fires within 30 km at half weight. 5+ = smoke possible, 25+ = smoke likely. Warning only: does not change the PM2.5 value",
+   "confidence": "team_judgment",
+   "source_ids": [
+    "NASA_TH"
+   ]
   }
  ]
 }

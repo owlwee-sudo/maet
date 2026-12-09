@@ -18,6 +18,7 @@ tags: [anemo/moc]
 ## app
 - [[F20 maet web app warning thresholds (index.html)]] — everyone 37.5 (Thai 24-h standard); sensitive 25 (top of Green band); or user's own number (team_judgment)
 - [[F21 maet live data]] — hourly PM2.5 from Air4Thai stations; values between stations are distance-weighted estimates within 10 km (sourced)
+- [[F22 maet fire-upwind smoke warning (index.html)]] — NASA FIRMS VIIRS fire spots, last 24 h. Smoke score = sum of fire power (MW) x cos^4(angle between fire and wind direction) x e^(-km/50) / wind speed (m/s, at least 1); only fires the wind reaches in 24 h (wind km/h x 24, max 300 km); calm air (<3 km/h): fires within 30 km at half weight. 5+ = smoke possible, 25+ = smoke likely. Warning only: does not change the PM2.5 value (team_judgment)
 
 ## health
 - [[F08 Long-term PM2.5 and death]] — about +8% death risk per +10 µg/m³ (long-term) (sourced)

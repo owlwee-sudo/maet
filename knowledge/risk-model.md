@@ -48,6 +48,19 @@ Suggested (team judgment): duration 1.0 / 1.2 / 1.4 for < 1 h / 1-3 h / > 3 h, p
 
 For example x0.8 with a well-fitted N95 or a filtered room. Masks do not block gases such as ozone (`AIRNOW_SMOKE`).
 
+## 4b. Fire-upwind smoke warning (maet app, team judgment)
+
+Evidence: wind blowing from burning areas raises PM2.5 and CO (`driver:wind-direction-from-burning-areas`, Strong, `NASA_TH`). The formula and cutoffs are ours (fact F22):
+
+```
+Smoke score = sum over fires of  FRP (MW) x cos^4(angle to wind) x e^(-km / 50)   /  wind speed (m/s, at least 1)
+```
+
+- Fire spots: NASA FIRMS VIIRS, last 24 h (low-confidence spots dropped).
+- Only fires the wind can reach in 24 h count (wind km/h x 24, max 300 km). Calm air: fires within 30 km, half weight.
+- 5+ = "smoke possible", 25+ = "smoke likely". It is a warning only; it does not change the PM2.5 value.
+- Next step: calibrate against `pm25_readings` history (does PM2.5 rise 6-24 h after the score jumps?).
+
 ## 5. Long-term counter and 6. season warning
 
 Show "days in orange or red this month". Warn before the burning season using the region x month table (North: Feb-Apr high).
