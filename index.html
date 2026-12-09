@@ -90,6 +90,22 @@ button{cursor:pointer}
   background:rgba(118,118,128,.14);color:var(--ink2);display:grid;place-items:center}
 .tc-swap svg{width:17px;height:17px}
 .r-go{flex:none;border:0;border-radius:999px;padding:8px 18px;background:#34C759;color:#fff;font-weight:700;font-size:15px}
+/* ---------- about you (personal settings) ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.7);font-size:13.5px;line-height:1.3;transition:background .15s,border-color .15s}
+.chip input:checked + span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible + span{outline:3px solid rgba(0,122,255,.35)}
+.lbl{margin:10px 0 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.me-sum{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--accent-soft);font-size:13px;line-height:1.45}
+.r-risk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.rk{min-width:34px;text-align:center;border-radius:999px;padding:2px 8px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.rk.low{background:var(--green)}
+.rk.mid{background:var(--orange)}
+.rk.high{background:var(--red)}
+.adv-me{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--ink);line-height:1.45}
+.adv-me li{margin:2px 0}
 .r-go:active{transform:scale(.96)}
 
 /* ---------- turn-by-turn ---------- */
@@ -311,6 +327,65 @@ dialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:blur(4px)}
 .btn{border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px}
 .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);width:100%;padding:11px 14px;font-size:15px;margin-top:10px}
 
+/* ---------- settings: iOS-style bottom sheet with list rows and slide-in pages ---------- */
+#settings{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(540px,100%);max-width:100%;height:min(88vh,760px);max-height:none;
+  padding:0 0 env(safe-area-inset-bottom);border:0;border-radius:22px 22px 0 0;background:#f2f2f7;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 -12px 40px rgba(0,0,0,.18);overflow:hidden;color:var(--ink)}
+#settings[open]{display:flex;flex-direction:column;animation:stUp .45s cubic-bezier(.2,.9,.25,1)}
+#settings.closing{animation:stDown .26s ease-in forwards}
+#settings::backdrop{background:rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;animation:stFade .3s ease}
+#settings.closing::backdrop{animation:stFadeOut .26s ease forwards}
+@keyframes stUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes stDown{from{transform:translateY(var(--dy,0px))}to{transform:translateY(100%)}}
+@keyframes stFade{from{opacity:0}to{opacity:1}}
+@keyframes stFadeOut{from{opacity:1}to{opacity:0}}
+.st-grab{flex:none;padding:7px 0 2px;touch-action:none;cursor:grab}
+.st-grab span{display:block;margin:0 auto;width:36px;height:5px;border-radius:99px;background:rgba(60,60,67,.3)}
+.st-pages{position:relative;flex:1;min-height:0;overflow:hidden}
+.st-page{position:absolute;inset:0;display:flex;flex-direction:column;background:#f2f2f7;transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+.st-page.sub{transform:translateX(100%)}
+.st-page.sub.on{transform:none;box-shadow:-8px 0 24px rgba(0,0,0,.06)}
+#settings:not([data-page=main]) .st-page[data-page=main]{transform:translateX(-28%)}
+.st-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 12px 6px;touch-action:none}
+.st-head h2{margin:0;font-size:17px;font-weight:600;text-align:center;white-space:nowrap}
+.st-done{justify-self:end;border:0;background:none;color:var(--accent);font-size:17px;font-weight:600;padding:6px 4px}
+.st-back{justify-self:start;display:flex;align-items:center;gap:1px;border:0;background:none;color:var(--accent);font-size:17px;padding:6px 0}
+.st-back svg{width:20px;height:20px}
+.st-body{flex:1;min-height:0;overflow:auto;padding:4px 16px 28px;overscroll-behavior:contain}
+.st-cap{margin:18px 16px 6px;font-size:13px;color:var(--muted)}
+.st-body > .st-cap:first-child{margin-top:6px}
+.st-group{background:#fff;border-radius:12px;overflow:hidden}
+.st-group + .st-group,.st-foot + .st-group{margin-top:22px}
+.st-row{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 16px;font-size:16px;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-row + .st-row::before{content:'';position:absolute;top:0;left:16px;right:0;height:1px;background:rgba(60,60,67,.13)}
+.st-row > span:first-child{flex:1;min-width:0}
+.st-row:active{background:rgba(0,0,0,.05)}
+.st-row:focus-visible{outline:3px solid rgba(0,122,255,.35);outline-offset:-3px}
+.st-val{color:var(--muted);text-align:right;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{display:grid;color:rgba(60,60,67,.3);flex:none}
+.chev svg{width:15px;height:15px}
+.st-foot{margin:7px 16px 0;font-size:13px;color:var(--muted);line-height:1.4}
+.st-foot:empty{display:none}
+.st-opt input[type=radio],.st-opt input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.ck{display:grid;color:var(--accent);visibility:hidden;flex:none}
+.ck svg{width:20px;height:20px}
+.st-opt input:checked + .ck,#condNone.on .ck{visibility:visible}
+.st-sub{color:var(--muted);font-size:14px}
+.st-num{width:78px;border:0;border-radius:8px;padding:5px 8px;font-size:16px;text-align:right;background:rgba(118,118,128,.12)}
+.st-time{border:0;background:rgba(118,118,128,.12);border-radius:8px;padding:5px 8px;font-size:16px;color:var(--ink)}
+.st-input{flex:1;min-width:0;border:0;outline:none;font-size:16px;background:transparent}
+.st-link{border:0;background:none;color:var(--accent);font-size:16px;padding:0;flex:none}
+.st-action{color:var(--accent)}
+.st-action.danger{color:var(--red)}
+.st-trip{cursor:default}
+.st-trip > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st-trip b{font-size:13.5px;font-weight:400;color:var(--muted)}
+input.tgl{appearance:none;-webkit-appearance:none;width:51px;height:31px;margin:0;border-radius:999px;background:rgba(120,120,128,.16);position:relative;flex:none;cursor:pointer;transition:background .2s}
+input.tgl::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .22s cubic-bezier(.2,.9,.25,1)}
+input.tgl:checked{background:#34C759}
+input.tgl:checked::after{transform:translateX(20px)}
+@media (min-width:721px){ #settings{inset:auto 0 16px 0;border-radius:22px;height:min(80vh,720px)} }
+
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:rgba(28,28,30,.86);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;
   max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
@@ -350,7 +425,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
       <button type="button" class="cancel" id="qCancel" data-t="cancel"></button>
       <button class="pill" id="langBtn">EN</button>
       <button class="icon-btn" id="bellBtn" data-t-aria="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       </button>
     </div>
     <div class="vh" id="vh"></div>
@@ -403,41 +478,99 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
   <button type="button" class="nb-voice" id="nbVoice"></button>
 </div>
 
-<dialog id="settings">
-  <form method="dialog" class="sheet">
-    <div class="sheet-head">
-      <h2 data-t="settings"></h2>
-      <button class="icon-btn" value="close" data-t-aria="close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
+<dialog id="settings" aria-labelledby="stTitle">
+  <div class="st-grab"><span></span></div>
+  <div class="st-pages">
+    <section class="st-page" data-page="main">
+      <header class="st-head"><span></span><h2 id="stTitle" data-t="settings"></h2><button type="button" class="st-done" data-close data-t="done"></button></header>
+      <div class="st-body">
+        <p class="st-cap" data-t="meTitle"></p>
+        <div class="st-group">
+          <button type="button" class="st-row" data-go="age"><span data-t="ageLbl"></span><span class="st-val" id="vAge"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-go="health"><span data-t="healthLbl"></span><span class="st-val" id="vHealth"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-go="mask"><span data-t="maskRow"></span><span class="st-val" id="vMask"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+        </div>
+        <p class="st-foot" id="meSum"></p>
 
-    <h3 data-t="thrTitle"></h3>
-    <div class="opts">
-      <label class="opt"><input type="radio" name="thr" value="general"><span class="v">37.5</span><span class="l" data-t="thrGeneral"></span></label>
-      <label class="opt"><input type="radio" name="thr" value="sensitive"><span class="v">25</span><span class="l" data-t="thrSensitive"></span></label>
-      <label class="opt"><input type="radio" name="thr" value="custom"><input id="thrCustom" type="number" min="5" max="200" step="0.5" inputmode="decimal"><span class="l" data-t="thrCustom"></span></label>
-    </div>
-    <p class="small" data-t="thrNote"></p>
+        <p class="st-cap" data-t="alertsCap"></p>
+        <div class="st-group">
+          <button type="button" class="st-row" data-go="thr"><span data-t="thrRow"></span><span class="st-val" id="vThr"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <label class="st-row"><span data-t="notifOn"></span><input type="checkbox" class="tgl" id="notifOn"></label>
+          <label class="st-row"><span data-t="notifTime"></span><input type="time" class="st-time" id="notifTime"></label>
+          <label class="st-row"><span data-t="onlyHigh"></span><input type="checkbox" class="tgl" id="onlyHigh"></label>
+          <div class="st-row st-trip"><div><span data-t="tripLbl"></span><b id="savedTrip"></b></div><button type="button" class="st-link" id="useTrip" data-t="useTrip"></button></div>
+          <button type="button" class="st-row st-action" id="testNow" data-t="testNow"></button>
+        </div>
+        <p class="st-foot" data-t="notifNote"></p>
 
-    <h3 data-t="notifTitle"></h3>
-    <label class="switch"><input type="checkbox" id="notifOn"><span data-t="notifOn"></span></label>
-    <label class="timefield"><span data-t="notifTime"></span><input type="time" id="notifTime"></label>
-    <label class="check"><input type="checkbox" id="onlyHigh"><span data-t="onlyHigh"></span></label>
-    <div class="saved">
-      <span data-t="tripLbl"></span>
-      <b id="savedTrip"></b>
-      <button type="button" class="btn" id="useTrip" data-t="useTrip"></button>
-    </div>
-    <button type="button" class="btn primary" id="testNow" data-t="testNow"></button>
-    <p class="small" data-t="notifNote"></p>
-
-    <h3 data-t="ttTitle"></h3>
-    <div class="tt-row"><input id="ttKey" type="password" autocomplete="off" spellcheck="false" data-t-ph="ttPh"><button type="button" class="btn" id="ttSave" data-t="ttSave"></button></div>
-    <p class="small" id="ttStatus"></p>
-    <button type="button" class="link-btn" id="ttClear" data-t="ttClear"></button>
-    <p class="small" data-t="ttNote"></p>
-  </form>
+        <div class="st-group">
+          <button type="button" class="st-row" data-go="traffic"><span data-t="ttTitle"></span><span class="st-val" id="vTT"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+        </div>
+        <p class="st-foot" data-t="meNote"></p>
+      </div>
+    </section>
+    <section class="st-page sub" data-page="age" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="ageLbl"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <label class="st-row st-opt"><span data-t="ageChild"></span><input type="radio" name="age" value="child"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="ageAdult"></span><input type="radio" name="age" value="adult"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="ageOlder"></span><input type="radio" name="age" value="older"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+        </div>
+        
+      </div>
+    </section>
+    <section class="st-page sub" data-page="health" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="healthLbl"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <button type="button" class="st-row st-opt" id="condNone"><span data-t="noneOfThese"></span><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+          <label class="st-row st-opt"><span data-t="cAsthma"></span><input type="checkbox" name="cond" value="asthma"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cAllergy"></span><input type="checkbox" name="cond" value="allergy"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cCopd"></span><input type="checkbox" name="cond" value="copd"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cHeart"></span><input type="checkbox" name="cond" value="heart"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cDiabetes"></span><input type="checkbox" name="cond" value="diabetes"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cPregnant"></span><input type="checkbox" name="cond" value="pregnant"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="cSmoker"></span><input type="checkbox" name="cond" value="smoker"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+        </div>
+        <p class="st-foot" data-t="condFoot"></p>
+      </div>
+    </section>
+    <section class="st-page sub" data-page="mask" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="maskRow"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <label class="st-row st-opt"><span data-t="mNone"></span><input type="radio" name="mask" value="none"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="mCloth"></span><input type="radio" name="mask" value="cloth"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="mN95"></span><input type="radio" name="mask" value="n95"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+        </div>
+        <p class="st-foot" data-t="tMask"></p>
+      </div>
+    </section>
+    <section class="st-page sub" data-page="thr" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="thrRow"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <label class="st-row st-opt"><span data-t="thrAuto"></span><small class="st-sub" id="thrAutoV"></small><input type="radio" name="thr" value="auto"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="thrGeneral"></span><small class="st-sub">37.5</small><input type="radio" name="thr" value="general"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="thrSensitive"></span><small class="st-sub">25</small><input type="radio" name="thr" value="sensitive"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span data-t="thrCustom"></span><input id="thrCustom" class="st-num" type="number" min="5" max="200" step="0.5" inputmode="decimal"><input type="radio" name="thr" value="custom"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+        </div>
+        <p class="st-foot" data-t="thrNote"></p>
+      </div>
+    </section>
+    <section class="st-page sub" data-page="traffic" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="ttTitle"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <div class="st-row"><input id="ttKey" class="st-input" type="password" autocomplete="off" spellcheck="false" data-t-ph="ttPh"><button type="button" class="st-link" id="ttSave" data-t="ttSave"></button></div>
+        </div>
+        <p class="st-foot" id="ttStatus"></p>
+        <div class="st-group"><button type="button" class="st-row st-action danger" id="ttClear" data-t="ttClear"></button></div>
+        <p class="st-foot" data-t="ttNote"></p>
+      </div>
+    </section>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -478,13 +611,14 @@ const mlProf = h => { h = ((h % 24) + 24) % 24; const i = Math.floor(h), f = h -
 const saved = (() => { try { return JSON.parse(localStorage.getItem('maet') || '{}'); } catch { return {}; } })();
 const state = {
   lang: saved.lang || 'th',
-  thrMode: saved.thrMode || 'general',
+  thrMode: saved.thrMode || 'auto',
   thrCustom: saved.thrCustom ?? 30,
   notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: ''}, saved.notify),
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
   routes: [], sel: 0, trip: null, open: new Set(), model: null,
   view: 'home', place: null, voice: saved.voice ?? true,
+  profile: Object.assign({age: 'adult', cond: [], mask: 'none'}, saved.profile),
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
 // Turn-by-turn walking state, and the phone bottom sheet (current height step and pixels).
@@ -493,9 +627,32 @@ const nav = {on: false, r: null, cum: null, steps: [], s: 0, i: 0, next: null, f
 const sheet = {d: 'mid', h: 0, justDragged: false};
 // ?demo in the address simulates a walk along the route, for demos and testing without GPS.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const thr = () => state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
+// Warning level. 'auto' (default): 25 µg/m³ if About you makes you more sensitive, otherwise 37.5 (team judgment, F20/F24).
+const thr = () => state.thrMode === 'auto' ? (sensitivity() > 1 ? 25 : 37.5) : state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
+/* ---- about you: personal sensitivity, risk score and advice (knowledge/risk-model.md, facts F15–F17, F19; team judgment) ---- */
+const SENS = {child: 1.3, adult: 1, older: 1.4, asthma: 1.5, allergy: 1.2, copd: 1.7, heart: 1.7, diabetes: 1.4, pregnant: 1.3, smoker: 1.2};
+function sensitivity(pr = state.profile) { // conditions multiply, capped at 2.0 (F16)
+  let s = SENS[pr.age] || 1; for (const c of pr.cond || []) s *= SENS[c] || 1;
+  return Math.min(2, s);
+}
+function riskScore(pm, durSec, pr = state.profile) { // Air level 1–5 × sensitivity × time outside, scaled to 0–100 (F15)
+  const A = lvIdx(pm) + 1, h = durSec / 3600;
+  const T = Math.min(1.5, (h < 1 ? 1 : h <= 3 ? 1.2 : 1.4) + 0.05); // walking adds +0.05 (F17)
+  const mask = pr.mask === 'n95' ? 0.8 : 1;                           // N95 reducer (F19)
+  return Math.round(Math.min(100, A * sensitivity(pr) * T * mask * 100 / 15));
+}
+const riskBand = sc => sc < 25 ? 'low' : sc < 50 ? 'mid' : 'high'; // team judgment
+function personalTips(level, pr = state.profile) { // level = PCD colour index 0–4
+  if (level < 2) return [];
+  const keys = [];
+  for (const c of ['asthma', 'copd', 'heart', 'pregnant', 'allergy', 'diabetes', 'smoker']) if ((pr.cond || []).includes(c)) keys.push('t' + c[0].toUpperCase() + c.slice(1));
+  if (pr.age === 'child') keys.push('tChild'); else if (pr.age === 'older') keys.push('tOlder');
+  if (pr.mask !== 'n95' && level >= 3) keys.push('tMask');
+  return keys.map(k => t(k));
+}
+const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
 function persist() {
-  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice})); } catch {}
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile})); } catch {}
 }
 
 /* ================= text ================= */
@@ -528,7 +685,24 @@ th: {
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
   aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.5 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.2) จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
-  settings: 'ตั้งค่าการแจ้งเตือน', close: 'ปิด',
+  settings: 'ตั้งค่า', close: 'ปิด',
+  meTitle: 'เกี่ยวกับคุณ', ageLbl: 'อายุ', ageChild: 'ต่ำกว่า 12 ปี', ageAdult: '12–64 ปี', ageOlder: '65 ปีขึ้นไป',
+  condLbl: 'สุขภาพ (เลือกได้หลายข้อ)', cAsthma: 'หอบหืด', cAllergy: 'ภูมิแพ้', cCopd: 'โรคปอดเรื้อรัง', cHeart: 'โรคหัวใจ',
+  cDiabetes: 'เบาหวาน', cPregnant: 'ตั้งครรภ์', cSmoker: 'สูบบุหรี่',
+  maskLbl: 'หน้ากากที่ใส่เวลาเดิน', mNone: 'ไม่ใส่', mCloth: 'ผ้า / อนามัย', mN95: 'N95 / KN95',
+  meSum: 'ความไวต่อฝุ่นของคุณ ×{s} · ระดับเตือน {thr} µg/m³', healthLbl: 'สุขภาพ', maskRow: 'หน้ากาก', none: 'ไม่มี', noneOfThese: 'ไม่มีข้อใดเลย',
+  condFoot: 'เลือกได้หลายข้อ แอปจะปรับระดับเตือนและคำแนะนำให้คุณ', alertsCap: 'การแจ้งเตือน', thrRow: 'ระดับเตือน PM2.5',
+  thrAuto: 'อัตโนมัติ (ตามสุขภาพของคุณ)', thrAutoShort: 'อัตโนมัติ', ttOn: 'เปิด', ttOff: 'ไม่ได้ใช้',
+  meNote: 'เก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ไหน · ค่าความไวและคะแนนความเสี่ยงเป็นการออกแบบของทีม (ไม่ได้มาจากงานวิจัย) ไม่ใช่คำแนะนำทางการแพทย์',
+  riskYou: 'ความเสี่ยงของคุณ', riskLow: 'ต่ำ', riskMid: 'ปานกลาง', riskHigh: 'สูง', forYou: 'สำหรับคุณ',
+  tAsthma: 'หอบหืด: พกยาพ่นฉุกเฉิน และทำตามแผนดูแลโรคหืดของคุณ', tCopd: 'โรคปอด: พกยาประจำตัว เดินช้า ๆ (ยิ่งหายใจแรง ยิ่งรับฝุ่นมาก)',
+  tHeart: 'โรคหัวใจ: ถ้าเจ็บหน้าอก ใจสั่น หรือเหนื่อยผิดปกติ ให้หยุดพักและขอความช่วยเหลือ',
+  tPregnant: 'ตั้งครรภ์: ใส่หน้ากาก N95 ให้กระชับ และอยู่กลางแจ้งให้สั้นที่สุด',
+  tChild: 'เด็กหายใจรับอากาศมากเมื่อเทียบกับตัว วันสีส้ม-แดงให้ย้ายพละและการเล่นเข้าในร่ม',
+  tOlder: '65 ปีขึ้นไป: เดินช้า ๆ พักเมื่อเหนื่อยหรือหายใจไม่ทัน', tAllergy: 'ภูมิแพ้: ใส่หน้ากาก N95 และปิดหน้าต่างเมื่อถึงบ้าน',
+  tDiabetes: 'เบาหวาน: วันที่ฝุ่นสูงให้ลดเวลากลางแจ้ง และสังเกตอาการผิดปกติ',
+  tSmoker: 'สูบบุหรี่: ควันบุหรี่เพิ่มฝุ่นที่ปอดได้รับ งดสูบวันนี้ช่วยได้',
+  tMask: 'หน้ากาก N95 ที่ใส่กระชับกันฝุ่นได้มาก หน้ากากผ้าหรืออนามัยกันได้น้อย',
   thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
   thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
   notifTitle: 'แจ้งเตือนก่อนออกจากบ้าน', notifOn: 'แจ้งเตือนทุกวัน', notifTime: 'เวลา',
@@ -617,7 +791,24 @@ en: {
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
   aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.5 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.2), so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
-  settings: 'Alert settings', close: 'Close',
+  settings: 'Settings', close: 'Close',
+  meTitle: 'About you', ageLbl: 'Age', ageChild: 'Under 12', ageAdult: '12–64', ageOlder: '65+',
+  condLbl: 'Health (pick any)', cAsthma: 'Asthma', cAllergy: 'Allergies', cCopd: 'Chronic lung disease', cHeart: 'Heart disease',
+  cDiabetes: 'Diabetes', cPregnant: 'Pregnant', cSmoker: 'Smoker',
+  maskLbl: 'Mask you wear when walking', mNone: 'None', mCloth: 'Cloth / surgical', mN95: 'N95 / KN95',
+  meSum: 'Your dust sensitivity ×{s} · warning level {thr} µg/m³', healthLbl: 'Health', maskRow: 'Mask', none: 'None', noneOfThese: 'None of these',
+  condFoot: 'Pick any that apply. maet adjusts your warning level and advice.', alertsCap: 'Alerts', thrRow: 'PM2.5 warning level',
+  thrAuto: 'Auto (from your health)', thrAutoShort: 'Auto', ttOn: 'On', ttOff: 'Off',
+  meNote: "Saved only in this browser, never sent anywhere. The sensitivity weights and risk score are our team's design choice (not from research), not medical advice.",
+  riskYou: 'Your risk', riskLow: 'low', riskMid: 'medium', riskHigh: 'high', forYou: 'For you',
+  tAsthma: 'Asthma: carry your reliever inhaler and follow your asthma action plan.', tCopd: 'Lung disease: carry your medicines and walk at an easy pace (harder breathing takes in more dust).',
+  tHeart: 'Heart disease: if you get chest pain, a racing heart or unusual tiredness, stop and get help.',
+  tPregnant: 'Pregnant: wear a well-fitted N95 and keep time outside short.',
+  tChild: 'Children breathe in a lot of air for their size: on orange or red days, move PE and play indoors.',
+  tOlder: '65+: walk slowly and rest if you get short of breath.', tAllergy: 'Allergies: wear an N95 and close the windows when you get home.',
+  tDiabetes: 'Diabetes: on high-dust days, cut time outside and watch for unusual symptoms.',
+  tSmoker: 'Smoker: cigarette smoke adds to the dust your lungs take in; skipping it today helps.',
+  tMask: 'A well-fitted N95 blocks a lot of dust; cloth or surgical masks block much less.',
   thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
   thrNote: 'The app warns when any point on your route is above this level.',
   notifTitle: 'Alert before leaving home', notifOn: 'Alert me every day', notifTime: 'Time',
@@ -1510,6 +1701,8 @@ function renderRoutes() {
     if (r.avg != null) {
       const i2 = lvIdx(r.avg), open = state.open.has(i);
       pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³</span><span>${esc(t('expected'))} · ${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
+      const sc = riskScore(r.avg, r.dur), band = riskBand(sc);
+      pm += `<div class="r-risk"><span class="rk ${band}">${sc}</span>${esc(t('riskYou'))} · ${esc(t({low: 'riskLow', mid: 'riskMid', high: 'riskHigh'}[band]))}</div>`;
       more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${detailHTML(r)}</div>` : ''}`;
     }
     b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags" style="flex:1">${tags}</div><button class="r-go" type="button">${esc(t('go'))}</button></div>
@@ -1594,7 +1787,7 @@ function renderAlert() {
   const v = {max: f1(r.max), level: lvName(i), thr: thr()};
   el.innerHTML = `<div class="al-ic">${high ? '!' : '✓'}</div><div><b>${esc(t(high ? 'alertTitle' : 'okTitle'))}</b>
     <p>${esc(t(high ? 'alertBody' : 'okBody', v))}</p><p class="adv">${esc(high && i <= 1 ? t('advPersonal') : ADV[state.lang][i])}</p>
-    <button class="link-btn" id="alThr">${esc(t('changeThr'))}</button></div>`;
+    ${tipsHTML(high ? Math.max(i, 2) : i)}<button class="link-btn" id="alThr">${esc(t('changeThr'))}</button></div>`;
   $('#alThr').onclick = openSettings;
 }
 function select(i) {
@@ -1820,7 +2013,7 @@ function renderPlace() {
     air = `<div class="pc-air"><div class="r-pm"><span class="pm-chip" style="--c:${LV[i].c}"><i></i><b>${f1(v)}</b> µg/m³</span><span>${esc(t('airHere'))} · ${esc(lvName(i))}</span></div>` +
       `<div class="pm-sub" style="margin-top:6px">${esc(t('estimated'))}</div>` +
       (fr?.lvl ? `<div class="o-fire${fr.lvl === 2 ? ' hi' : ''}">${FLAME}<div>${esc(fireText(fr))}</div></div>` : '') +
-      `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p></div>`;
+      `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p>${tipsHTML(v > thr() ? Math.max(i, 2) : i)}</div>`;
   }
   $('#place').innerHTML = `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>${air}`;
   $('#dirBtn').onclick = () => { state.to = state.place; setView('dir'); route(); };
@@ -2145,16 +2338,95 @@ async function refreshAll(force) {
 
 /* ================= settings + notifications ================= */
 const dlg = $('#settings');
+/* ---- iOS-style sheet: slides up, drag down or tap outside to close, rows open pages that slide in ---- */
+function stGo(page) {
+  dlg.dataset.page = page;
+  $$('#settings .st-page').forEach(p => {
+    const on = p.dataset.page === page;
+    if (p.classList.contains('sub')) p.classList.toggle('on', on);
+    p.inert = !on;
+  });
+}
 function openSettings() {
+  const pr = state.profile;
+  $$('input[name=age]').forEach(x => x.checked = x.value === pr.age);
+  $$('input[name=cond]').forEach(x => x.checked = (pr.cond || []).includes(x.value));
+  $$('input[name=mask]').forEach(x => x.checked = x.value === pr.mask);
   $$('input[name=thr]').forEach(r => r.checked = r.value === state.thrMode);
   $('#thrCustom').value = state.thrCustom;
   $('#notifOn').checked = state.notify.on;
   $('#notifTime').value = state.notify.time;
   $('#onlyHigh').checked = state.notify.onlyHigh;
-  renderSaved(); renderTT(); dlg.showModal();
+  stGo('main'); renderSettings(); renderSaved(); renderTT();
+  dlg.classList.remove('closing'); dlg.style.transform = ''; dlg.showModal();
+  $('#settings .st-done').focus({preventScroll: true});
+}
+function closeSettings() {
+  if (!dlg.open || dlg.classList.contains('closing')) return;
+  dlg.style.setProperty('--dy', (stDrag.dy || 0) + 'px'); dlg.style.transform = '';
+  dlg.classList.add('closing');
+  setTimeout(() => { dlg.classList.remove('closing'); dlg.style.removeProperty('--dy'); stDrag.dy = 0; dlg.close(); stGo('main'); }, 250);
 }
 $('#bellBtn').onclick = openSettings;
-function onThrChange() { persist(); renderRoutes(); }
+dlg.addEventListener('cancel', e => { e.preventDefault(); if (dlg.dataset.page !== 'main') stGo('main'); else closeSettings(); });
+dlg.addEventListener('click', e => { // a tap on the dimmed area outside the sheet closes it
+  const r = dlg.getBoundingClientRect();
+  if (e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) closeSettings();
+});
+$$('#settings [data-go]').forEach(b => { b.onclick = () => stGo(b.dataset.go); });
+$$('#settings [data-back]').forEach(b => { b.onclick = () => stGo('main'); });
+$$('#settings [data-close]').forEach(b => { b.onclick = closeSettings; });
+// Drag the handle or a page title down to close, like an iOS sheet.
+const stDrag = {on: false, dy: 0};
+function stStart(y) { Object.assign(stDrag, {on: true, y0: y, dy: 0, last: y, lt: performance.now(), v: 0}); dlg.style.transition = 'none'; }
+function stMove(y, e) {
+  if (!stDrag.on) return;
+  stDrag.dy = Math.max(0, y - stDrag.y0);
+  const now = performance.now(); stDrag.v = (y - stDrag.last) / Math.max(1, now - stDrag.lt); stDrag.last = y; stDrag.lt = now;
+  if (stDrag.dy > 3 && e && e.cancelable) e.preventDefault();
+  dlg.style.transform = `translateY(${stDrag.dy}px)`;
+}
+function stEnd() {
+  if (!stDrag.on) return; stDrag.on = false;
+  dlg.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1)';
+  if (stDrag.dy > 120 || (stDrag.dy > 30 && stDrag.v > 0.5)) closeSettings();
+  else { dlg.style.transform = ''; stDrag.dy = 0; }
+}
+$$('#settings .st-grab, #settings .st-head').forEach(el => {
+  el.addEventListener('touchstart', e => { if (!e.target.closest('button')) stStart(e.touches[0].clientY); }, {passive: true});
+  el.addEventListener('mousedown', e => { if (!e.target.closest('button')) stStart(e.clientY); });
+});
+dlg.addEventListener('touchmove', e => { if (stDrag.on) stMove(e.touches[0].clientY, e); }, {passive: false});
+dlg.addEventListener('touchend', stEnd);
+dlg.addEventListener('touchcancel', stEnd);
+addEventListener('mousemove', e => { if (stDrag.on) stMove(e.clientY, e); });
+addEventListener('mouseup', stEnd);
+
+// Row values on the main page.
+function renderSettings() {
+  const pr = state.profile;
+  $('#vAge').textContent = t({child: 'ageChild', adult: 'ageAdult', older: 'ageOlder'}[pr.age] || 'ageAdult');
+  const cond = {asthma: 'cAsthma', allergy: 'cAllergy', copd: 'cCopd', heart: 'cHeart', diabetes: 'cDiabetes', pregnant: 'cPregnant', smoker: 'cSmoker'};
+  $('#vHealth').textContent = (pr.cond || []).length ? pr.cond.map(c => t(cond[c])).join(', ') : t('none');
+  $('#vMask').textContent = t({none: 'mNone', cloth: 'mCloth', n95: 'mN95'}[pr.mask] || 'mNone');
+  $('#vThr').textContent = state.thrMode === 'auto' ? `${t('thrAutoShort')} · ${thr()}` : String(thr());
+  $('#thrAutoV').textContent = String(sensitivity() > 1 ? 25 : 37.5);
+  $('#vTT').textContent = t(state.ttKey ? 'ttOn' : 'ttOff');
+  $('#condNone').classList.toggle('on', !(pr.cond || []).length);
+  $('#meSum').textContent = t('meSum', {s: sensitivity().toFixed(1), thr: thr()});
+}
+const renderMe = renderSettings;
+function onProfileChange() {
+  const pr = state.profile;
+  pr.age = ($('input[name=age]:checked') || {}).value || 'adult';
+  pr.cond = $$('input[name=cond]:checked').map(x => x.value);
+  pr.mask = ($('input[name=mask]:checked') || {}).value || 'none';
+  persist(); renderSettings(); renderRoutes();
+  if (state.view === 'place') renderPlace();
+}
+$$('input[name=age], input[name=cond], input[name=mask]').forEach(x => x.addEventListener('change', onProfileChange));
+$('#condNone').onclick = () => { $$('input[name=cond]').forEach(x => { x.checked = false; }); onProfileChange(); };
+function onThrChange() { persist(); renderRoutes(); renderSettings(); if (state.view === 'place') renderPlace(); }
 $$('input[name=thr]').forEach(r => r.addEventListener('change', () => { state.thrMode = r.value; onThrChange(); }));
 $('#thrCustom').addEventListener('input', e => {
   state.thrCustom = Math.min(200, Math.max(5, parseFloat(e.target.value) || 30)); state.thrMode = 'custom';
@@ -2181,7 +2453,8 @@ $('#testNow').onclick = () => runCheck(true);
 function renderTT(msg) {
   const st = $('#ttStatus'); if (!st) return;
   st.textContent = msg || (state.ttKey ? t('ttOk') : t('ttNone'));
-  $('#ttClear').hidden = !state.ttKey;
+  $('#ttClear').parentElement.hidden = !state.ttKey;
+  if ($('#vTT')) $('#vTT').textContent = t(state.ttKey ? 'ttOn' : 'ttOff');
 }
 $('#ttSave').onclick = async () => {
   const key = $('#ttKey').value.trim(); if (!key) return;

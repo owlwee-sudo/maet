@@ -89,6 +89,27 @@ Script: `python3 tools/backtest_trend.py`. It replays the app's `trend()` hour b
 
   (average error, µg/m³). Its "leave later" tips helped 61% of the time; predicted saving 16%, real median 7%. The model is trained on one month in the cool season, so it is **team judgment to keep using it** outside that season without retraining.
 
+### More training data is not always better (9 Dec 2026)
+
+Air4Thai's history service only keeps about 2-3 months (1 Oct 2026 onward), so 6 years of station data could not be downloaded. Tested on the same 9 days (30 Nov - 9 Dec), 3 hours ahead:
+
+| Trained on | Average error |
+|---|---|
+| 1 month, 9 PCD stations (used in the app) | 4.5 µg/m³ |
+| 70 days, 9 PCD stations (adds rainy-season October) | 4.7 µg/m³ |
+| 70 days, 75 stations (adds city sensors, some report 0) | 5.8 µg/m³ |
+
+Recent, same-season, reference-grade data worked best. For a season-aware model, keep collecting hourly readings (the Supabase collector keeps a year) and retrain monthly.
+
+## 4d. "About you" in the maet app (team judgment)
+
+The app's Settings has an "About you" section (stored only in the browser): age group, health conditions and mask.
+
+- **Sensitivity** = the weights in section 2 (F16), multiplied, capped at 2.0.
+- **Warning level** switches to 25 µg/m³ when sensitivity is above 1.0, unless the user typed their own number (F20, F24).
+- **Your risk** on each route card = air level (1-5, from the route's expected PM2.5) x sensitivity x time outside (F17, walking +0.05) x 0.8 with an N95 (F19), scaled to 0-100 (F15). Labels: under 25 low, 25-49 medium, 50+ high (F24).
+- **Advice for you** on the warning and place cards when the air is yellow or worse: inhaler and action plan for asthma (`AIRNOW`), N95 for pregnancy and allergies (`AIRNOW_SMOKE`), PE indoors for children on orange-red days (`AIRNOW`), and the N95 vs cloth mask note (`AIRNOW_SMOKE`, F14).
+
 ## 5. Long-term counter and 6. season warning
 
 Show "days in orange or red this month". Warn before the burning season using the region x month table (North: Feb-Apr high).

@@ -20,6 +20,7 @@ Made for the Elemental hackathon (team air-08).
 - **Map-app flow (like Apple Maps)**: search → place card (with the dust there) → Directions (From / To with a swap button) → route cards with **GO**. On phones the panel is a bottom sheet you drag between small, half and full. Recent places are remembered in this browser.
 - **Turn-by-turn walking**: after GO, a banner shows the next turn and the distance to it, the map follows you (drag to look around, tap the location button to follow again), voice prompts in Thai or English (mute button), dust here and a warning when the dust ahead gets worse, a new route if you go off course, and an arrival summary. The screen stays on while walking (where the browser allows it).
 - **Map gestures**: tap a grey route line to pick it; long-press the map (right-click on a computer) to drop a pin and get directions there.
+- **About you (personal settings)**: age group, health conditions (asthma, allergies, lung or heart disease, diabetes, pregnancy, smoking) and mask. maet sets your warning level (25 µg/m³ if you are more sensitive), shows **your risk score (0–100)** on each route, and adds advice for you (for example, carry your inhaler). Stored only in this browser. The weights are our team's design choice, not medical advice.
 - Thai / English toggle. Start = your GPS location, or search for a start point.
 
 ## Run it
@@ -40,7 +41,7 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 
 - Stations are 1–5 km apart, so routes in the same area often differ by only a few percent. On high-dust days the gap between areas is bigger.
 - Values between stations are estimates, not street-level measurements.
-- The main-road extra and traffic pattern are simple estimates chosen for this demo, not a validated model. The dust-change model was checked on 9 days it never saw: 3 hours ahead it is off by 4.5 µg/m³ on average (guessing "no change": 5.2; our old hand-made formula: 6.0). It was trained on one month (Nov–Dec), so retrain it as the season changes.
+- The main-road extra and traffic pattern are simple estimates chosen for this demo, not a validated model. The dust-change model was checked on 9 days it never saw: 3 hours ahead it is off by 4.5 µg/m³ on average (guessing "no change": 5.2; our old hand-made formula: 6.0). It was trained on one month (Nov–Dec), so retrain it as the season changes. Air4Thai's history service only keeps about 2–3 months; training on 70 days (with rainy-season October) or on all ~75 Bangkok sensors made it less accurate, so longer training needs readings saved over time (the Supabase collector keeps a year).
 - Road data covers central Bangkok only (13.60–13.95 N, 100.40–100.75 E). Outside it there is no main-road extra.
 - The TomTom key is stored only in the browser (localStorage). Anyone using the page needs their own key; without one, traffic is estimated.
 - The Thai PCD colour scale is defined for 24-hour averages; maet applies it to hourly values as a guide.
