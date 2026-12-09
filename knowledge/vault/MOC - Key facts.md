@@ -19,7 +19,8 @@ tags: [anemo/moc]
 - [[F20 maet web app warning thresholds (index.html)]] — everyone 37.5 (Thai 24-h standard); sensitive 25 (top of Green band); or user's own number (team_judgment)
 - [[F21 maet live data]] — hourly PM2.5 from Air4Thai stations; values between stations are distance-weighted estimates within 10 km (sourced)
 - [[F22 maet fire-upwind smoke warning (index.html)]] — NASA FIRMS VIIRS fire spots, last 24 h. Smoke score = sum of fire power (MW) x cos^4(angle between fire and wind direction) x e^(-km/50) / wind speed (m/s, at least 1); only fires the wind reaches in 24 h (wind km/h x 24, max 300 km); calm air (<3 km/h): fires within 30 km at half weight. 5+ = smoke possible, 25+ = smoke likely. Warning only: does not change the PM2.5 value (team_judgment)
-- [[F23 Accuracy of maet's 3-hour dust prediction (backtest, 9 PCD stations in Bangkok, test days]] — average error: app formula 6.0, no-change guess 5.2, usual daily pattern 4.7, learned linear model 4.5 µg/m³; right direction when PM2.5 moved 10%+: 63% / - / 69% / 68%. Our own check with tools/backtest_trend.py, not a published result (estimate)
+- [[F23 Accuracy of maet's dust forecast with upwind stations (backtest at 9 PCD stations in Bangk]] — 3 h ahead: average error 4.2 µg/m³ (same model without upwind stations 4.6, no-change guess 5.3, old formula 6.4); within 5 µg/m³ 66% of the time; right direction 73%; right colour band 67%; warnings above 37.5: 26% false alarms, 55% missed; new rises above 37.5 caught 20% (7% without upwind stations); leave-later tips helped 71%. 1 h ahead 2.1 µg/m³, 6 h ahead 5.8. Our own check with tools/spike_test.py, not a published result (estimate)
+- [[F24 maet personal risk score and automatic warning level (About you settings)]] — risk = air level 1-5 x sensitivity (F16) x time outside (F17, walking +0.05) x 0.8 with N95 (F19), scaled to 0-100; under 25 low, 25-49 medium, 50+ high; warning level becomes 25 when sensitivity is above 1.0 unless the user sets their own (team_judgment)
 
 ## health
 - [[F08 Long-term PM2.5 and death]] — about +8% death risk per +10 µg/m³ (long-term) (sourced)
@@ -41,6 +42,7 @@ tags: [anemo/moc]
 - [[F05 Thailand national average PM2.5 (2023) and life-expectancy loss]] — 23.1 µg/m³; about 1.8 years lost on average, about 2.7 years in the North (sourced)
 - [[F06 Bangkok seasonal PM2.5]] — about 40 µg/m³ in Jan-Feb; about 12 µg/m³ in May-Oct (sourced)
 - [[F07 Northern burning season]] — Peak Feb-Apr; forest fires, crop burning and transboundary smoke; Chiang Mai valley traps smoke (sourced)
+- [[F25 Bangkok typical daily PM2.5 by month, 2021-2026 (median of 24-h averages at 4 PCD stations]] — Jan 35 (43% of days orange or worse) · Feb 30 (32%) · Mar 24 (14%) · Apr 26 (22%) · May 18 (3%) · Jun-Sep 13-14 (0-1%) · Oct 20 (5%) · Nov 24 (9%) · Dec 30 (28%) µg/m³. Our own summary with tools/season_outlook.py, 6,776 station-days (estimate)
 
 ## timing
 - [[F13 Daily pattern]] — PM2.5 and NO2 worst at night, early morning and rush hour; ozone worst mid-afternoon (sourced)

@@ -20,6 +20,10 @@ forecasts), not the exact forecasts the app saw at that moment. So this is a bes
     python3 tools/backtest_trend.py              # last 30 days
     python3 tools/backtest_trend.py --days 14
     python3 tools/backtest_trend.py --export tools/trend_model.json   # retrain the app's model
+    python3 tools/backtest_trend.py --days 69 --all-bkk               # learn from ~70 Bangkok stations
+
+Air4Thai's history service only keeps about 2-3 months, so longer training needs the data saved
+over time (the Supabase collector keeps hourly PM2.5 for a year). Tests always use the 9 PCD stations.
 
 Standard library only.
 """
@@ -35,6 +39,7 @@ import urllib.request
 from calendar import timegm
 
 A4T = "https://air4thai.com/forweb/getHistoryData.php"
+A4T_LIST = "https://air4thai.com/forweb/getAQI_JSON.php"
 OM = "https://api.open-meteo.com/v1/forecast"
 OMAQ = "https://air-quality-api.open-meteo.com/v1/air-quality"
 # Pollution Control Department reference stations in Bangkok: id, lat, lon, name
@@ -74,11 +79,30 @@ def bkk_date(offset_days):
     return time.strftime("%Y-%m-%d", time.gmtime(time.time() + 7 * H + offset_days * 86400))
 
 
-def load_stations(days):
-    ids = ",".join(s[0] for s in STATIONS)
-    url = f"{A4T}?stationID={ids}&param=PM25&type=hr&sdate={bkk_date(-days)}&edate={bkk_date(0)}&stime=00&etime=23"
+def bangkok_stations():  # every Air4Thai station in central Bangkok (PCD and city sensors)
+    out = []
+    for s in json.loads(fetch(A4T_LIST)).get("stations", []):
+        try:
+            lat, lon = float(s["lat"]), float(s["long"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if 13.6 < lat < 13.95 and 100.4 < lon < 100.75:
+            out.append((s["stationID"], lat, lon, s.get("nameEN", "")))
+    return out
+
+
+def load_stations(days, stations):
     out = {}
-    for s in json.loads(fetch(url)).get("stations", []):
+    for i in range(0, len(stations), 10):
+        ids = ",".join(x[0] for x in stations[i:i + 10])
+        url = f"{A4T}?stationID={ids}&param=PM25&type=hr&sdate={bkk_date(-days)}&edate={bkk_date(0)}&stime=00&etime=23"
+        out.update(parse_history(fetch(url)))
+    return out
+
+
+def parse_history(text):
+    out = {}
+    for s in json.loads(text).get("stations", []):
         obs = {}
         for r in s.get("data", []):
             try:
@@ -93,8 +117,18 @@ def load_stations(days):
     return out
 
 
-def load_model(lat, lon, days):
-    q = f"latitude={lat}&longitude={lon}&timeformat=unixtime&past_days={days + 1}&forecast_days=1"
+_model_cache = {}
+
+
+def load_model(lat, lon, days):  # weather and CAMS are coarse grids: share one download per ~10 km cell
+    key = (round(lat, 1), round(lon, 1))
+    if key not in _model_cache:
+        _model_cache[key] = _load_model(*key, days)
+    return _model_cache[key]
+
+
+def _load_model(lat, lon, days):
+    q = f"latitude={lat}&longitude={lon}&timeformat=unixtime&past_days={min(days + 1, 92)}&forecast_days=1"
     met = json.loads(fetch(f"{OM}?{q}&hourly=boundary_layer_height,wind_speed_10m,surface_pressure"))["hourly"]
     aq = json.loads(fetch(f"{OMAQ}?{q}&hourly=pm2_5"))["hourly"]
     col = lambda h, k: {t: v for t, v in zip(h["time"], h[k]) if v is not None}
@@ -135,21 +169,24 @@ def main():
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--hours", type=int, default=3, help="how far ahead to check (default 3, as in the app)")
     ap.add_argument("--export", metavar="FILE", help="also learn from all days and save the model for the app as JSON")
+    ap.add_argument("--all-bkk", action="store_true", help="learn from all ~70 Bangkok stations, not only the 9 PCD ones")
+    ap.add_argument("--test-days", type=int, default=9, help="last N days are kept for testing (default 9)")
     a = ap.parse_args()
     L = a.hours * H
 
-    print(f"Loading {a.days} days of hourly PM2.5 for {len(STATIONS)} Bangkok PCD stations ...")
-    obs = load_stations(a.days)
-    models = {}
-    for sid, lat, lon, _ in STATIONS:
-        models[sid] = load_model(lat, lon, a.days)
+    train_st = bangkok_stations() if a.all_bkk else STATIONS
+    ids = {x[0] for x in train_st}
+    train_st += [x for x in STATIONS if x[0] not in ids]
+    print(f"Loading {a.days} days of hourly PM2.5 for {len(train_st)} Bangkok stations ...")
+    obs = load_stations(a.days, train_st)
+    models = {sid: load_model(lat, lon, a.days) for sid, lat, lon, _ in train_st}
 
     rows = []  # one row per station-hour
     for sid, *_ in STATIONS:
         o, m = obs.get(sid, {}), models[sid]
         for t0, v0 in o.items():
             v1 = o.get(t0 + L)
-            if v1 is None or v0 < MIN_PM:
+            if v1 is None or v1 < 1 or v0 < MIN_PM:
                 continue
             full, cams, stg = trend(m, t0, t0 + L), trend(m, t0, t0 + L, ("cams",)), trend(m, t0, t0 + L, ("stag",))
             if full is None:
@@ -229,7 +266,7 @@ def main():
         print(f"\n'Leave later' tips: {tips}. Waiting really meant less dust {pct(helped / tips)} of the time; "
               f"predicted saving {st.mean(pred_save):.0%} on average, real saving {st.median(real_save):+.0%} (median).")
 
-    learned(obs, models, a.export)
+    learned(obs, models, a.export, [x[0] for x in train_st if x[0] in obs], a.test_days)
 
 
 # ---------------- a small learned model (linear regression), checked on days it never saw ----------------
@@ -285,13 +322,13 @@ def features(t0, v0, o, m, L, P):  # same order and maths as mlLog() in index.ht
             (w1 - w0) / 10 if w0 is not None and w1 is not None else 0.0]
 
 
-def samples(obs, models, L, P, lo, hi):
+def samples(obs, models, L, P, lo, hi, ids):
     X, y, meta = [], [], []
-    for sid, *_ in STATIONS:
+    for sid in ids:
         o, m = obs.get(sid, {}), models[sid]
         for t0, v0 in o.items():
             v1 = o.get(t0 + L)
-            if v1 is None or v0 < MIN_PM or t0 < lo or t0 + L > hi:
+            if v1 is None or v1 < 1 or v0 < MIN_PM or t0 < lo or t0 + L > hi:  # some city sensors report 0
                 continue
             X.append(features(t0, v0, o, m, L, P))
             y.append(math.log(v1 / v0))
@@ -317,21 +354,82 @@ def fit(X, y, ridge=1.0):  # least squares with a little ridge, solved by Gaussi
 def predict(w, x):
     return clamp(math.exp(sum(a * b for a, b in zip(w, x))), 0.5, 2)
 
+# ---------------- error rate and false alarms, on test days only ----------------
+NAMES = [("learned", "learned model (in the app)"), ("old", "old hand-made formula"),
+         ("daily", "guess: usual daily pattern"), ("none", "guess: no change")]
+BAND_MAX = [15, 25, 37.5, 75, float("inf")]   # Thai PCD colour bands
 
-def learned(obs, models, export):
+
+def band(v):
+    v = round(v, 1)
+    return next(i for i, m in enumerate(BAND_MAX) if v <= m)
+
+
+def error_report(rec):
+    print("\n=== Error report: test days only (the model never saw them) ===")
+    for L in (1, 3, 6):
+        rows = rec.get(L, [])
+        if not rows:
+            continue
+        print(f"\n{L} h ahead, {len(rows)} station-hours")
+        print(f"{'':30s} {'avg error':>9s} {'big-miss':>9s} {'9 in 10 under':>14s} {'within 5':>9s} {'off 10+':>8s} {'right colour':>13s}")
+        for k, name in NAMES:
+            errs = sorted(abs(v0 * p[k] - v1) for v0, v1, p in rows)
+            n = len(errs)
+            rmse = math.sqrt(sum(x * x for x in errs) / n)
+            colour = st.mean(band(v0 * p[k]) == band(v1) for v0, v1, p in rows)
+            print(f"{name:30s} {sum(errs) / n:9.1f} {rmse:9.1f} {errs[int(0.9 * n)]:14.1f} "
+                  f"{pct(sum(x <= 5 for x in errs) / n):>9s} {pct(sum(x > 10 for x in errs) / n):>8s} {pct(colour):>13s}")
+    print("  avg error = mean absolute error; big-miss = RMSE (punishes large misses more)")
+
+    rows = rec.get(3, [])
+    if not rows:
+        return
+    print("\nWarnings 3 h ahead: does PM2.5 go above the warning level?")
+    for thr in (37.5, 25):
+        print(f"  level {thr} µg/m³:")
+        for k, name in NAMES[:3]:
+            tp = sum(v0 * p[k] > thr and v1 > thr for v0, v1, p in rows)
+            fp = sum(v0 * p[k] > thr and v1 <= thr for v0, v1, p in rows)
+            fn = sum(v0 * p[k] <= thr and v1 > thr for v0, v1, p in rows)
+            # "crossing": below the level now, predicted above it in 3 h (a new warning)
+            ctp = sum(v0 <= thr < v0 * p[k] and v1 > thr for v0, v1, p in rows)
+            cfp = sum(v0 <= thr < v0 * p[k] and v1 <= thr for v0, v1, p in rows)
+            cfn = sum(v0 <= thr < v1 and v0 * p[k] <= thr for v0, v1, p in rows)
+            fa = f"{pct(fp / (tp + fp))}" if tp + fp else "—"
+            miss = f"{pct(fn / (tp + fn))}" if tp + fn else "—"
+            cfa = f"{pct(cfp / (ctp + cfp))} of {ctp + cfp}" if ctp + cfp else "none made"
+            cmiss = f"{pct(cfn / (ctp + cfn))} of {ctp + cfn}" if ctp + cfn else "—"
+            print(f"    {name:30s} false alarms {fa:>4s}, misses {miss:>4s} · new warnings: false {cfa}, missed {cmiss}")
+
+    up = [(v0, v1, p["learned"]) for v0, v1, p in rows if p["learned"] > 1.03]
+    down = [(v0, v1, p["learned"]) for v0, v1, p in rows if p["learned"] < 0.97]
+    if up:
+        print(f"\n'Dust up' said {len(up)} times: really went down {pct(st.mean(v1 < v0 for v0, v1, _ in up))}")
+    if down:
+        print(f"'Dust down' said {len(down)} times: really went up {pct(st.mean(v1 > v0 for v0, v1, _ in down))}")
+    edge = st.mean(p["learned"] in (0.5, 2) for _, _, p in rows)
+    print(f"Predictions stuck at the safety limits (x0.5 or x2): {pct(edge)}")
+
+
+def learned(obs, models, export, train_ids, test_days):
+    test_ids = [s[0] for s in STATIONS if s[0] in obs]   # always test on the 9 PCD reference stations
     ts = sorted({t for o in obs.values() for t in o})
     first, last = ts[0], ts[-1]
-    cut = first + int((last - first) * 0.7) // H * H     # first 70% of the days to learn, last 30% to test
+    cut = (last - test_days * 86400) // H * H            # the last test_days days are only for testing
     P = profile(obs, cut)
     fmt = lambda t: time.strftime("%d %b", time.gmtime(t + 7 * H))
-    print(f"\nLearned model: trained on {fmt(first)}–{fmt(cut)}, tested on {fmt(cut)}–{fmt(last)} (days it never saw)")
+    print(f"\nLearned model: trained on {fmt(first)}–{fmt(cut)} at {len(train_ids)} stations, "
+          f"tested on {fmt(cut)}–{fmt(last)} at the {len(test_ids)} PCD stations (days it never saw)")
     print("Average error on test days, µg/m³")
     print(f"{'hours ahead':>11s} {'maet now':>9s} {'no change':>10s} {'daily pattern':>14s} {'learned':>8s}")
-    W, dirs = {}, {}
+    W, dirs, rec = {}, {}, {}
     for L in HORIZONS:
-        Xtr, ytr, _ = samples(obs, models, L * H, P, first, cut)
+        Xtr, ytr, _ = samples(obs, models, L * H, P, first, cut, train_ids)
+        if L == 1:
+            print(f"(training rows per range: {len(Xtr)})")
         w = W[L] = fit(Xtr, ytr)
-        Xte, yte, meta = samples(obs, models, L * H, P, cut, last + H)
+        Xte, yte, meta = samples(obs, models, L * H, P, cut, last + H, test_ids)
         e = {"f": [], "n": [], "d": [], "m": []}
         hit = {"d": [], "m": []}
         for x, (sid, t0, v0, v1) in zip(Xte, meta):
@@ -339,15 +437,17 @@ def learned(obs, models, export):
             dr, mr = clamp(math.exp(x[1]), 0.5, 2), predict(w, x)
             e["f"].append(abs(v0 * fr - v1)); e["n"].append(abs(v0 - v1))
             e["d"].append(abs(v0 * dr - v1)); e["m"].append(abs(v0 * mr - v1))
+            rec.setdefault(L, []).append((v0, v1, {"none": 1.0, "daily": dr, "learned": mr, "old": fr}))
             if abs(v1 / v0 - 1) >= 0.10:
                 hit["d"].append((dr > 1) == (v1 > v0)); hit["m"].append((mr > 1) == (v1 > v0))
         dirs[L] = (st.mean(hit["d"]), st.mean(hit["m"]))
         print(f"{L:>11d} {st.mean(e['f']):9.1f} {st.mean(e['n']):10.1f} {st.mean(e['d']):14.1f} {st.mean(e['m']):8.1f}")
     print(f"Right direction 3 h ahead (real change 10%+): daily pattern {pct(dirs[3][0])}, learned {pct(dirs[3][1])}")
+    error_report(rec)
 
     # "Leave later" tips from the learned model, on test days.
     tips, helped, real_save, pred_save = 0, 0, [], []
-    for sid, *_ in STATIONS:
+    for sid in test_ids:
         o, m = obs.get(sid, {}), models[sid]
         for t0, v0 in o.items():
             if t0 < cut or v0 < MIN_PM:
@@ -369,9 +469,9 @@ def learned(obs, models, export):
 
     if export:  # final model: learn from all days, for the app
         Pa = profile(obs, last + H)
-        Wa = {L: fit(*samples(obs, models, L * H, Pa, first, last + H)[:2]) for L in HORIZONS}
+        Wa = {L: fit(*samples(obs, models, L * H, Pa, first, last + H, train_ids)[:2]) for L in HORIZONS}
         out = {"made": time.strftime("%Y-%m-%d", time.gmtime(time.time() + 7 * H)), "from": fmt(first), "to": fmt(last),
-               "stations": [s[0] for s in STATIONS], "profile": [round(x, 4) for x in Pa],
+               "stations": len(train_ids), "profile": [round(x, 4) for x in Pa],
                "w": {str(L): [round(x, 4) for x in Wa[L]] for L in HORIZONS}}
         with open(export, "w") as f:
             json.dump(out, f, separators=(",", ":"))

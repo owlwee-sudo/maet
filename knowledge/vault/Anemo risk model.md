@@ -95,9 +95,62 @@ Script: `python3 tools/backtest_trend.py`. It replays the app's `trend()` hour b
 
   (average error, µg/m³). Its "leave later" tips helped 61% of the time; predicted saving 16%, real median 7%. The model is trained on one month in the cool season, so it is **team judgment to keep using it** outside that season without retraining.
 
+### Error rate and false alarms (9 Dec 2026)
+
+A number model cannot "hallucinate" facts like a chatbot; the closest thing is a **confident wrong warning** (false alarm). Checked on 9 test days the model never saw (30 Nov - 9 Dec 2026, about 1,900 station-hours per range, fact F23):
+
+| Hours ahead | Average error | Within 5 µg/m³ | Off by 10+ | Right colour band |
+|---|---|---|---|---|
+| 1 | 2.3 µg/m³ | 91% | 0% | 83% |
+| 3 | 4.6 µg/m³ | 64% | 10% | 64% |
+| 6 | 6.3 µg/m³ | 50% | 21% | 53% |
+
+- **Warnings, 3 h ahead, level 37.5:** when the model says "above 37.5", it is wrong 20% of the time (false alarm), but it misses 64% of hours that really go above. It almost never predicts a *new* rise from below 37.5 (17 times, 41% false) and misses 93% of real new rises. At level 25: 16% false alarms, 22% missed.
+- **"Dust up / down" lines:** wrong way 30% (up) and 40% (down) of the time.
+- **No runaway numbers:** 0% of predictions hit the x0.5 / x2 safety limits.
+- **Meaning:** the forecast is a cautious trend, best within 1-3 hours. It cannot see sudden spikes (a nearby fire, a traffic jam), so live readings stay the main warning.
+
+### Catching spikes: upwind stations (9 Dec 2026)
+
+Spikes from crop or forest burning have to travel, so stations upwind see them first (wind direction from burning areas raises PM2.5: Strong, [[NASA_TH]]). `tools/spike_test.py` added inputs one group at a time and scored them on the same 9 unseen days (3 h ahead):
+
+| Version | Average error | New rises above 37.5 caught | False alarms | Big rises (20%+) seen |
+|---|---|---|---|---|
+| Model before | 4.64 µg/m³ | 7% | 41% | 57% |
+| + upwind stations (25-150 km, within 60° of the wind) | 4.24 | 20% | 39% | 70% |
+| + weekday (Saturday/Sunday) | 4.63 | 5% | 53% | 55% |
+| + rain forecast | 4.63 | 7% | 40% | 56% |
+
+Only upwind stations helped, so only they went into the app (12 inputs now). Rain probably had no effect because the test days were dry. Weights are positive and sensible: dust rising upwind (+0.14) and dirtier air upwind (+0.31) mean more dust here 3 h later. One-off events (factory or refinery fires) are still not predictable. NASA fire data could be the next input once past fire data is available (free FIRMS MAP_KEY needed); it must pass the same test first.
+
+### More training data is not always better (9 Dec 2026)
+
+Air4Thai's history service only keeps about 2-3 months (1 Oct 2026 onward), so 6 years of station data could not be downloaded. Tested on the same 9 days (30 Nov - 9 Dec), 3 hours ahead:
+
+| Trained on | Average error |
+|---|---|
+| 1 month, 9 PCD stations (used in the app) | 4.5 µg/m³ |
+| 70 days, 9 PCD stations (adds rainy-season October) | 4.7 µg/m³ |
+| 70 days, 75 stations (adds city sensors, some report 0) | 5.8 µg/m³ |
+
+Recent, same-season, reference-grade data worked best. For a season-aware model, keep collecting hourly readings (the Supabase collector keeps a year) and retrain monthly.
+
+**OpenAQ is not a substitute (checked 9 Dec 2026).** The free OpenAQ archive on AWS (`s3://openaq-data-archive`, no key needed) has Bangkok Air4Thai stations from 2021 to 2026, for example 02t = location 225612, 53t = 225653, 54t = 225673, 59t = 225650 (05t, 12t, 50t, 52t and 61t were not found in IDs 225300-225999). But its PM2.5 values are Air4Thai's **rolling 24-hour average** (they match it within 0.1 µg/m³, while the hourly value differs by about 2.5), and only about 40% of hours are present. That cannot train a 1-6 hour model. It could still support a slower product, such as a seasonal or next-day outlook from daily averages.
+
+## 4d. "About you" in the maet app (team judgment)
+
+The app's Settings has an "About you" section (stored only in the browser): age group, health conditions and mask.
+
+- **Sensitivity** = the weights in section 2 (F16), multiplied, capped at 2.0.
+- **Warning level** switches to 25 µg/m³ when sensitivity is above 1.0, unless the user typed their own number (F20, F24).
+- **Your risk** on each route card = air level (1-5, from the route's expected PM2.5) x sensitivity x time outside (F17, walking +0.05) x 0.8 with an N95 (F19), scaled to 0-100 (F15). Labels: under 25 low, 25-49 medium, 50+ high (F24).
+- **Advice for you** on the warning and place cards when the air is yellow or worse: inhaler and action plan for asthma ([[AIRNOW]]), N95 for pregnancy and allergies ([[AIRNOW_SMOKE]]), PE indoors for children on orange-red days ([[AIRNOW]]), and the N95 vs cloth mask note ([[AIRNOW_SMOKE]], F14).
+
 ## 5. Long-term counter and 6. season warning
 
 Show "days in orange or red this month". Warn before the burning season using the region x month table (North: Feb-Apr high).
+
+**Built for Bangkok (9 Dec 2026):** the home screen shows a season card near Bangkok: the typical daily PM2.5 for this week of the year, the share of orange-or-worse days, whether the next 4 weeks are usually worse or better, and a 52-week chart. Data: 24-hour averages at 4 PCD stations, 2021-2026, from the OpenAQ archive (fact F25), made with `tools/season_outlook.py`. It agrees with F06 ([[NASA_TH]]: about 40 in Jan-Feb, about 12 in May-Oct). It describes past years; it is not a forecast.
 
 *Student research aid, not medical advice.*
 
