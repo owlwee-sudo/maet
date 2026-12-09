@@ -121,7 +121,18 @@ Spikes from crop or forest burning have to travel, so stations upwind see them f
 | + weekday (Saturday/Sunday) | 4.63 | 5% | 53% | 55% |
 | + rain forecast | 4.63 | 7% | 40% | 56% |
 
-Only upwind stations helped, so only they went into the app (12 inputs now). Rain probably had no effect because the test days were dry. Weights are positive and sensible: dust rising upwind (+0.14) and dirtier air upwind (+0.31) mean more dust here 3 h later. One-off events (factory or refinery fires) are still not predictable. NASA fire data could be the next input once past fire data is available (free FIRMS MAP_KEY needed); it must pass the same test first.
+Only upwind stations helped, so only they went into the app (12 inputs now). Rain probably had no effect because the test days were dry. Weights are positive and sensible: dust rising upwind (+0.14) and dirtier air upwind (+0.31) mean more dust here 3 h later. One-off events (factory or refinery fires) are still not predictable.
+
+**NASA fire input tested (9 Dec 2026):** `tools/fire_test.py` added "smoke from fires upwind in the last 24 hours" (the app's fire-warning score, from 22,961 FIRMS VIIRS spots over 30 days; some smoke upwind in 50% of hours) to the model with upwind stations. On the same 9 unseen days it changed nothing (3 h error 4.26 both; weight +0.003). Likely reasons: upwind stations already see the smoke before Bangkok does, November-December is not the main burning season, and satellites pass only about twice a day. Not added; the fire warning stays as a separate warning. Re-test in January-April (the script and key file are ready; the key lives in `tools/.firms_key`, ignored by git).
+
+### Tuning did not help (9 Dec 2026)
+
+`tools/improve_model.py` tried 10 ideas the honest way: choose on 6 practice days (24-30 Nov), then check the chosen version once on the 9 final-exam days (30 Nov - 9 Dec). Ideas: training window (15 / 21 / 69 days), ridge 0.1 / 10 / 50, each station's own daily pattern, more upwind detail (near/far, 1/3/6 h), separate night and day weights, blending with the daily pattern.
+
+- On practice days, ridge 50 + night/day + more upwind detail looked about 4% better.
+- On the final exam it was **worse**: 3 h error 4.45 vs 4.25 for the current model, and it caught 9% of new rises above 37.5 vs 21%.
+- Why: the practice week had no sudden rises, so the "safer" settings won there and then missed the spikes in the dustier test week.
+- Decision: keep the current model. With about one month of data and few spike events, more tuning fits noise. Next real gains need more days (especially the burning season, now being collected) and fire data. Re-run this script monthly; make sure the practice days include some spikes.
 
 ### More training data is not always better (9 Dec 2026)
 

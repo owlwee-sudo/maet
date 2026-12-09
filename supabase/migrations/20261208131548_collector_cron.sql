@@ -8,10 +8,10 @@ select cron.schedule(
   '25 * * * *',
   $$
   select net.http_post(
-    url     := 'https://dmkndixpblxzkaaytzyy.supabase.co/functions/v1/collect-pm25',
+    url     := 'https://etjrrshffpkjsxppbhpj.supabase.co/functions/v1/collect-pm25',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRta25kaXhwYmx4emthYXl0enl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzAwNzgsImV4cCI6MjExMjMwNjA3OH0.Olmdwyq7pArBcAg5CwhyyrHIgryI0l14tg23Zps7rFs'
+      'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0anJyc2hmZnBranN4cHBiaHBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjIwOTAsImV4cCI6MjExMjM5ODA5MH0.0SREpjrS0BrDWVHGFdv_P_rBb1xukzliJvz3PQ8JCE8'
     ),
     timeout_milliseconds := 60000
   );

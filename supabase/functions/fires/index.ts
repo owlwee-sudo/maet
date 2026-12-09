@@ -1,7 +1,7 @@
 // Passes NASA FIRMS satellite fire spots (VIIRS, last 24 h) on to the maet web app.
 // NASA's files do not allow requests from other websites (no CORS header), so the browser
 // cannot load them itself. Public data: no key or secret needed, so anyone may call this.
-// Deploy: npx supabase functions deploy fires --no-verify-jwt --project-ref dmkndixpblxzkaaytzyy
+// Deploy: npx supabase functions deploy fires --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj
 // Output: {src, made, f: [[lat, lon, frp_MW, detected_unix_s], ...]}. tools/fires_snapshot.py writes the same format.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 

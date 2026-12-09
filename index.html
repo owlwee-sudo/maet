@@ -64,7 +64,7 @@ button{cursor:pointer}
 .sclear svg{width:10px;height:10px}
 .cancel{display:none;border:0;background:none;padding:0 2px;color:var(--accent);font-size:16px}
 #panel[data-view=search] .cancel{display:block}
-#panel[data-view=search] #langBtn,#panel[data-view=search] #bellBtn{display:none}
+#panel[data-view=search] #bellBtn{display:none}
 .brandline{display:flex;align-items:center;gap:8px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
 .brandline svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 2px 5px rgba(0,122,255,.25))}
 .brandline b{color:var(--ink);font-size:16px;letter-spacing:-.02em}
@@ -368,6 +368,8 @@ dialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:blur(4px)}
 .st-group{background:#fff;border-radius:12px;overflow:hidden}
 .st-group + .st-group,.st-foot + .st-group{margin-top:22px}
 .st-row{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 16px;font-size:16px;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a.st-row{text-decoration:none;color:inherit}
+.st-row[hidden],.st-group[hidden]{display:none}
 .st-row + .st-row::before{content:'';position:absolute;top:0;left:16px;right:0;height:1px;background:rgba(60,60,67,.13)}
 .st-row > span:first-child{flex:1;min-width:0}
 .st-row:active{background:rgba(0,0,0,.05)}
@@ -434,7 +436,6 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <button type="button" class="sclear" id="qClear" hidden data-t-aria="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </label>
       <button type="button" class="cancel" id="qCancel" data-t="cancel"></button>
-      <button class="pill" id="langBtn">EN</button>
       <button class="icon-btn" id="bellBtn" data-t-aria="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       </button>
@@ -496,6 +497,17 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
     <section class="st-page" data-page="main">
       <header class="st-head"><span></span><h2 id="stTitle" data-t="settings"></h2><button type="button" class="st-done" data-close data-t="done"></button></header>
       <div class="st-body">
+        <p class="st-cap" data-t="accCap"></p>
+        <div class="st-group" id="accOut">
+          <button type="button" class="st-row st-action" id="owlweeSignIn" data-t="owlweeIn"></button>
+        </div>
+        <div class="st-group" id="accIn" hidden>
+          <div class="st-row st-trip"><div><span data-t="owlweeAcc"></span><b id="accEmail"></b></div><span class="st-val" id="accSync"></span></div>
+          <a class="st-row" href="https://owlwee.co/account/" target="_blank" rel="noopener"><span data-t="owlweeManage"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></a>
+          <button type="button" class="st-row st-action danger" id="owlweeSignOut" data-t="owlweeOut"></button>
+        </div>
+        <p class="st-foot" id="accFoot"></p>
+
         <p class="st-cap" data-t="meTitle"></p>
         <div class="st-group">
           <button type="button" class="st-row" data-go="age"><span data-t="ageLbl"></span><span class="st-val" id="vAge"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
@@ -516,6 +528,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <p class="st-foot" data-t="notifNote"></p>
 
         <div class="st-group">
+          <button type="button" class="st-row" data-go="lang"><span data-t="langRow"></span><span class="st-val" id="vLang"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="traffic"><span data-t="ttTitle"></span><span class="st-val" id="vTT"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
         </div>
         <p class="st-foot" data-t="meNote"></p>
@@ -571,6 +584,15 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <p class="st-foot" data-t="thrNote"></p>
       </div>
     </section>
+    <section class="st-page sub" data-page="lang" inert>
+      <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="langRow"></h2><span></span></header>
+      <div class="st-body">
+        <div class="st-group">
+          <label class="st-row st-opt"><span>ไทย</span><input type="radio" name="lang" value="th"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+          <label class="st-row st-opt"><span>English</span><input type="radio" name="lang" value="en"><i class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></label>
+        </div>
+      </div>
+    </section>
     <section class="st-page sub" data-page="traffic" inert>
       <header class="st-head"><button type="button" class="st-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span data-t="settings"></span></button><h2 data-t="ttTitle"></h2><span></span></header>
       <div class="st-body">
@@ -608,7 +630,7 @@ const BKK = {lat: 13.7466, lon: 100.5480};
 const TH_BBOX = '97.3,5.6,105.7,20.5';
 // Fire spots from NASA FIRMS satellites. NASA blocks browser requests from other sites,
 // so the Supabase function `fires` passes them on; fires.json is a saved copy (tools/fires_snapshot.py).
-const FIRES_LIVE = 'https://dmkndixpblxzkaaytzyy.supabase.co/functions/v1/fires';
+const FIRES_LIVE = 'https://etjrrshffpkjsxppbhpj.supabase.co/functions/v1/fires';
 const FIRES_SAVED = 'fires.json';
 const FIRE_MAX_AGE = 36 * 3600e3;   // ignore fire spots older than this
 // Smoke score (team judgment, not calibrated): see fireRisk().
@@ -667,9 +689,10 @@ function personalTips(level, pr = state.profile) { // level = PCD colour index 0
   return keys.map(k => t(k));
 }
 const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
-function persist() {
+function saveLocal() {
   try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile})); } catch {}
 }
+function persist() { saveLocal(); scheduleSync(); }
 
 /* ================= text ================= */
 const I = {
@@ -786,6 +809,14 @@ th: {
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
   ttErr: 'ทดสอบคีย์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ttNone: 'ยังไม่มีคีย์ ใช้ค่าประมาณจากช่วงเวลา', ttTesting: 'กำลังทดสอบ…',
   ttBadRoute: 'คีย์ TomTom ใช้ไม่ได้ ใช้ค่าประมาณจากช่วงเวลาแทน',
+  accCap: 'บัญชี owlwee', owlweeIn: 'ลงชื่อเข้าใช้ด้วย owlwee', owlweeAcc: 'บัญชี owlwee',
+  langRow: 'ภาษา',
+  owlweeManage: 'จัดการบัญชีที่ owlwee.co', owlweeOut: 'ออกจากระบบ',
+  owlweeSync: 'ซิงค์แล้ว', owlweeSyncing: 'กำลังซิงค์…',
+  owlweeSignedIn: 'ลงชื่อเข้าใช้ด้วย owlwee แล้ว', owlweeSignedOut: 'ออกจากระบบแล้ว',
+  owlweeCancelled: 'ยกเลิกการลงชื่อเข้าใช้แล้ว', owlweeFail: 'ลงชื่อเข้าใช้ไม่สำเร็จ ลองใหม่อีกครั้ง',
+  accNoteOut: 'ลงชื่อเข้าใช้เพื่อซิงค์การตั้งค่า "เกี่ยวกับคุณ" และระดับเตือนฝุ่นข้ามอุปกรณ์ ถ้าไม่ลงชื่อเข้าใช้ ข้อมูลจะอยู่ในเบราว์เซอร์นี้เท่านั้น',
+  accNoteIn: 'ซิงค์การตั้งค่ากับบัญชี owlwee ของคุณแล้ว (ไม่รวมคีย์ TomTom ซึ่งอยู่ในเบราว์เซอร์นี้เท่านั้น)',
 },
 en: {
   tagline: 'Walk to school, dodge the PM2.5',
@@ -900,6 +931,14 @@ en: {
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
   ttErr: 'Could not test the key. Check the internet and try again', ttNone: 'No key yet — using the time-of-day estimate', ttTesting: 'Testing…',
   ttBadRoute: 'TomTom key not valid — using the time-of-day estimate',
+  accCap: 'owlwee account', owlweeIn: 'Sign in with owlwee', owlweeAcc: 'owlwee account',
+  langRow: 'Language',
+  owlweeManage: 'Manage account on owlwee.co', owlweeOut: 'Sign out',
+  owlweeSync: 'Synced', owlweeSyncing: 'Syncing…',
+  owlweeSignedIn: 'Signed in with owlwee', owlweeSignedOut: 'Signed out',
+  owlweeCancelled: 'Sign-in cancelled', owlweeFail: 'Could not sign in. Please try again.',
+  accNoteOut: 'Sign in to sync your “About you” and warning settings across devices. Without signing in, everything stays in this browser only.',
+  accNoteIn: 'Your settings sync with your owlwee account (your TomTom key stays in this browser only).',
 }};
 const t = (k, v = {}) => String(I[state.lang][k] ?? I.th[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 
@@ -1673,13 +1712,14 @@ function applyLang() {
   $$('[data-t-ph]').forEach(el => el.placeholder = t(el.dataset.tPh));
   $$('[data-t-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.tAria)));
   $$('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
-  $('#langBtn').textContent = state.lang === 'th' ? 'EN' : 'ไทย';
+  if ($('#vLang')) $('#vLang').textContent = state.lang === 'th' ? 'ไทย' : 'English';
+  $$('input[name=lang]').forEach(x => x.checked = x.value === state.lang);
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   $('#pinHint').textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pinHintMouse' : 'pinHint');
   if (state.view === 'search') $('#q').placeholder = t(search.target === 'from' ? 'fromPh' : search.target === 'to' ? 'toPh' : 'searchPh');
   const locBtn = locCtl.getContainer();
   if (locBtn) { locBtn.setAttribute('aria-label', t('useGps')); locBtn.title = t('useGps'); }
-  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT();
+  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT(); renderAuth();
   renderView(); renderRecents(); if (state.view === 'search' && !$('#q').value.trim()) emptySuggest();
   document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
 }
@@ -2433,6 +2473,7 @@ function stGo(page) {
 function openSettings() {
   const pr = state.profile;
   $$('input[name=age]').forEach(x => x.checked = x.value === pr.age);
+  $$('input[name=lang]').forEach(x => x.checked = x.value === state.lang);
   $$('input[name=cond]').forEach(x => x.checked = (pr.cond || []).includes(x.value));
   $$('input[name=mask]').forEach(x => x.checked = x.value === pr.mask);
   $$('input[name=thr]').forEach(r => r.checked = r.value === state.thrMode);
@@ -2440,7 +2481,7 @@ function openSettings() {
   $('#notifOn').checked = state.notify.on;
   $('#notifTime').value = state.notify.time;
   $('#onlyHigh').checked = state.notify.onlyHigh;
-  stGo('main'); renderSettings(); renderSaved(); renderTT();
+  stGo('main'); renderAuth(); renderSettings(); renderSaved(); renderTT();
   dlg.classList.remove('closing'); dlg.style.transform = ''; dlg.showModal();
   $('#settings .st-done').focus({preventScroll: true});
 }
@@ -2594,11 +2635,190 @@ setInterval(() => { // fires while the page is open
   if (mins >= target && mins < target + 30 && n.last !== today) { n.last = today; persist(); runCheck(false); }
 }, 20000);
 
+/* ================= owlwee account + settings sync ================= */
+const SB_URL = 'https://etjrrshffpkjsxppbhpj.supabase.co';
+const SB_KEY = 'sb_publishable_aUZZESVRasOTkjpwGG02kw_vdnf-E2Q';
+const OWLWEE_AUTH = 'https://owlwee.co/account/authorize/';
+const AUTH_EXCHANGE = `${SB_URL}/functions/v1/auth-owlwee`;
+const AUTH_KEY = 'maet.auth';
+const OAUTH_TMP_KEY = 'maet.oauth';
+let syncTimer = null, syncing = false;
+
+function b64u(bytes) {
+  let s = ''; for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function loadAuth() {
+  try {
+    const d = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+    return d && d.access_token && d.refresh_token && d.user?.id ? d : null;
+  } catch { return null; }
+}
+function saveAuth(s) {
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify(s)); } catch {}
+}
+function clearAuth() {
+  clearTimeout(syncTimer); syncing = false;
+  try { localStorage.removeItem(AUTH_KEY); } catch {}
+}
+function renderAuth() {
+  const auth = loadAuth();
+  if ($('#accOut')) $('#accOut').hidden = !!auth;
+  if ($('#accIn')) $('#accIn').hidden = !auth;
+  if (auth) {
+    if ($('#accEmail')) $('#accEmail').textContent = auth.user.email || '';
+    if ($('#accSync')) $('#accSync').textContent = syncing ? t('owlweeSyncing') : t('owlweeSync');
+  }
+  if ($('#accFoot')) $('#accFoot').textContent = t(auth ? 'accNoteIn' : 'accNoteOut');
+}
+async function startOwlweeLogin() {
+  const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  const challenge = b64u(new Uint8Array(digest));
+  const stateStr = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const redirectUri = location.origin + '/';
+  try { sessionStorage.setItem(OAUTH_TMP_KEY, JSON.stringify({verifier, state: stateStr, redirectUri})); } catch {}
+  const q = new URLSearchParams({
+    client_id: 'maet', redirect_uri: redirectUri, response_type: 'code',
+    code_challenge: challenge, code_challenge_method: 'S256', state: stateStr,
+  });
+  location.href = `${OWLWEE_AUTH}?${q}`;
+}
+async function signOutOwlwee() {
+  const auth = loadAuth();
+  clearAuth(); renderAuth(); toast(t('owlweeSignedOut'));
+  if (auth?.access_token) {
+    fetch(`${SB_URL}/auth/v1/logout`, {
+      method: 'POST',
+      headers: {apikey: SB_KEY, Authorization: `Bearer ${auth.access_token}`},
+    }).catch(() => {});
+  }
+}
+async function getAccessToken() {
+  const auth = loadAuth();
+  if (!auth) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (auth.expires_at && auth.expires_at - nowSec > 60) return auth.access_token;
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', apikey: SB_KEY},
+      body: JSON.stringify({refresh_token: auth.refresh_token}),
+    });
+    if (r.status === 400 || r.status === 401) { clearAuth(); renderAuth(); return null; }
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d.access_token) return null;
+    const updated = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token || auth.refresh_token,
+      expires_at: d.expires_at || (nowSec + (d.expires_in || 3600)),
+      user: auth.user,
+    };
+    saveAuth(updated);
+    return updated.access_token;
+  } catch { return null; }
+}
+function scheduleSync() {
+  if (!loadAuth()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncToCloud(); }, 700);
+}
+async function syncToCloud() {
+  const auth = loadAuth(); if (!auth) return;
+  const tok = await getAccessToken(); if (!tok) return;
+  syncing = true; renderAuth();
+  try {
+    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.user.id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json', apikey: SB_KEY,
+        Authorization: `Bearer ${tok}`, Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        lang: state.lang, thr_mode: state.thrMode, thr_custom: state.thrCustom,
+        notify_on: !!state.notify.on, notify_time: state.notify.time || '06:30',
+        notify_only_high: !!state.notify.onlyHigh,
+        prefs: {profile: state.profile, voice: state.voice, trip: state.notify.trip || null},
+      }),
+    });
+  } catch {} finally { syncing = false; renderAuth(); }
+}
+async function syncFromCloud() {
+  const auth = loadAuth(); if (!auth) return;
+  const tok = await getAccessToken(); if (!tok) return;
+  syncing = true; renderAuth();
+  try {
+    const r = await fetch(
+      `${SB_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.user.id)}&select=lang,thr_mode,thr_custom,notify_on,notify_time,notify_only_high,prefs`,
+      {headers: {apikey: SB_KEY, Authorization: `Bearer ${tok}`}},
+    );
+    if (!r.ok) return;
+    const rows = await r.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (row && row.prefs && Object.keys(row.prefs).length > 0) {
+      if (row.lang === 'th' || row.lang === 'en') state.lang = row.lang;
+      if (['auto', 'general', 'sensitive', 'custom'].includes(row.thr_mode)) state.thrMode = row.thr_mode;
+      if (typeof row.thr_custom === 'number' && isFinite(row.thr_custom)) state.thrCustom = row.thr_custom;
+      state.notify.on = !!row.notify_on;
+      if (typeof row.notify_time === 'string' && row.notify_time) state.notify.time = row.notify_time.slice(0, 5);
+      state.notify.onlyHigh = !!row.notify_only_high;
+      if (row.prefs.profile) state.profile = Object.assign({age: 'adult', cond: [], mask: 'none'}, row.prefs.profile);
+      if (typeof row.prefs.voice === 'boolean') state.voice = row.prefs.voice;
+      if ('trip' in row.prefs) state.notify.trip = row.prefs.trip;
+      saveLocal(); applyLang(); renderSettings(); renderSaved();
+      if (dlg.open) {
+        $$('input[name=age]').forEach(x => x.checked = x.value === state.profile.age);
+        $$('input[name=cond]').forEach(x => x.checked = (state.profile.cond || []).includes(x.value));
+        $$('input[name=mask]').forEach(x => x.checked = x.value === state.profile.mask);
+        $$('input[name=thr]').forEach(x => x.checked = x.value === state.thrMode);
+        $('#thrCustom').value = state.thrCustom;
+        $('#notifOn').checked = state.notify.on;
+        $('#notifTime').value = state.notify.time;
+        $('#onlyHigh').checked = state.notify.onlyHigh;
+      }
+    } else {
+      syncing = false;
+      await syncToCloud();
+    }
+  } catch {} finally { syncing = false; renderAuth(); }
+}
+async function handleOwlweeCallback() {
+  const u = new URL(location.href);
+  const code = u.searchParams.get('code'), err = u.searchParams.get('error'), st = u.searchParams.get('state');
+  if (!st && !code && !err) return;
+  for (const k of ['code', 'error', 'state']) u.searchParams.delete(k);
+  const clean = u.pathname + (u.searchParams.toString() ? `?${u.searchParams}` : '') + u.hash;
+  history.replaceState(null, '', clean);
+  let pending = null;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(OAUTH_TMP_KEY) || 'null');
+    sessionStorage.removeItem(OAUTH_TMP_KEY);
+  } catch {}
+  if (err === 'access_denied') { toast(t('owlweeCancelled')); return; }
+  if (!code || !pending || pending.state !== st) { toast(t('owlweeFail')); return; }
+  try {
+    const r = await fetch(AUTH_EXCHANGE, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', apikey: SB_KEY},
+      body: JSON.stringify({code, code_verifier: pending.verifier, redirect_uri: pending.redirectUri}),
+    });
+    if (!r.ok) { toast(t('owlweeFail')); return; }
+    const d = await r.json();
+    if (!d.access_token || !d.user?.id) { toast(t('owlweeFail')); return; }
+    saveAuth(d); renderAuth(); toast(t('owlweeSignedIn'));
+    await syncFromCloud();
+  } catch { toast(t('owlweeFail')); }
+}
+if ($('#owlweeSignIn')) $('#owlweeSignIn').onclick = startOwlweeLogin;
+if ($('#owlweeSignOut')) $('#owlweeSignOut').onclick = signOutOwlwee;
+
 /* ================= start ================= */
-$('#langBtn').onclick = () => { state.lang = state.lang === 'th' ? 'en' : 'th'; persist(); applyLang(); };
+$$('input[name=lang]').forEach(x => x.addEventListener('change', () => { state.lang = x.value; persist(); applyLang(); renderSettings(); }));
 applyLang();
 setView('home');
 refreshAll(false);
+handleOwlweeCallback().then(() => { if (loadAuth()) syncFromCloud(); });
 if (navigator.permissions?.query) {
   navigator.permissions.query({name: 'geolocation'}).then(p => {
     if (p.state === 'granted') locate().then(g => { if (state.view === 'home') { focusAt(g, 15, 0.5, false); refreshAll(false); } }).catch(() => {});
