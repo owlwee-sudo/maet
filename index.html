@@ -27,7 +27,7 @@
 html,body{margin:0;height:100%;color:var(--ink);background:#f1f3f4;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-#map{position:fixed;inset:0}
+#map{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .leaflet-container{font-family:inherit;background:#f1f3f4}
 .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none !important}
 .leaflet-popup-content-wrapper{background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
@@ -43,9 +43,86 @@ button{cursor:pointer}
 #panel{position:fixed;top:14px;left:14px;width:376px;max-height:calc(100% - 28px);display:flex;flex-direction:column;
   background:var(--panel);backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%);
   border-radius:28px;border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow);z-index:1001;overflow:hidden}
-.grab{display:block;border:0;background:none;padding:9px 0 2px;width:100%;cursor:default}
-.grab span{display:block;margin:0 auto;width:36px;height:4px;border-radius:99px;background:rgba(60,60,67,.22)}
-.scroll{overflow:auto;padding:8px 16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
+.grab{display:none;border:0;background:none;padding:7px 0 3px;width:100%;flex:none}
+.grab span{display:block;margin:0 auto;width:36px;height:5px;border-radius:99px;background:rgba(60,60,67,.24)}
+.sheet-top{flex:none;padding:14px 16px 8px}
+.scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
+
+/* ---------- views: home, search, place, dir (directions), nav ---------- */
+.v{display:none}
+#panel[data-view=home] .v-home,#panel[data-view=search] .v-search,#panel[data-view=place] .v-place,
+#panel[data-view=dir] .v-dir,#panel[data-view=nav] .v-nav{display:block}
+#panel:not([data-view=home]):not([data-view=search]) .searchbar{display:none}
+#panel[data-view=home] .vh,#panel[data-view=search] .vh{display:none}
+.searchbar{display:flex;align-items:center;gap:8px}
+.sfield{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:12px;background:rgba(118,118,128,.14);cursor:text}
+.sfield>svg{width:17px;height:17px;color:var(--muted);flex:none}
+.sfield input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16.5px;padding:0;-webkit-appearance:none;appearance:none}
+.sfield input::placeholder{color:var(--muted)}
+.sfield input::-webkit-search-cancel-button{display:none}
+.sclear{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:rgba(118,118,128,.45);color:#fff;display:grid;place-items:center;flex:none}
+.sclear svg{width:10px;height:10px}
+.cancel{display:none;border:0;background:none;padding:0 2px;color:var(--accent);font-size:16px}
+#panel[data-view=search] .cancel{display:block}
+#panel[data-view=search] #langBtn,#panel[data-view=search] #bellBtn{display:none}
+.brandline{display:flex;align-items:center;gap:8px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.brandline svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 2px 5px rgba(0,122,255,.25))}
+.brandline b{color:var(--ink);font-size:16px;letter-spacing:-.02em}
+.sec-title{margin:16px 2px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.vh{display:flex;align-items:flex-start;gap:10px}
+.vh-t{flex:1;min-width:0}
+.vh h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.vh p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.35}
+.xbtn{width:30px;height:30px;border-radius:50%;border:0;padding:0;background:rgba(118,118,128,.16);color:var(--ink2);display:grid;place-items:center;flex:none}
+.xbtn svg{width:13px;height:13px}
+.go-dir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:0;border-radius:14px;padding:12px;
+  background:var(--blue);color:#fff;font-weight:600;font-size:16px;box-shadow:0 6px 18px rgba(0,122,255,.28)}
+.go-dir svg{width:19px;height:19px}
+.pc-air{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);font-size:13px;color:var(--ink2);line-height:1.45}
+.pc-air .r-pm{margin-top:0}
+.tripcard{position:relative;margin-top:2px;padding:2px 50px 2px 12px;border-radius:16px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.tc-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;cursor:pointer}
+.tc-l{width:40px;flex:none;font-size:13px;color:var(--muted)}
+.tc-v{flex:1;min-width:0;font-size:15.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-v.mine{color:var(--blue)}
+.tripcard .sep{height:1px;background:var(--line);margin-left:73px}
+.tc-swap{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;padding:0;
+  background:rgba(118,118,128,.14);color:var(--ink2);display:grid;place-items:center}
+.tc-swap svg{width:17px;height:17px}
+.r-go{flex:none;border:0;border-radius:12px;padding:8px 16px;background:#34C759;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(52,199,89,.3)}
+.r-go:active{transform:scale(.96)}
+
+/* ---------- turn-by-turn ---------- */
+.navban{position:fixed;z-index:1100;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:12px;
+  padding:12px 12px 12px 14px;border-radius:22px;background:rgba(28,28,30,.9);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.navban.arrived{background:rgba(36,138,61,.93)}
+.nb-ic{width:50px;height:50px;flex:none;display:grid;place-items:center}
+.nb-ic svg{width:46px;height:46px}
+.nb-ic.left svg,.st-ic.left svg{transform:scaleX(-1)}
+.nb-txt{flex:1;min-width:0}
+.nb-d{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.nb-i{margin-top:3px;font-size:16.5px;font-weight:600;line-height:1.3;opacity:.92;overflow-wrap:anywhere}
+.nb-voice{width:36px;height:36px;flex:none;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.nb-voice svg{width:18px;height:18px}
+.nv{display:flex;align-items:center;gap:10px;width:100%}
+.nv-stats{flex:1;display:flex;gap:18px;min-width:0}
+.nv-stats div{display:flex;flex-direction:column}
+.nv-stats b{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.nv-stats span{font-size:12px;color:var(--muted)}
+.nv-end{flex:none;border:0;border-radius:999px;padding:10px 20px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
+.nv-end.done{background:var(--blue)}
+.nv-dust{margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--card-border);font-size:13px;color:var(--ink2);line-height:1.45}
+.nv-dust .r-pm{margin-top:0}
+.nv-ahead{margin-top:6px;color:#b45309;font-weight:600}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.st-ic{width:30px;height:30px;flex:none;border-radius:9px;background:rgba(118,118,128,.14);color:var(--ink);display:grid;place-items:center}
+.st-ic svg{width:20px;height:20px}
+.steps .st-d{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.navme{transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 9px rgba(0,122,255,.2)}
+.navme svg{width:28px;height:28px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.loc-ctl.off{color:var(--muted)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:-.025em}
 .brand svg{width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(0,122,255,.28))}
@@ -62,31 +139,20 @@ button{cursor:pointer}
 .icon-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .tagline{margin:2px 0 12px;color:var(--muted);font-size:13px}
 
-.trip{position:relative;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.04), 0 2px 10px rgba(0,0,0,.04);border-radius:20px;padding:3px 8px 3px 14px}
-.trip .row{display:flex;align-items:center;gap:10px;min-height:44px}
-.trip .sep{height:1px;background:var(--line);margin-left:23px}
 .dot{width:13px;height:13px;border-radius:50%;flex:none;border:2px solid #fff}
 .dot.from{background:var(--blue);box-shadow:0 0 0 3px rgba(0,122,255,.18), 0 1px 3px rgba(0,0,0,.15)}
 .dot.to{background:var(--red);box-shadow:0 0 0 3px rgba(255,59,48,.18), 0 1px 3px rgba(0,0,0,.15)}
-.trip .link{position:absolute;left:20px;top:32px;height:24px;border-left:2px dotted rgba(60,60,67,.25)}
-.trip input{flex:1;min-width:0;border:0;background:transparent;font-size:15.5px;padding:8px 0;outline:none}
-#fromInput::placeholder{color:var(--blue);opacity:1;font-weight:500}
-#fromInput.typed::placeholder{color:var(--muted);font-weight:400}
-#toInput::placeholder{color:var(--muted);opacity:1}
-.mini{width:32px;height:32px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;transition:background .15s}
-#gpsBtn{color:var(--blue)}
-.mini:hover{background:rgba(118,118,128,.12)}
-.mini svg{width:17px;height:17px}
 .hint{font-size:12px;color:var(--muted);margin:8px 4px 0}
 
-.suggest{list-style:none;margin:6px 0 0;padding:4px;background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
-  border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.13);border:1px solid rgba(255,255,255,.9)}
+.suggest{list-style:none;margin:6px 0 0;padding:4px;background:var(--card);border-radius:18px;border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.suggest:empty{display:none}
 .suggest li{padding:9px 10px;border-radius:12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:background .12s}
 .suggest li + li{border-top:1px solid rgba(60,60,67,.06)}
 .suggest li:hover,.suggest li.active{background:rgba(0,122,255,.09)}
 .suggest li .s-ic{width:26px;height:26px;border-radius:50%;background:rgba(255,59,48,.13);color:var(--red);display:grid;place-items:center;flex:none;margin-top:1px}
 .suggest li .s-ic svg{width:14px;height:14px}
+.suggest li .s-ic.me{background:rgba(0,122,255,.13);color:var(--blue)}
+.suggest li .s-ic.recent{background:rgba(118,118,128,.16);color:var(--ink2)}
 .suggest .s-name{font-weight:600;font-size:14.5px;line-height:1.3}
 .suggest .s-sub{font-size:12.5px;color:var(--muted);line-height:1.35}
 .suggest .s-msg{padding:10px;color:var(--muted);font-size:13.5px;cursor:default}
@@ -249,78 +315,93 @@ dialog::backdrop{background:rgba(0,0,0,.24);backdrop-filter:blur(4px)}
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;
   max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
 .toast.show{transform:translate(-50%,0);visibility:visible}
+body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 
 /* ---------- phone ---------- */
+@media (min-width:721px){
+  .navban{left:404px;right:auto;top:14px;width:min(480px,calc(100% - 420px))}
+}
 @media (max-width:720px){
-  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:57%;border-radius:28px 28px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
-  #panel.collapsed{max-height:176px}
-  .grab{cursor:pointer}
-  .scroll{padding-top:6px}
+  /* Bottom sheet with three heights (small / half / full); JS sets the height. */
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:47vh;max-height:none;border-radius:28px 28px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  #panel.anim{transition:height .34s cubic-bezier(.2,.9,.25,1)}
+  .grab{display:block;cursor:grab;touch-action:none}
+  .sheet-top{padding:4px 16px 8px;touch-action:none}
+  .leaflet-control-zoom{display:none}
   .leaflet-top.leaflet-right{top:calc(10px + env(safe-area-inset-top));right:10px}
   .wind-ctl{margin:0 !important}
   .leaflet-control-attribution{margin:8px 0 0 8px !important}
+  body.nav .leaflet-top{top:calc(var(--banH,96px) + 20px + env(safe-area-inset-top))}
 }
 </style>
 </head>
 <body>
 <div id="map" aria-label="map"></div>
 
-<aside id="panel">
-  <button class="grab" id="grab" aria-label="expand"><span></span></button>
+<aside id="panel" data-view="home">
+  <div class="grab" id="grab"><span></span></div>
+  <div class="sheet-top" id="sheetTop">
+    <div class="searchbar">
+      <label class="sfield">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-t-ph="searchPh">
+        <button type="button" class="sclear" id="qClear" hidden data-t-aria="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </label>
+      <button type="button" class="cancel" id="qCancel" data-t="cancel"></button>
+      <button class="pill" id="langBtn">EN</button>
+      <button class="icon-btn" id="bellBtn" data-t-aria="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+    </div>
+    <div class="vh" id="vh"></div>
+  </div>
   <div class="scroll" id="scroll">
-    <div class="head">
-      <div class="brand">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#32ADE6"/><stop offset="100%" stop-color="#007AFF"/></linearGradient></defs><rect width="32" height="32" rx="8.5" fill="url(#mg)"/><path d="M7 12.5h12.5a3.5 3.5 0 1 0-3.4-4.3M7 17h17a3.5 3.5 0 1 1-3.4 4.3M7 21.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <span>maet</span>
-      </div>
-      <div class="head-actions">
-        <button class="pill" id="langBtn">EN</button>
-        <button class="icon-btn" id="bellBtn" data-t-aria="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        </button>
-      </div>
-    </div>
-    <p class="tagline" data-t="tagline"></p>
-
-    <div class="trip">
-      <span class="link"></span>
-      <div class="row">
-        <span class="dot from"></span>
-        <input id="fromInput" autocomplete="off" enterkeyhint="search" data-t-ph="myLoc">
-        <button class="mini" id="gpsBtn" data-t-aria="useGps">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>
-        </button>
-      </div>
-      <div class="sep"></div>
-      <div class="row">
-        <span class="dot to"></span>
-        <input id="toInput" autocomplete="off" enterkeyhint="search" data-t-ph="toPh">
-        <button class="mini" id="clearTo" hidden data-t-aria="clear">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-    </div>
-    <ul class="suggest" id="suggest" hidden></ul>
-    <p class="hint" id="hint" data-t="searchHint"></p>
-
-    <div class="status" id="status"></div>
     <div class="msg" id="msg" hidden></div>
-    <div class="here" id="here" hidden></div>
-    <div class="alert" id="alert" hidden></div>
-    <div class="outlook" id="outlook" hidden></div>
-    <div class="routes" id="routes"></div>
-    <p class="note" id="note" hidden></p>
 
-    <div class="legend">
-      <h4 data-t="legendTitle"></h4>
-      <div class="lg" id="legend"></div>
-    </div>
-    <details class="about">
-      <summary data-t="about"></summary>
-      <div data-t-html="aboutBody"></div>
-    </details>
+    <section class="v v-home">
+      <div class="brandline">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#32ADE6"/><stop offset="100%" stop-color="#007AFF"/></linearGradient></defs><rect width="32" height="32" rx="8.5" fill="url(#mg)"/><path d="M7 12.5h12.5a3.5 3.5 0 1 0-3.4-4.3M7 17h17a3.5 3.5 0 1 1-3.4 4.3M7 21.5h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <b>maet</b><span data-t="tagline"></span>
+      </div>
+      <div class="status"></div>
+      <div class="here" id="here" hidden></div>
+      <div id="recents"></div>
+      <p class="hint" id="pinHint"></p>
+      <div class="legend">
+        <h4 data-t="legendTitle"></h4>
+        <div class="lg" id="legend"></div>
+      </div>
+      <details class="about">
+        <summary data-t="about"></summary>
+        <div data-t-html="aboutBody"></div>
+      </details>
+    </section>
+
+    <section class="v v-search">
+      <ul class="suggest" id="suggest"></ul>
+      <p class="hint" data-t="searchHint"></p>
+    </section>
+
+    <section class="v v-place" id="place"></section>
+
+    <section class="v v-dir">
+      <div class="tripcard" id="tripcard"></div>
+      <div class="alert" id="alert" hidden></div>
+      <div class="outlook" id="outlook" hidden></div>
+      <div class="routes" id="routes"></div>
+      <p class="note" id="note" hidden></p>
+      <div class="status"></div>
+    </section>
+
+    <section class="v v-nav" id="navBody"></section>
   </div>
 </aside>
+
+<div class="navban" id="navBan" hidden>
+  <div class="nb-ic" id="nbIc"></div>
+  <div class="nb-txt"><div class="nb-d" id="nbD"></div><div class="nb-i" id="nbI"></div></div>
+  <button type="button" class="nb-voice" id="nbVoice"></button>
+</div>
 
 <dialog id="settings">
   <form method="dialog" class="sheet">
@@ -398,11 +479,18 @@ const state = {
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
   routes: [], sel: 0, trip: null, open: new Set(), model: null,
+  view: 'home', place: null, voice: saved.voice ?? true,
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
+// Turn-by-turn walking state, and the phone bottom sheet (current height step and pixels).
+const nav = {on: false, r: null, cum: null, steps: [], s: 0, i: 0, next: null, follow: true, off: 0, watch: null, sim: null,
+  arrived: false, said: new Set(), warned: -1, pos: null, show: null, hd: 0, lastRe: 0, rerouting: false, wake: null, t0: 0};
+const sheet = {d: 'mid', h: 0, justDragged: false};
+// ?demo in the address simulates a walk along the route, for demos and testing without GPS.
+const DEMO = new URLSearchParams(location.search).has('demo');
 const thr = () => state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
 function persist() {
-  localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify}));
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice})); } catch {}
 }
 
 /* ================= text ================= */
@@ -413,7 +501,7 @@ th: {
   searchHint: 'พิมพ์ชื่อเต็มจะหาเจอง่ายกว่า เช่น "สาธิต มศว ประสานมิตร"',
   searching: 'กำลังค้นหา…', noResults: 'ไม่พบสถานที่ ลองพิมพ์ชื่อเต็ม เว้นวรรคระหว่างคำ แล้วกด Enter',
   searchFail: 'ค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่',
-  locating: 'กำลังหาตำแหน่งของคุณ…', gpsFail: 'ใช้ GPS ไม่ได้ พิมพ์จุดเริ่มต้นในช่องแรกแทนได้',
+  locating: 'กำลังหาตำแหน่งของคุณ…', gpsFail: 'ใช้ GPS ไม่ได้ แตะ "จาก" เพื่อเลือกจุดเริ่มต้นแทน',
   loadingAir: 'กำลังโหลดค่าฝุ่นล่าสุด…', airLine: 'PM2.5 รายชั่วโมง {time} น. · {n} สถานี · Air4Thai',
   airOld: 'ข้อมูลล่าสุดเมื่อ {time} น. (ยังไม่อัปเดต)', airFail: 'โหลดค่าฝุ่นไม่ได้', refresh: 'รีเฟรช', retry: 'ลองใหม่',
   routing: 'กำลังหาเส้นทางเดินและคำนวณฝุ่น…', routeFail: 'หาเส้นทางเดินไม่ได้ ลองใหม่อีกครั้ง',
@@ -475,6 +563,21 @@ th: {
   oFire: 'จุดไฟต้นลม (24 ชม.)', oFireV: '{n} จุด · คะแนนควัน {v}',
   fireNote: 'จุดไฟ: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม (5 ขึ้นไป = อาจมีควัน, 25 ขึ้นไป = น่าจะมาถึง) เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
   fireSaved: '(ใช้ข้อมูลไฟที่บันทึกไว้ เพราะโหลดสดไม่ได้)',
+  searchPh: 'ค้นหาสถานที่', fromPh: 'ค้นหาจุดเริ่มต้น', cancel: 'ยกเลิก', recents: 'ล่าสุด',
+  pinHint: 'กดค้างบนแผนที่เพื่อปักหมุด', pinHintMouse: 'คลิกขวาบนแผนที่เพื่อปักหมุด',
+  droppedPin: 'หมุดที่ปักไว้', away: 'ห่าง {d}', dirBtn: 'เส้นทางเดิน', directions: 'เส้นทาง',
+  fromLbl: 'จาก', toLbl: 'ถึง', swap: 'สลับจุดเริ่มต้นกับปลายทาง',
+  airHere: 'PM2.5 แถวนี้', noAirHere: 'ไม่มีสถานีวัดฝุ่นในระยะ 10 กม. จากจุดนี้',
+  go: 'ไป', end: 'จบ', done: 'เสร็จ', arrival: 'ถึงเวลา', minU: 'นาที', kmU: 'กม.', mU: 'ม.',
+  dustHere: 'ฝุ่นตรงนี้ (ค่าประมาณ)', dustAhead: 'ข้างหน้าฝุ่นสูงขึ้น {v} µg/m³ ในอีก {d}',
+  dustAheadSay: 'ข้างหน้าฝุ่นสูงขึ้น ใส่หน้ากากกันฝุ่น', nextTurns: 'ต่อไป',
+  arrived: 'ถึงจุดหมายแล้ว', arrivedSub: 'เดิน {dur} · ฝุ่นเฉลี่ยตามทาง {v} µg/m³',
+  rerouting: 'ออกนอกเส้นทาง กำลังหาทางใหม่', recenter: 'กลับไปที่ตำแหน่งของฉัน',
+  voiceOn: 'ปิดเสียงนำทาง', voiceOff: 'เปิดเสียงนำทาง',
+  navNoGps: 'การนำทางต้องใช้ GPS เปิดการเข้าถึงตำแหน่งแล้วลองใหม่', navDemo: 'โหมดสาธิต: จำลองการเดินตามเส้นทาง',
+  mLeft: 'เลี้ยวซ้าย', mRight: 'เลี้ยวขวา', mSlightLeft: 'เบี่ยงซ้าย', mSlightRight: 'เบี่ยงขวา',
+  mSharpLeft: 'หักซ้าย', mSharpRight: 'หักขวา', mStraight: 'เดินตรงไป', mRound: 'เข้าวงเวียน ออกทางที่ {n}',
+  mArrive: 'ถึงจุดหมาย', onto: '{v}เข้า {name}', sayIn: 'อีก {d} {ins}', meters: '{n} เมตร',
   noWeather: 'โหลดข้อมูลลมและพยากรณ์ไม่ได้ คะแนนใช้ค่าสถานีและถนนอย่างเดียว',
   ttTitle: 'จราจรสด (TomTom)', ttNote: 'สมัครฟรีที่ developer.tomtom.com แล้ววางคีย์ที่นี่ คีย์เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub ถ้าไม่มีคีย์ แอปจะประมาณจากช่วงเวลา',
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
@@ -487,7 +590,7 @@ en: {
   searchHint: 'Full names work best, e.g. "Srinakharinwirot"',
   searching: 'Searching…', noResults: 'No places found. Try the full name with spaces, then press Enter',
   searchFail: 'Search failed. Check the internet and try again',
-  locating: 'Finding your location…', gpsFail: 'GPS is not available. Type a starting point in the first box instead',
+  locating: 'Finding your location…', gpsFail: 'GPS is not available. Tap From to choose a starting point.',
   loadingAir: 'Loading latest PM2.5…', airLine: 'Hourly PM2.5 {time} · {n} stations · Air4Thai',
   airOld: 'Latest data from {time} (not updated yet)', airFail: 'Could not load PM2.5 data', refresh: 'Refresh', retry: 'Retry',
   routing: 'Finding walking routes and dust levels…', routeFail: 'Could not find a walking route. Try again',
@@ -549,6 +652,21 @@ en: {
   oFire: 'Fires upwind (24 h)', oFireV: '{n} · smoke score {v}',
   fireNote: 'Fires: NASA FIRMS satellites (VIIRS), newest spot {time} · Smoke score = fire power × how straight upwind × distance fade ÷ wind speed (5+ = possible, 25+ = likely). Our own estimate, not measured: a warning only, it does not change the PM2.5 numbers.',
   fireSaved: '(saved fire data: live data could not load)',
+  searchPh: 'Search for a place', fromPh: 'Search for a start', cancel: 'Cancel', recents: 'Recents',
+  pinHint: 'Long-press the map to drop a pin', pinHintMouse: 'Right-click the map to drop a pin',
+  droppedPin: 'Dropped Pin', away: '{d} away', dirBtn: 'Walking directions', directions: 'Directions',
+  fromLbl: 'From', toLbl: 'To', swap: 'Swap start and destination',
+  airHere: 'PM2.5 around here', noAirHere: 'No monitoring station within 10 km of this spot',
+  go: 'GO', end: 'End', done: 'Done', arrival: 'arrival', minU: 'min', kmU: 'km', mU: 'm',
+  dustHere: 'Dust here (estimate)', dustAhead: 'Dust rises ahead: {v} µg/m³ in {d}',
+  dustAheadSay: 'Dust rises ahead. Wear a dust mask.', nextTurns: 'Next',
+  arrived: 'You have arrived', arrivedSub: 'Walked {dur} · average dust on the way {v} µg/m³',
+  rerouting: 'Off route, finding a new way', recenter: 'Back to my location',
+  voiceOn: 'Mute voice guidance', voiceOff: 'Turn on voice guidance',
+  navNoGps: 'Navigation needs GPS. Allow location access and try again.', navDemo: 'Demo mode: simulating a walk along the route',
+  mLeft: 'Turn left', mRight: 'Turn right', mSlightLeft: 'Bear left', mSlightRight: 'Bear right',
+  mSharpLeft: 'Sharp left', mSharpRight: 'Sharp right', mStraight: 'Continue straight', mRound: 'At the roundabout, take exit {n}',
+  mArrive: 'Arrive at your destination', onto: '{v} onto {name}', sayIn: 'In {d}, {ins}', meters: '{n} metres',
   noWeather: 'Could not load wind and forecast; the score uses stations and roads only',
   ttTitle: 'Live traffic (TomTom)', ttNote: 'Get a free key at developer.tomtom.com and paste it here. It is stored only in this browser, never uploaded to GitHub. Without a key the app estimates traffic from the time of day.',
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
@@ -870,10 +988,48 @@ function fireRisk(p, m) {
 /* ================= routing ================= */
 async function osrm(pts, alts) {
   const url = OSRM_FOOT + pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';') +
-    `?overview=full&geometries=geojson${alts ? '&alternatives=true' : ''}`;
+    `?overview=full&geometries=geojson&steps=true${alts ? '&alternatives=true' : ''}`;
   const d = await getJSON(url, 20000);
   if (d.code !== 'Ok' || !d.routes?.length) throw new Error(d.code || 'NoRoute');
-  return d.routes.map(r => ({coords: r.geometry.coordinates.map(([lon, lat]) => ({lat, lon})), dist: r.distance, dur: r.duration}));
+  return d.routes.map(r => ({coords: r.geometry.coordinates.map(([lon, lat]) => ({lat, lon})), dist: r.distance, dur: r.duration,
+    steps: (r.legs || []).flatMap(leg => (leg.steps || []).map(s => ({type: s.maneuver.type, mod: s.maneuver.modifier || '', exit: s.maneuver.exit,
+      name: s.name || s.ref || '', loc: {lat: s.maneuver.location[1], lon: s.maneuver.location[0]}})))}));
+}
+/* ---- geometry along a route ---- */
+function cumDist(c) { const out = [0]; for (let i = 1; i < c.length; i++) out.push(out[i - 1] + dist(c[i - 1], c[i])); return out; }
+function projSeg(p, a, b) { // closest point to p on segment a-b: {d metres, u 0..1, p}
+  const kx = Math.cos(p.lat * RAD) * R * RAD, ky = R * RAD;
+  const ax = (a.lon - p.lon) * kx, ay = (a.lat - p.lat) * ky, dx = (b.lon - a.lon) * kx, dy = (b.lat - a.lat) * ky;
+  const L2 = dx * dx + dy * dy, u = L2 ? clamp(-(ax * dx + ay * dy) / L2, 0, 1) : 0;
+  return {d: Math.hypot(ax + u * dx, ay + u * dy), u, p: {lat: a.lat + (b.lat - a.lat) * u, lon: a.lon + (b.lon - a.lon) * u}};
+}
+function project(p, c, cum, from = 0, to = c.length - 1) { // closest place on the polyline: {d, i, at (metres from start), p}
+  let best = null;
+  for (let i = Math.max(0, from); i < Math.min(c.length - 1, to); i++) {
+    const q = projSeg(p, c[i], c[i + 1]);
+    if (!best || q.d < best.d) best = {d: q.d, i, at: cum[i] + q.u * (cum[i + 1] - cum[i]), p: q.p};
+  }
+  return best;
+}
+function pointAt(c, cum, s) {
+  for (let i = 1; i < c.length; i++) if (cum[i] >= s) {
+    const f = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+    return {lat: c[i - 1].lat + (c[i].lat - c[i - 1].lat) * f, lon: c[i - 1].lon + (c[i].lon - c[i - 1].lon) * f};
+  }
+  return c[c.length - 1];
+}
+// Keep only real turns (and roundabouts) that lie on the cleaned route, with their distance from the start.
+const TURNS = new Set(['left', 'right', 'slight left', 'slight right', 'sharp left', 'sharp right']);
+function buildSteps(raw, c) {
+  const cum = cumDist(c), out = [];
+  for (const s of raw || []) {
+    const round = /roundabout|rotary/.test(s.type) && s.exit;
+    if (!round && (!TURNS.has(s.mod) || s.type === 'depart' || s.type === 'arrive')) continue;
+    const q = project(s.loc, c, cum); if (!q || q.d > 15) continue;
+    out.push({type: s.type, mod: s.mod, exit: s.exit, name: s.name, round: !!round, at: q.at});
+  }
+  out.sort((a, b) => a.at - b.at);
+  return out.filter((s, i) => i === 0 || s.at - out[i - 1].at > 8);
 }
 // Via-point routes can walk into a dead end and back. Cut those spurs out.
 function cleanRoute(r) {
@@ -889,7 +1045,7 @@ function cleanRoute(r) {
     }
   }
   const len = lineLen(c), secPerM = r.dist > 0 ? r.dur / r.dist : 0.78;
-  return {coords: c, dist: len, dur: len * secPerM};
+  return {coords: c, dist: len, dur: len * secPerM, steps: buildSteps(r.steps, c)};
 }
 async function candidates(A, B) {
   const D = dist(A, B);
@@ -920,7 +1076,7 @@ function score(r, live, ctx) {
     const a = r.coords[i - 1], b = r.coords[i], L = dist(a, b); if (!L) continue;
     const mid = {lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2};
     const inc = roadInc(mid), live1 = inc > 0 && ctx.trafficLive ? ttNear(mid) : null;
-    segs.push({a, b, L, base: live.length ? pmAt(mid, live, ctx.wind) : null, inc, tm: live1 ? live1.mult : null, tc: live1 ? live1.c : null, tau: (cum + L / 2) * secPerM});
+    segs.push({a, b, L, at0: cum, base: live.length ? pmAt(mid, live, ctx.wind) : null, inc, tm: live1 ? live1.mult : null, tc: live1 ? live1.c : null, tau: (cum + L / 2) * secPerM});
     cum += L;
   }
   r.segs = segs;
@@ -1085,7 +1241,7 @@ const LocCtl = L.Control.extend({
     btn.type = 'button';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>';
     L.DomEvent.disableClickPropagation(btn);
-    btn.onclick = () => $('#gpsBtn').click();
+    btn.onclick = () => onLocBtn();
     return btn;
   }
 });
@@ -1127,7 +1283,7 @@ function drawFires() {
 }
 function showFires() {
   const F = state.fire; if (!F?.risk?.n) return;
-  if (isPhone()) $('#panel').classList.add('collapsed');
+  setSheet('min');
   fit([F.p, ...F.risk.hits]);
 }
 
@@ -1142,9 +1298,10 @@ function drawStations() {
 }
 function drawPins() {
   pinLayer.clearLayers();
-  if (state.gps) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
-  if (state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
-  if (state.to) L.marker(ll(state.to), {zIndexOffset: 700, interactive: false, icon: icon(
+  if (state.gps && !nav.on) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
+  if (state.view === 'dir' && state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
+  const dest = state.view === 'place' ? state.place : ['dir', 'nav'].includes(state.view) && !state.to?.me ? state.to : null;
+  if (dest) L.marker(ll(dest), {zIndexOffset: 700, interactive: false, icon: icon(
     '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#FF3B30" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
 }
 function runs(r) { // consecutive segments with the same colour level
@@ -1169,16 +1326,20 @@ function labelPoint(i) {
 }
 function drawRoutes() {
   routeLayer.clearLayers();
-  if (!state.routes.length) return;
-  state.routes.forEach((r, i) => {
+  if (!state.routes.length || !['dir', 'nav'].includes(state.view)) return;
+  if (!nav.on) state.routes.forEach((r, i) => {
     if (i === state.sel) return;
-    L.polyline(r.coords.map(ll), {color: '#ffffff', weight: 10, opacity: .85}).addTo(routeLayer);
-    L.polyline(r.coords.map(ll), {color: '#8e9aa8', weight: 6, opacity: .9}).on('click', () => select(i)).addTo(routeLayer);
+    L.polyline(r.coords.map(ll), {color: '#ffffff', weight: 10, opacity: .85, interactive: false}).addTo(routeLayer);
+    L.polyline(r.coords.map(ll), {color: '#8e9aa8', weight: 6, opacity: .9, interactive: false}).addTo(routeLayer);
+    // Wide invisible line so the route is easy to tap with a finger.
+    L.polyline(r.coords.map(ll), {color: '#000', weight: 28, opacity: 0.001}).on('click', () => select(i)).addTo(routeLayer);
   });
   const r = state.routes[state.sel];
-  L.polyline(r.coords.map(ll), {color: '#1f2937', weight: 11, opacity: .78, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
+  if (!r) return;
+  L.polyline(r.coords.map(ll), {color: '#1f2937', weight: 11, opacity: .78, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
   for (const run of runs(r))
-    L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round'}).addTo(routeLayer);
+    L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
+  if (nav.on) return;
   state.routes.forEach((r, i) => {
     const sel = i === state.sel, c = r.avg != null ? LV[lvIdx(r.avg)].c : '#aab5b8';
     const html = `<div class="bubble${sel ? ' sel' : ''}"><i style="--c:${c}"></i>${esc(fmtDur(r.dur).s)}${r.avg != null ? ` <small>PM ${f1(r.avg)}</small>` : ''}</div>`;
@@ -1187,8 +1348,24 @@ function drawRoutes() {
 }
 function fit(points) {
   const b = L.latLngBounds(points.map(ll)); const pr = $('#panel').getBoundingClientRect();
-  if (isPhone()) map.fitBounds(b, {paddingTopLeft: [30, 50], paddingBottomRight: [30, pr.height + 30], maxZoom: 17});
-  else map.fitBounds(b, {paddingTopLeft: [pr.right + 30, 40], paddingBottomRight: [70, 40], maxZoom: 17});
+  const top = nav.on ? $('#navBan').offsetHeight + 30 : 50;
+  if (isPhone()) map.fitBounds(b, {paddingTopLeft: [30, top], paddingBottomRight: [30, (sheet.h || pr.height) + 30], maxZoom: 17});
+  else map.fitBounds(b, {paddingTopLeft: [pr.right + 30, top], paddingBottomRight: [70, 40], maxZoom: 17});
+}
+// Put p at a spot in the visible map (not under the sheet or the turn banner). ry: 0 = top of the visible area, 1 = bottom.
+function focusAt(p, z, ry = 0.5, animate = true) {
+  z = z ?? map.getZoom();
+  const size = map.getSize(), pr = $('#panel').getBoundingClientRect();
+  let ox = 0, oy = 0;
+  if (isPhone()) {
+    const top = nav.on ? $('#navBan').offsetHeight + 20 : 0, bottom = sheet.h || pr.height;
+    oy = top + (size.y - top - bottom) * ry - size.y / 2;
+  } else {
+    ox = pr.right / 2;
+    const top = nav.on ? $('#navBan').offsetHeight + 20 : 0;
+    oy = top + (size.y - top) * ry - size.y / 2;
+  }
+  map.setView(map.unproject(map.project(ll(p), z).subtract([ox, oy]), z), z, {animate});
 }
 
 /* ================= UI: static text ================= */
@@ -1200,28 +1377,29 @@ function applyLang() {
   $$('[data-t-html]').forEach(el => el.innerHTML = t(el.dataset.tHtml));
   $('#langBtn').textContent = state.lang === 'th' ? 'EN' : 'ไทย';
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
-  if (state.from.type === 'gps') $('#fromInput').value = '';
-  else if (state.from.name === '__saved') $('#fromInput').value = t('savedLoc');
+  $('#pinHint').textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pinHintMouse' : 'pinHint');
+  if (state.view === 'search') $('#q').placeholder = t(search.target === 'from' ? 'fromPh' : search.target === 'to' ? 'toPh' : 'searchPh');
   const locBtn = locCtl.getContainer();
   if (locBtn) { locBtn.setAttribute('aria-label', t('useGps')); locBtn.title = t('useGps'); }
   renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT();
+  renderView(); renderRecents(); if (state.view === 'search' && !$('#q').value.trim()) emptySuggest();
   document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
 }
 
 /* ================= UI: status / messages ================= */
 let statusRetry = null;
-function renderStatus(loading) {
-  const el = $('#status'), live = liveStations();
-  if (loading) { el.innerHTML = `<span class="live off"></span>${esc(t('loadingAir'))}`; return; }
-  if (state.airError && !live.length) {
-    el.innerHTML = `<span class="live off"></span>${esc(t('airFail'))}<button id="stRetry">${esc(t('retry'))}</button>`;
-    $('#stRetry').onclick = () => statusRetry && statusRetry(); return;
+function renderStatus(loading) { // the data line, shown on the home view and under the routes
+  const live = liveStations(); let html = '';
+  if (loading) html = `<span class="live off"></span>${esc(t('loadingAir'))}`;
+  else if (state.airError && !live.length) html = `<span class="live off"></span>${esc(t('airFail'))}<button class="st-retry">${esc(t('retry'))}</button>`;
+  else if (live.length) {
+    const newest = new Date(Math.max(...live.map(s => +s.t)));
+    const old = Date.now() - newest > FRESH_HOURS * 3600e3;
+    html = `<span class="live${old ? ' warn' : ''}"></span>${esc(old ? t('airOld', {time: hhmm(newest)}) : t('airLine', {time: hhmm(newest), n: live.length}))}<button class="st-refresh">${esc(t('refresh'))}</button>`;
   }
-  if (!live.length) { el.innerHTML = ''; return; }
-  const newest = new Date(Math.max(...live.map(s => +s.t)));
-  const old = Date.now() - newest > FRESH_HOURS * 3600e3;
-  el.innerHTML = `<span class="live${old ? ' warn' : ''}"></span>${esc(old ? t('airOld', {time: hhmm(newest)}) : t('airLine', {time: hhmm(newest), n: live.length}))}<button id="stRefresh">${esc(t('refresh'))}</button>`;
-  $('#stRefresh').onclick = () => refreshAll(true);
+  $$('.status').forEach(el => { el.innerHTML = html; });
+  $$('.st-retry').forEach(b => { b.onclick = () => statusRetry && statusRetry(); });
+  $$('.st-refresh').forEach(b => { b.onclick = () => refreshAll(true); });
 }
 function showMsg(text, kind = '', retry) {
   const el = $('#msg');
@@ -1305,12 +1483,13 @@ function renderRoutes() {
       pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³</span><span>${esc(t('expected'))} · ${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
       more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${detailHTML(r)}</div>` : ''}`;
     }
-    b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags">${tags}</div></div>
+    b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags" style="flex:1">${tags}</div><button class="r-go" type="button">${esc(t('go'))}</button></div>
       <div class="r-meta">${walkIc}${esc(t('walk'))} · ${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}</div>
       ${pm}<div class="r-bar" style="background:${barGradient(r)}"></div>
       <div class="r-cmp${cmp.good ? ' good' : ''}">${esc(cmp.s)}</div>${more}`;
     const mb = b.querySelector('.more');
     if (mb) mb.onclick = e => { e.stopPropagation(); state.open.has(i) ? state.open.delete(i) : state.open.add(i); renderRoutes(); };
+    b.querySelector('.r-go').onclick = e => { e.stopPropagation(); startNav(i); };
     box.appendChild(b);
   });
   const notes = [];
@@ -1391,7 +1570,6 @@ function renderAlert() {
 }
 function select(i) {
   state.sel = i; renderRoutes(); drawRoutes();
-  if (isPhone()) $('#panel').classList.remove('collapsed');
 }
 
 /* ================= trip flow ================= */
@@ -1407,30 +1585,29 @@ function fromPoint() { return state.from.type === 'gps' ? state.gps : state.from
 async function route() {
   if (!state.to) return;
   const seq = ++routeSeq;
+  renderTrip();
+  state.routes = []; state.trip = null; renderRoutes(); routeLayer.clearLayers(); drawPins();
   let A = fromPoint();
   if (!A) {
     showMsg(t('locating'));
-    try { A = await locate(); } catch { if (seq === routeSeq) { showMsg(t('gpsFail'), 'warn'); $('#fromInput').focus(); } return; }
+    try { A = await locate(); } catch { if (seq === routeSeq) showMsg(t('gpsFail'), 'warn'); return; }
   }
   const B = state.to;
-  state.routes = []; state.trip = null; renderRoutes(); routeLayer.clearLayers(); drawPins();
   if (dist(A, B) < 40) { showMsg(t('samePlace'), 'warn'); return; }
   if (dist(A, B) > MAX_WALK_KM * 1000) { showMsg(t('tooFar', {km: MAX_WALK_KM}), 'warn'); fit([A, B]); return; }
   showMsg(t('routing'));
   $('#routes').innerHTML = '<div class="skel"></div><div class="skel"></div>';
-  $('#here').hidden = true;
   fit([A, B]);
   try {
     const res = await computeTrip(A, B, false);
-    if (seq !== routeSeq) return;
+    if (seq !== routeSeq || state.view !== 'dir') return;
     state.routes = res.routes; state.sel = 0; state.trip = res; state.open.clear();
     if (res.ctx.model.ok) { state.model = res.ctx.model; renderWind(); }
     state.fire = {p: res.ctx.mid, risk: res.ctx.fire}; drawFires();
     showMsg('');
     renderStatus(); renderRoutes(); drawStations(); drawRoutes();
-    fit(res.routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]]));
+    fitRoutes();
     $('#scroll').scrollTop = 0;
-    if (isPhone()) $('#panel').classList.remove('collapsed');
   } catch (e) {
     if (seq !== routeSeq) return;
     $('#routes').innerHTML = '';
@@ -1439,91 +1616,488 @@ async function route() {
 }
 
 /* ================= search ================= */
-const sug = {items: [], which: null, active: 0, seq: 0, timer: null};
-function hideSuggest() { $('#suggest').hidden = true; sug.items = []; }
-function suggestMsg(text) { const ul = $('#suggest'); ul.hidden = false; ul.innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; }
-function showSuggest(items) {
+const q = $('#q');
+const search = {target: 'dest', prev: 'home'}; // target: 'dest' (opens a place card), 'from' or 'to' (edits the trip)
+const sug = {items: [], active: 0, seq: 0, timer: null};
+const IC = {
+  pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9.5A2.5 2.5 0 1 1 12 7.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  me: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5L3.5 10.6c-.7.3-.6 1.3.1 1.5l6.8 2.1 2.1 6.8c.2.7 1.2.8 1.5.1L20.5 3.5z"/></svg>',
+  recent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-3 4 1 2 3h3M10 9l-1 6"/></svg>',
+  swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>',
+  voiceOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  voiceOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>',
+};
+function hideSuggest() { $('#suggest').innerHTML = ''; sug.items = []; }
+function suggestMsg(text) { $('#suggest').innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; }
+function showSuggest(items, quiet) {
   const ul = $('#suggest');
-  if (!items.length) { suggestMsg(t('noResults')); return; }
-  sug.items = items; sug.active = 0; ul.hidden = false;
-  const pin = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9.5A2.5 2.5 0 1 1 12 7.5a2.5 2.5 0 0 1 0 5z"/></svg>';
-  ul.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === 0 ? 'active' : ''}"><span class="s-ic">${pin}</span><div><div class="s-name">${esc(it.name)}</div><div class="s-sub">${esc(it.sub)}</div></div></li>`).join('');
-  ul.querySelectorAll('li').forEach(li => li.addEventListener('mousedown', e => { e.preventDefault(); pick(items[+li.dataset.i]); }));
+  if (!items.length) { if (quiet) hideSuggest(); else suggestMsg(t('noResults')); return; }
+  sug.items = items; sug.active = quiet ? -1 : 0;
+  ul.innerHTML = items.map((it, i) => `<li data-i="${i}" class="${i === sug.active ? 'active' : ''}"><span class="s-ic ${it.kind || ''}">${IC[it.kind] || IC.pin}</span><div><div class="s-name">${esc(it.name)}</div>${it.sub ? `<div class="s-sub">${esc(it.sub)}</div>` : ''}</div></li>`).join('');
+  ul.querySelectorAll('li').forEach(li => li.addEventListener('click', () => pick(items[+li.dataset.i])));
+}
+function emptySuggest() { // before typing: "My location" (when editing the trip) and recent places
+  const items = search.target === 'dest' ? [] : [{kind: 'me', me: true, name: t('myLoc')}];
+  items.push(...recents().map(r => ({...r, kind: 'recent'})));
+  showSuggest(items, true);
 }
 function bias() { return state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng}; }
-async function photon(q) {
+async function photon(qs) {
   const seq = ++sug.seq; suggestMsg(t('searching'));
   const c = bias();
   try {
-    const d = await getJSON(`${PHOTON}?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&limit=6&bbox=${TH_BBOX}&lang=${state.lang === 'en' ? 'en' : 'default'}`);
+    const d = await getJSON(`${PHOTON}?q=${encodeURIComponent(qs)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&limit=6&bbox=${TH_BBOX}&lang=${state.lang === 'en' ? 'en' : 'default'}`);
     if (seq !== sug.seq) return;
     showSuggest((d.features || []).map(f => {
       const p = f.properties;
       const sub = [p.street, p.district, p.city || p.county, p.state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== p.name).join(', ');
-      return {name: p.name || p.street || q, sub, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]};
+      return {name: p.name || p.street || qs, sub, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0]};
     }));
   } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
 }
-async function nominatim(q) { // only on Enter (Nominatim does not allow search-as-you-type)
+async function nominatim(qs) { // only on Enter (Nominatim does not allow search-as-you-type)
   const seq = ++sug.seq; suggestMsg(t('searching'));
   const c = bias();
   try {
     const vb = [c.lon - 0.4, c.lat + 0.4, c.lon + 0.4, c.lat - 0.4].map(x => x.toFixed(3)).join(',');
-    const d = await getJSON(`${NOMINATIM}?format=jsonv2&limit=6&countrycodes=th&accept-language=${state.lang}&viewbox=${vb}&q=${encodeURIComponent(q)}`);
+    const d = await getJSON(`${NOMINATIM}?format=jsonv2&limit=6&countrycodes=th&accept-language=${state.lang}&viewbox=${vb}&q=${encodeURIComponent(qs)}`);
     if (seq !== sug.seq) return;
     showSuggest(d.map(x => { const parts = x.display_name.split(', '); return {name: x.name || parts[0], sub: parts.slice(1, 4).join(', '), lat: +x.lat, lon: +x.lon}; }));
   } catch { if (seq === sug.seq) suggestMsg(t('searchFail')); }
 }
-function pick(it) {
-  const place = {type: 'place', name: it.name, lat: it.lat, lon: it.lon};
-  if (sug.which === 'from') { state.from = place; $('#fromInput').value = it.name; $('#fromInput').classList.add('typed'); }
-  else { state.to = place; $('#toInput').value = it.name; $('#clearTo').hidden = false; $('#hint').hidden = true; }
-  hideSuggest(); document.activeElement?.blur?.();
-  drawPins();
-  if (state.to) route(); else { map.setView(ll(place), 15); $('#toInput').focus(); }
+function openSearch(target) {
+  search.target = target;
+  if (state.view !== 'search') search.prev = state.view;
+  q.placeholder = t(target === 'from' ? 'fromPh' : target === 'to' ? 'toPh' : 'searchPh');
+  q.value = ''; $('#qClear').hidden = true;
+  setView('search'); emptySuggest();
+  if (document.activeElement !== q) q.focus();
 }
-function bindSearch(input, which) {
-  input.addEventListener('focus', () => { sug.which = which; if (isPhone()) $('#panel').classList.remove('collapsed'); });
-  input.addEventListener('input', () => {
-    sug.which = which; clearTimeout(sug.timer);
-    if (which === 'from') input.classList.toggle('typed', !!input.value);
-    if (which === 'to') $('#clearTo').hidden = !input.value;
-    const q = input.value.trim();
-    if (q.length < 2) { hideSuggest(); sug.seq++; return; }
-    sug.timer = setTimeout(() => photon(q), 380);
-  });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (!sug.items.length) return; e.preventDefault();
-      sug.active = (sug.active + (e.key === 'ArrowDown' ? 1 : -1) + sug.items.length) % sug.items.length;
-      $$('#suggest li').forEach((li, i) => li.classList.toggle('active', i === sug.active));
-    } else if (e.key === 'Enter') {
-      e.preventDefault(); clearTimeout(sug.timer);
-      if (sug.items.length) pick(sug.items[sug.active]);
-      else if (input.value.trim().length >= 2) nominatim(input.value.trim());
-    } else if (e.key === 'Escape') hideSuggest();
-  });
-  input.addEventListener('blur', () => setTimeout(() => {
-    if (document.activeElement === $('#fromInput') || document.activeElement === $('#toInput')) return;
-    hideSuggest();
-    if (which === 'from' && !input.value.trim() && state.from.type !== 'gps') { state.from = {type: 'gps'}; drawPins(); if (state.to) route(); }
-  }, 150));
+function closeSearch() {
+  clearTimeout(sug.timer); sug.seq++;
+  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  setView(search.prev && search.prev !== 'search' ? search.prev : 'home');
 }
-bindSearch($('#fromInput'), 'from');
-bindSearch($('#toInput'), 'to');
-$('#gpsBtn').onclick = async () => {
-  state.from = {type: 'gps'}; const fi = $('#fromInput'); fi.value = ''; fi.classList.remove('typed'); hideSuggest();
-  if (state.to) { route(); return; }
-  showMsg(t('locating'));
-  try { const g = await locate(); showMsg(''); map.setView(ll(g), 15); await refreshAll(false); }
-  catch { showMsg(t('gpsFail'), 'warn'); }
-};
-$('#clearTo').onclick = () => {
-  state.to = null; state.routes = []; state.trip = null; $('#toInput').value = ''; $('#clearTo').hidden = true; $('#hint').hidden = false;
-  routeLayer.clearLayers(); drawPins(); renderRoutes(); renderHere(); showMsg(''); $('#toInput').focus();
+async function pick(it) {
+  clearTimeout(sug.timer); sug.seq++;
+  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  const tg = search.target;
+  if (it.me) {
+    if (tg === 'from') state.from = {type: 'gps'};
+    else {
+      try { const g = state.gps || await locate(); state.to = {type: 'place', name: t('myLoc'), lat: g.lat, lon: g.lon, me: true}; }
+      catch { setView('dir'); showMsg(t('gpsFail'), 'warn'); return; }
+    }
+    setView('dir'); route(); return;
+  }
+  const place = {type: 'place', name: it.name, sub: it.sub || '', lat: it.lat, lon: it.lon};
+  addRecent(place);
+  if (tg === 'dest') { showPlace(place); return; }
+  if (tg === 'from') state.from = place; else { state.to = place; state.place = place; }
+  setView('dir'); route();
+}
+q.addEventListener('focus', () => { if (state.view !== 'search') openSearch('dest'); });
+q.addEventListener('input', () => {
+  clearTimeout(sug.timer);
+  const v = q.value.trim(); $('#qClear').hidden = !q.value;
+  if (v.length < 2) { sug.seq++; emptySuggest(); return; }
+  sug.timer = setTimeout(() => photon(v), 380);
+});
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!sug.items.length) return; e.preventDefault();
+    sug.active = (sug.active + (e.key === 'ArrowDown' ? 1 : -1) + sug.items.length) % sug.items.length;
+    $$('#suggest li').forEach((li, i) => li.classList.toggle('active', i === sug.active));
+  } else if (e.key === 'Enter') {
+    e.preventDefault(); clearTimeout(sug.timer);
+    if (sug.items.length && sug.active >= 0) pick(sug.items[sug.active]);
+    else if (q.value.trim().length >= 2) nominatim(q.value.trim());
+  } else if (e.key === 'Escape') closeSearch();
+});
+$('#qClear').onclick = () => { q.value = ''; $('#qClear').hidden = true; sug.seq++; emptySuggest(); q.focus(); };
+$('#qCancel').onclick = closeSearch;
+
+/* ---- recent places (this browser only) ---- */
+const RECENT_KEY = 'maet.recent';
+function recents() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && isFinite(x.lat) && isFinite(x.lon)).slice(0, 8) : [];
+  } catch { return []; }
+}
+function addRecent(p) {
+  const list = [{name: p.name, sub: p.sub || '', lat: p.lat, lon: p.lon}, ...recents().filter(x => x.name !== p.name || dist(x, p) > 50)].slice(0, 8);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+  renderRecents();
+}
+function renderRecents() {
+  const box = $('#recents'), list = recents().slice(0, 4);
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="sec-title">${esc(t('recents'))}</div><ul class="suggest">${list.map((r, i) => `<li data-i="${i}"><span class="s-ic recent">${IC.recent}</span><div><div class="s-name">${esc(r.name)}</div>${r.sub ? `<div class="s-sub">${esc(r.sub)}</div>` : ''}</div></li>`).join('')}</ul>`;
+  box.querySelectorAll('li').forEach(li => { li.onclick = () => showPlace({type: 'place', ...list[+li.dataset.i]}); });
+}
+
+/* ================= views: home → search → place card → directions → turn-by-turn ================= */
+const panel = $('#panel'), scrollEl = $('#scroll');
+const DETENTS = {home: ['min', 'mid', 'max'], search: ['max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid']};
+const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min'};
+function setView(v) {
+  state.view = v; panel.dataset.view = v;
+  document.body.classList.toggle('nav', v === 'nav');
+  $('#navBan').hidden = v !== 'nav';
+  showMsg('');
+  renderView();
+  setSheet(START_DETENT[v]);
+  scrollEl.scrollTop = 0;
+  drawPins(); drawRoutes();
+}
+function renderView() {
+  const v = state.view;
+  if (v === 'place') renderPlace();
+  else if (v === 'dir') renderTrip();
+  else if (v === 'nav') renderNav(true);
+  else $('#vh').innerHTML = '';
+  if (v === 'home') { renderHere(); renderRecents(); }
+}
+function goHome() {
+  routeSeq++;
+  state.place = null; state.to = null; state.routes = []; state.trip = null; state.from = {type: 'gps'};
+  routeLayer.clearLayers(); setView('home');
   updateFire(state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng});
+}
+const closeBtn = () => `<button class="xbtn" id="vClose" type="button" aria-label="${esc(t('close'))}">${IC.x}</button>`;
+
+/* ---- place card ---- */
+function showPlace(p) {
+  routeSeq++;
+  state.place = p; state.to = null; state.routes = []; state.trip = null; state.from = {type: 'gps'};
+  setView('place');
+  focusAt(p, Math.max(map.getZoom(), 16), 0.45);
+  ensureAir([{p, r: 15000}]).then(() => { drawStations(); if (state.place === p && state.view === 'place') renderPlace(); }).catch(() => {});
+}
+function renderPlace() {
+  const p = state.place; if (!p) return;
+  const d = state.gps ? dist(state.gps, p) : null;
+  const sub = [p.sub, d != null ? t('away', {d: fmtDist(d)}) : ''].filter(Boolean).join(' · ');
+  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(p.name)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${closeBtn()}`;
+  $('#vClose').onclick = goHome;
+  const live = liveStations(), w = state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null;
+  const v = live.length ? pmAt(p, live, w) : null, fr = fireRisk(p, state.model);
+  let air = `<div class="pc-air">${esc(t('noAirHere'))}</div>`;
+  if (v != null) {
+    const i = lvIdx(v);
+    air = `<div class="pc-air"><div class="r-pm"><span class="pm-chip" style="--c:${LV[i].c}"><i></i><b>${f1(v)}</b> µg/m³</span><span>${esc(t('airHere'))} · ${esc(lvName(i))}</span></div>` +
+      `<div class="pm-sub" style="margin-top:6px">${esc(t('estimated'))}</div>` +
+      (fr?.lvl ? `<div class="o-fire${fr.lvl === 2 ? ' hi' : ''}">${FLAME}<div>${esc(fireText(fr))}</div></div>` : '') +
+      `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p></div>`;
+  }
+  $('#place').innerHTML = `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>${air}`;
+  $('#dirBtn').onclick = () => { state.to = state.place; setView('dir'); route(); };
+}
+
+/* ---- directions: from / to card ---- */
+function renderTrip() {
+  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(t('directions'))}</h2></div>${closeBtn()}`;
+  $('#vClose').onclick = closeDir;
+  const fromMe = state.from.type === 'gps', toMe = !!state.to?.me;
+  const row = (k, lbl, val, me) => `<button class="tc-row" type="button" data-edit="${k}"><span class="dot ${k}"></span><span class="tc-l">${esc(t(lbl))}</span><span class="tc-v${me ? ' mine' : ''}">${esc(val)}</span></button>`;
+  $('#tripcard').innerHTML = row('from', 'fromLbl', fromMe ? t('myLoc') : state.from.name === '__saved' ? t('savedLoc') : state.from.name, fromMe) +
+    '<div class="sep"></div>' + row('to', 'toLbl', state.to ? (toMe ? t('myLoc') : state.to.name) : '', toMe) +
+    `<button class="tc-swap" id="swapBtn" type="button" aria-label="${esc(t('swap'))}" title="${esc(t('swap'))}">${IC.swap}</button>`;
+  $$('#tripcard .tc-row').forEach(b => { b.onclick = () => openSearch(b.dataset.edit); });
+  $('#swapBtn').onclick = swapTrip;
+}
+function closeDir() { if (state.place) showPlace(state.place); else goHome(); }
+async function swapTrip() {
+  const A = state.from, B = state.to; if (!B) return;
+  let newTo = A;
+  if (A.type === 'gps') {
+    try { const g = state.gps || await locate(); newTo = {type: 'place', name: t('myLoc'), lat: g.lat, lon: g.lon, me: true}; }
+    catch { showMsg(t('gpsFail'), 'warn'); return; }
+  }
+  state.from = B.me ? {type: 'gps'} : {...B, type: 'place'};
+  state.to = newTo;
+  route();
+}
+
+/* ---- dropped pin: long-press (or right-click) the map ---- */
+const PHOTON_REV = 'https://photon.komoot.io/reverse';
+map.on('contextmenu', e => { if (!nav.on) dropPin({lat: e.latlng.lat, lon: e.latlng.lng}); });
+async function dropPin(p) {
+  const place = {type: 'place', name: t('droppedPin'), sub: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, lat: p.lat, lon: p.lon, pin: true};
+  showPlace(place);
+  try {
+    const d = await getJSON(`${PHOTON_REV}?lat=${p.lat.toFixed(5)}&lon=${p.lon.toFixed(5)}&lang=${state.lang === 'en' ? 'en' : 'default'}`, 10000);
+    const f = d.features?.[0]?.properties;
+    if (!f || state.place !== place) return;
+    place.sub = [f.name, f.street, f.district, f.city || f.county].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || place.sub;
+    if (state.view === 'place') renderPlace();
+  } catch {}
+}
+
+/* ---- location button: find me, or (while walking) follow me again ---- */
+async function onLocBtn() {
+  if (nav.on) { nav.follow = true; renderNav(); if (nav.show) focusAt(nav.show, Math.max(map.getZoom(), 17), 0.62); return; }
+  showMsg(t('locating'));
+  try { const g = await locate(); showMsg(''); focusAt(g, 16); if (state.view === 'place') renderPlace(); await refreshAll(false); }
+  catch { showMsg(t('gpsFail'), 'warn'); }
+}
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || dlg.open || document.activeElement === q) return;
+  if (state.view === 'dir') closeDir(); else if (state.view === 'place') goHome();
+});
+
+/* ================= bottom sheet (phones): drag between small, half and full ================= */
+function detentPx(d) {
+  const H = window.innerHeight, padB = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+  const small = Math.round(Math.min(H * 0.42, $('#grab').offsetHeight + $('#sheetTop').offsetHeight + 12 + padB));
+  if (d === 'min') return small;
+  if (d === 'mid') return Math.round(Math.max(H * 0.46, small + 80));
+  return Math.round(H - (nav.on ? $('#navBan').offsetHeight + 24 : 52));
+}
+function setSheet(d, anim = true) {
+  if (!isPhone()) { panel.style.height = ''; panel.classList.remove('anim'); sheet.h = 0; scrollEl.style.touchAction = ''; return; }
+  const ds = DETENTS[state.view] || ['mid'];
+  if (!ds.includes(d)) d = ds.includes('mid') ? 'mid' : ds[0];
+  sheet.d = d; sheet.h = detentPx(d);
+  panel.classList.toggle('anim', anim); panel.style.height = sheet.h + 'px';
+  // Below full height, a swipe on the list moves the sheet; at full height the list scrolls.
+  scrollEl.style.touchAction = d === 'max' ? 'pan-y' : 'none';
+}
+const drag = {on: false};
+function dragStart(y, fromTop) {
+  if (!isPhone()) return;
+  Object.assign(drag, {on: true, y0: y, h0: sheet.h || panel.offsetHeight, fromTop, moved: false, last: y, lt: performance.now(), v: 0});
+}
+function dragMove(y, e) {
+  if (!drag.on) return;
+  const dy = y - drag.y0;
+  if (!drag.moved) {
+    if (Math.abs(dy) < 4) return;
+    // At full height the list scrolls; only a pull down from the top of the list moves the sheet.
+    if (!drag.fromTop && sheet.d === 'max' && (dy < 0 || scrollEl.scrollTop > 0)) { drag.on = false; return; }
+    if (e && !e.cancelable) { drag.on = false; return; }
+    drag.moved = true;
+  }
+  if (e?.cancelable) e.preventDefault();
+  const now = performance.now(); drag.v = (y - drag.last) / Math.max(1, now - drag.lt); drag.last = y; drag.lt = now;
+  const ds = DETENTS[state.view], lo = detentPx(ds[0]), hi = detentPx(ds[ds.length - 1]);
+  let h = drag.h0 - dy;
+  if (h > hi) h = hi + (h - hi) * 0.25; else if (h < lo) h = lo - (lo - h) * 0.25; // rubber band past the ends
+  panel.classList.remove('anim'); panel.style.height = h + 'px';
+}
+function dragEnd() {
+  if (!drag.on) return; drag.on = false;
+  if (!drag.moved) return;
+  sheet.justDragged = true; setTimeout(() => { sheet.justDragged = false; }, 80);
+  const ds = DETENTS[state.view], hs = ds.map(detentPx), h = panel.offsetHeight;
+  let i = hs.reduce((b, x, k) => Math.abs(x - h) < Math.abs(hs[b] - h) ? k : b, 0);
+  if (drag.v < -0.4) { const k = hs.findIndex(x => x > h + 4); i = k === -1 ? hs.length - 1 : k; }      // flick up
+  else if (drag.v > 0.4) { let j = 0; hs.forEach((x, k) => { if (x < h - 4) j = k; }); i = j; }          // flick down
+  setSheet(ds[i]);
+}
+panel.addEventListener('touchstart', e => { if (e.touches.length === 1) dragStart(e.touches[0].clientY, !!e.target.closest('#grab, #sheetTop')); }, {passive: true});
+panel.addEventListener('touchmove', e => { if (drag.on) dragMove(e.touches[0].clientY, e); }, {passive: false});
+panel.addEventListener('touchend', dragEnd);
+panel.addEventListener('touchcancel', dragEnd);
+$('#grab').addEventListener('mousedown', e => dragStart(e.clientY, true));
+$('#sheetTop').addEventListener('mousedown', e => { if (!e.target.closest('input, button')) dragStart(e.clientY, true); });
+addEventListener('mousemove', e => { if (drag.on) dragMove(e.clientY, e); });
+addEventListener('mouseup', dragEnd);
+panel.addEventListener('click', e => { if (sheet.justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+$('#grab').onclick = () => {
+  const ds = DETENTS[state.view], i = ds.indexOf(sheet.d);
+  setSheet(i === ds.length - 1 ? ds[Math.max(0, i - 1)] : ds[i + 1]);
 };
-$('#grab').onclick = () => { if (isPhone()) $('#panel').classList.toggle('collapsed'); };
+addEventListener('resize', () => setSheet(sheet.d, false));
+
+/* ================= turn-by-turn walking ================= */
+const MAN = {
+  straight: '<path d="M12 20V5M6.5 10.5L12 5l5.5 5.5"/>',
+  turn: '<path d="M8 20v-6.5A4.5 4.5 0 0 1 12.5 9H19M15 5l4 4-4 4"/>',
+  slight: '<path d="M9 20v-6l7.5-7.5M10.5 6h6v6"/>',
+  sharp: '<path d="M8 20V9a4 4 0 0 1 8 0v8M12.5 13.5L16 17l3.5-3.5"/>',
+  round: '<circle cx="12" cy="9" r="4"/><path d="M12 20v-7M14.8 6.2L19 2M15 2h4v4"/>',
+  arrive: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="2.6" fill="rgba(0,0,0,.5)" stroke="none"/>',
+};
+function manKind(st) {
+  if (!st) return {k: 'arrive', left: false};
+  if (st.round) return {k: 'round', left: false};
+  const m = st.mod || '';
+  return {k: m.startsWith('slight') ? 'slight' : m.startsWith('sharp') ? 'sharp' : m === 'straight' ? 'straight' : 'turn', left: m.includes('left')};
+}
+const manSvg = st => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${MAN[manKind(st).k]}</svg>`;
+function instr(st) {
+  if (!st) return t('mArrive');
+  if (st.round) return t('mRound', {n: st.exit});
+  const key = {left: 'mLeft', right: 'mRight', 'slight left': 'mSlightLeft', 'slight right': 'mSlightRight', 'sharp left': 'mSharpLeft', 'sharp right': 'mSharpRight'}[st.mod] || 'mStraight';
+  return st.name ? t('onto', {v: t(key), name: st.name}) : t(key);
+}
+const sayDist = d => t('meters', {n: d < 100 ? Math.max(10, Math.round(d / 10) * 10) : Math.round(d / 50) * 50});
+function speak(text) {
+  if (!state.voice || !text || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = state.lang === 'th' ? 'th-TH' : 'en-GB'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+}
+async function keepAwake(on) { // keep the screen on while walking
+  try {
+    if (on && !nav.wake && navigator.wakeLock) { nav.wake = await navigator.wakeLock.request('screen'); nav.wake.addEventListener?.('release', () => { nav.wake = null; }); }
+    if (!on && nav.wake) { const w = nav.wake; nav.wake = null; await w.release(); }
+  } catch { nav.wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (nav.on && !nav.arrived && document.visibilityState === 'visible') keepAwake(true); });
+function renderVoice() {
+  const b = $('#nbVoice'); b.innerHTML = state.voice ? IC.voiceOn : IC.voiceOff;
+  b.setAttribute('aria-label', t(state.voice ? 'voiceOn' : 'voiceOff')); b.title = b.getAttribute('aria-label');
+}
+$('#nbVoice').onclick = () => { state.voice = !state.voice; persist(); if (!state.voice) { try { speechSynthesis.cancel(); } catch {} } renderVoice(); };
+map.on('dragstart', () => { if (nav.on && nav.follow) { nav.follow = false; renderNav(); } });
+
+function startNav(i) {
+  const r = state.routes[i]; if (!r) return;
+  state.sel = i;
+  const c = r.coords;
+  Object.assign(nav, {on: true, r, cum: cumDist(c), steps: r.steps || [], s: 0, i: 0, next: (r.steps || [])[0] || null, follow: true, off: 0,
+    arrived: false, said: new Set(), warned: -1, pos: null, show: c[0], hd: bearing(c[0], c[Math.min(1, c.length - 1)]), t0: Date.now()});
+  setView('nav');
+  drawNavMe();
+  keepAwake(true);
+  if (DEMO) { toast(t('navDemo')); nav.sim = setInterval(simStep, 1000); }
+  else if (!('geolocation' in navigator)) { toast(t('navNoGps')); endNav(); return; }
+  else nav.watch = navigator.geolocation.watchPosition(onFix, e => { if (e.code === 1) { toast(t('navNoGps')); endNav(); } },
+    {enableHighAccuracy: true, maximumAge: 1000, timeout: 30000});
+  focusAt(state.gps && dist(state.gps, c[0]) < 150 ? state.gps : c[0], 17, 0.62, false);
+  speak(nav.next ? t('sayIn', {d: sayDist(nav.next.at), ins: instr(nav.next)}) : t('mArrive'));
+}
+function simStep() { // ?demo: walk along the route at 6× walking speed
+  if (!nav.on || nav.arrived) return;
+  const p = pointAt(nav.r.coords, nav.cum, Math.min(nav.cum[nav.cum.length - 1], nav.s + 1.4 * 6));
+  onFix({coords: {latitude: p.lat, longitude: p.lon, accuracy: 5, heading: null}});
+}
+function onFix(fix) {
+  const pos = {lat: fix.coords.latitude, lon: fix.coords.longitude, acc: fix.coords.accuracy || 0, hd: fix.coords.heading};
+  state.gps = {lat: pos.lat, lon: pos.lon};
+  if (!nav.on || nav.arrived) return;
+  const c = nav.r.coords;
+  let pr = project(pos, c, nav.cum, nav.i - 5, nav.i + 80);
+  if (!pr || pr.d > 40) { const all = project(pos, c, nav.cum); if (all && (!pr || all.d < pr.d)) pr = all; }
+  const onRoute = !!pr && pr.d <= Math.max(35, pos.acc * 1.2);
+  if (onRoute) { nav.off = 0; nav.s = pr.at; nav.i = pr.i; }
+  else if (++nav.off >= 3) reroute(pos); // three fixes in a row off the route
+  nav.pos = pos; nav.show = onRoute ? pr.p : pos;
+  const moving = pos.hd != null && !isNaN(pos.hd) && (fix.coords.speed ?? 1) > 0.3;
+  nav.hd = moving ? pos.hd : bearing(c[nav.i], c[Math.min(nav.i + 1, c.length - 1)]);
+  drawNavMe();
+  if (nav.cum[nav.cum.length - 1] - nav.s < 15 || dist(pos, c[c.length - 1]) < 20) { arrive(); return; }
+  nav.next = nav.steps.find(st => st.at > nav.s + 4) || null;
+  prompts();
+  if (nav.follow) focusAt(nav.show, Math.max(map.getZoom(), 16), 0.62);
+  renderNav();
+}
+let navMe = null;
+function drawNavMe() {
+  if (!nav.on || !nav.show) { if (navMe) { navMe.remove(); navMe = null; } return; }
+  const html = `<div class="navme"><svg viewBox="0 0 28 28" style="transform:rotate(${Math.round(nav.hd || 0)}deg)"><circle cx="14" cy="14" r="11.5" fill="#007AFF" stroke="#fff" stroke-width="3"/><path d="M14 6.5l5 11.5-5-3-5 3z" fill="#fff"/></svg></div>`;
+  if (!navMe) navMe = L.marker(ll(nav.show), {icon: icon(html), interactive: false, keyboard: false, zIndexOffset: 3000}).addTo(map);
+  else { navMe.setLatLng(ll(nav.show)); navMe.setIcon(icon(html)); }
+}
+function dustNow() {
+  const sg = nav.r?.segs; if (!sg?.length) return null;
+  for (const x of sg) if (nav.s < x.at0 + x.L) return x.v;
+  return sg[sg.length - 1].v;
+}
+function dustAhead() { // dustiest spot in the next 300 m, if it is a worse colour level than here
+  const sg = nav.r?.segs, now = dustNow(); if (!sg?.length || now == null) return null;
+  let best = null;
+  sg.forEach((x, k) => {
+    if (x.v == null || x.at0 + x.L <= nav.s || x.at0 > nav.s + 300) return;
+    if (!best || x.v > best.v) best = {v: x.v, d: Math.max(0, x.at0 - nav.s), seg: k};
+  });
+  return best && lvIdx(best.v) > lvIdx(now) ? best : null;
+}
+function prompts() { // voice: about 90 m before a turn, at the turn, and when dust ahead passes your warning level
+  const nx = nav.next;
+  if (nx) {
+    const d = nx.at - nav.s, k = nav.steps.indexOf(nx);
+    if (d <= 20 && !nav.said.has(k + 'n')) { nav.said.add(k + 'n').add(k + 'f'); speak(instr(nx)); }
+    else if (d <= 90 && d > 35 && !nav.said.has(k + 'f')) { nav.said.add(k + 'f'); speak(t('sayIn', {d: sayDist(d), ins: instr(nx)})); }
+  }
+  const a = dustAhead();
+  if (a && a.v > thr() && nav.warned !== a.seg) { nav.warned = a.seg; speak(t('dustAheadSay')); }
+}
+async function reroute(pos) {
+  if (nav.rerouting || Date.now() - nav.lastRe < 12000 || !state.to) return;
+  nav.rerouting = true; nav.lastRe = Date.now(); nav.off = 0;
+  toast(t('rerouting')); speak(t('rerouting'));
+  try {
+    const [raw] = await osrm([pos, state.to], false), r = cleanRoute(raw);
+    if (state.trip) score(r, liveStations(), state.trip.ctx);
+    if (!nav.on || nav.arrived) return;
+    r.isRec = true; state.routes = [r]; state.sel = 0;
+    Object.assign(nav, {r, cum: cumDist(r.coords), steps: r.steps, s: 0, i: 0, said: new Set(), warned: -1});
+    nav.next = nav.steps[0] || null;
+    drawRoutes(); renderNav();
+  } catch {} finally { nav.rerouting = false; }
+}
+function stopTracking() {
+  if (nav.watch != null) navigator.geolocation.clearWatch(nav.watch);
+  clearInterval(nav.sim); nav.watch = null; nav.sim = null;
+}
+function arrive() {
+  nav.arrived = true; stopTracking(); keepAwake(false);
+  speak(t('arrived')); renderNav(true); setSheet('min');
+}
+function endNav() {
+  const arrived = nav.arrived;
+  stopTracking(); keepAwake(false); try { speechSynthesis.cancel(); } catch {}
+  nav.on = false; nav.arrived = false; drawNavMe();
+  locCtl.getContainer()?.classList.remove('off');
+  if (arrived) { goHome(); return; }
+  setView('dir'); renderRoutes(); fitRoutes();
+}
+function fitRoutes() { if (state.routes.length) fit(state.routes.flatMap(r => [r.coords[0], ...sample(r.coords, 200), r.coords[r.coords.length - 1]])); }
+function renderNav(full) {
+  if (!nav.on) return;
+  const r = nav.r, left = Math.max(0, nav.cum[nav.cum.length - 1] - nav.s);
+  const secs = left * (r.dist ? r.dur / r.dist : 0.78), nx = nav.arrived ? null : nav.next;
+  // Banner: next turn and how far to it.
+  const ban = $('#navBan');
+  ban.classList.toggle('arrived', nav.arrived);
+  $('#nbIc').className = 'nb-ic' + (manKind(nx).left ? ' left' : '');
+  $('#nbIc').innerHTML = manSvg(nx);
+  $('#nbD').textContent = nav.arrived ? t('arrived') : fmtDist(nx ? nx.at - nav.s : left);
+  $('#nbI').textContent = nav.arrived ? (state.to?.name || '') : nx ? instr(nx) : [t('mArrive'), state.to?.me ? '' : state.to?.name].filter(Boolean).join(' · ');
+  if (full) renderVoice();
+  document.body.style.setProperty('--banH', ban.offsetHeight + 'px');
+  // Sheet header: arrival time, minutes, distance and End (rebuilt only when needed, so taps on End are not lost).
+  if (full || !$('#nvEnd') || $('#nvEnd').classList.contains('done') !== nav.arrived) {
+    $('#vh').innerHTML = nav.arrived
+      ? `<div class="nv"><div class="vh-t"><h2>${esc(t('arrived'))}</h2><p>${esc(t('arrivedSub', {dur: fmtDur((Date.now() - nav.t0) / 1000).s, v: r.avg != null ? f1(r.avg) : '—'}))}</p></div><button class="nv-end done" id="nvEnd" type="button">${esc(t('done'))}</button></div>`
+      : `<div class="nv"><div class="nv-stats"><div><b id="nvEta"></b><span>${esc(t('arrival'))}</span></div><div><b id="nvMin"></b><span id="nvMinU"></span></div><div><b id="nvDist"></b><span id="nvDistU"></span></div></div><button class="nv-end" id="nvEnd" type="button">${esc(t('end'))}</button></div>`;
+    $('#nvEnd').onclick = endNav;
+  }
+  if (!nav.arrived) {
+    const d = fmtDur(secs);
+    $('#nvEta').textContent = hhmm(new Date(Date.now() + secs * 1000));
+    $('#nvMin').textContent = String(d.n); $('#nvMinU').textContent = d.u;
+    $('#nvDist').textContent = left < 1000 ? String(Math.round(left / 10) * 10) : (left / 1000).toFixed(1);
+    $('#nvDistU').textContent = t(left < 1000 ? 'mU' : 'kmU');
+  }
+  // Sheet body: dust here, dust ahead, next turns.
+  const v = dustNow(), a = nav.arrived ? null : dustAhead();
+  let html = '';
+  if (v != null && !nav.arrived) {
+    const i = lvIdx(v);
+    html += `<div class="nv-dust"><div class="r-pm"><span class="pm-chip" style="--c:${LV[i].c}"><i></i><b>${f1(v)}</b> µg/m³</span><span>${esc(t('dustHere'))} · ${esc(lvName(i))}</span></div>` +
+      (a ? `<div class="nv-ahead">${esc(t('dustAhead', {v: f1(a.v), d: fmtDist(a.d)}))}</div>` : '') + '</div>';
+  }
+  const rest = nav.arrived ? [] : nav.steps.filter(st => st.at > nav.s + 4).slice(0, 8);
+  if (rest.length) html += `<div class="sec-title">${esc(t('nextTurns'))}</div><ul class="steps">${rest.map(st =>
+    `<li><span class="st-ic${manKind(st).left ? ' left' : ''}">${manSvg(st)}</span><span>${esc(instr(st))}</span><span class="st-d">${esc(fmtDist(st.at - nav.s))}</span></li>`).join('')}</ul>`;
+  $('#navBody').innerHTML = html;
+  locCtl.getContainer()?.classList.toggle('off', !nav.follow);
+}
 
 /* ================= data refresh ================= */
 async function refreshAll(force) {
@@ -1537,7 +2111,7 @@ async function refreshAll(force) {
   } catch { state.airError = true; }
   statusRetry = () => refreshAll(true);
   renderStatus(); drawStations(); renderHere();
-  if (force && state.routes.length && state.to) route(); // re-pick routes with the new readings
+  if (force && state.routes.length && state.to && state.view === 'dir') route(); // re-pick routes with the new readings
 }
 
 /* ================= settings + notifications ================= */
@@ -1638,10 +2212,11 @@ setInterval(() => { // fires while the page is open
 /* ================= start ================= */
 $('#langBtn').onclick = () => { state.lang = state.lang === 'th' ? 'en' : 'th'; persist(); applyLang(); };
 applyLang();
+setView('home');
 refreshAll(false);
 if (navigator.permissions?.query) {
   navigator.permissions.query({name: 'geolocation'}).then(p => {
-    if (p.state === 'granted') locate().then(g => { if (!state.to) { map.setView(ll(g), 15); refreshAll(false); } }).catch(() => {});
+    if (p.state === 'granted') locate().then(g => { if (state.view === 'home') { focusAt(g, 15, 0.5, false); refreshAll(false); } }).catch(() => {});
   }).catch(() => {});
 }
 })();

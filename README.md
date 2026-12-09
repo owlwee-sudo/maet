@@ -16,7 +16,11 @@ Made for the Elemental hackathon (team air-08).
 - **Least-dust route**: dust you breathe = expected PM2.5 on the route × walking time. maet recommends the least-dust route only when it saves at least 3%; otherwise it recommends the fastest.
 - **Risk warning on screen**: shows when the highest point on the route is above your warning level (everyone 37.5, sensitive 25, or your own number), with advice per level.
 - **Notification before leaving home**: set a time and a saved trip; maet checks live data at that time and sends a notification. There's also a "test now" button for the stage.
-- Thai / English toggle. Start = your GPS location, or type a place.
+- **Fire smoke warning**: NASA FIRMS satellite fire spots upwind of your route (last 24 h), shown on the map and as a warning. It does not change the PM2.5 numbers.
+- **Map-app flow (like Apple Maps)**: search → place card (with the dust there) → Directions (From / To with a swap button) → route cards with **GO**. On phones the panel is a bottom sheet you drag between small, half and full. Recent places are remembered in this browser.
+- **Turn-by-turn walking**: after GO, a banner shows the next turn and the distance to it, the map follows you (drag to look around, tap the location button to follow again), voice prompts in Thai or English (mute button), dust here and a warning when the dust ahead gets worse, a new route if you go off course, and an arrival summary. The screen stays on while walking (where the browser allows it).
+- **Map gestures**: tap a grey route line to pick it; long-press the map (right-click on a computer) to drop a pin and get directions there.
+- Thai / English toggle. Start = your GPS location, or search for a start point.
 
 ## Run it
 
@@ -27,6 +31,8 @@ python3 -m http.server 5180
 ```
 
 Then open http://localhost:5180
+
+**Demo without GPS:** open http://localhost:5180/?demo, plan a route with a start point you search for, and press GO. maet then walks along the route at 6× walking speed, so you can record the turn-by-turn screens for a video.
 
 To use it on a phone, it has to be on an `https://` address (for example GitHub Pages, Vercel or Netlify).
 
@@ -39,6 +45,7 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 - The TomTom key is stored only in the browser (localStorage). Anyone using the page needs their own key; without one, traffic is estimated.
 - The Thai PCD colour scale is defined for 24-hour averages; maet applies it to hourly values as a guide.
 - Notifications only fire while the page is open (computer, or Chrome on Android). iPhone is not supported in this demo.
+- Turn-by-turn needs the page open in front: browsers stop GPS updates when the screen locks or you switch apps. Turn instructions come from the OSRM foot router; small paths often have no street name. Voice uses the phone's built-in speech, which may have no Thai voice on some devices.
 
 ## Data and services
 
