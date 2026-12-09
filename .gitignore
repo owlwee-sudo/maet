@@ -9,3 +9,6 @@ node_modules/
 # macOS and Python leftovers
 .DS_Store
 __pycache__/
+
+# NASA FIRMS key for tools/fire_test.py (private)
+tools/.firms_key
