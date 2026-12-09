@@ -17234,8 +17234,8 @@
   {
    "id": "F23",
    "topic": "app",
-   "fact": "Accuracy of maet's 3-hour dust prediction (backtest, 9 PCD stations in Bangkok, test days 30 Nov - 9 Dec 2026)",
-   "value": "average error: app formula 6.0, no-change guess 5.2, usual daily pattern 4.7, learned linear model 4.5 µg/m³; right direction when PM2.5 moved 10%+: 63% / - / 69% / 68%. Our own check with tools/backtest_trend.py, not a published result",
+   "fact": "Accuracy of maet's dust forecast with upwind stations (backtest at 9 PCD stations in Bangkok, test days 30 Nov - 9 Dec 2026 that the model never saw)",
+   "value": "3 h ahead: average error 4.2 µg/m³ (same model without upwind stations 4.6, no-change guess 5.3, old formula 6.4); within 5 µg/m³ 66% of the time; right direction 73%; right colour band 67%; warnings above 37.5: 26% false alarms, 55% missed; new rises above 37.5 caught 20% (7% without upwind stations); leave-later tips helped 71%. 1 h ahead 2.1 µg/m³, 6 h ahead 5.8. Our own check with tools/spike_test.py, not a published result",
    "confidence": "estimate",
    "source_ids": [
     "AIR4THAI"

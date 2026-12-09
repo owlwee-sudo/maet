@@ -354,6 +354,63 @@ def fit(X, y, ridge=1.0):  # least squares with a little ridge, solved by Gaussi
 def predict(w, x):
     return clamp(math.exp(sum(a * b for a, b in zip(w, x))), 0.5, 2)
 
+# ---------------- error rate and false alarms, on test days only ----------------
+NAMES = [("learned", "learned model (in the app)"), ("old", "old hand-made formula"),
+         ("daily", "guess: usual daily pattern"), ("none", "guess: no change")]
+BAND_MAX = [15, 25, 37.5, 75, float("inf")]   # Thai PCD colour bands
+
+
+def band(v):
+    v = round(v, 1)
+    return next(i for i, m in enumerate(BAND_MAX) if v <= m)
+
+
+def error_report(rec):
+    print("\n=== Error report: test days only (the model never saw them) ===")
+    for L in (1, 3, 6):
+        rows = rec.get(L, [])
+        if not rows:
+            continue
+        print(f"\n{L} h ahead, {len(rows)} station-hours")
+        print(f"{'':30s} {'avg error':>9s} {'big-miss':>9s} {'9 in 10 under':>14s} {'within 5':>9s} {'off 10+':>8s} {'right colour':>13s}")
+        for k, name in NAMES:
+            errs = sorted(abs(v0 * p[k] - v1) for v0, v1, p in rows)
+            n = len(errs)
+            rmse = math.sqrt(sum(x * x for x in errs) / n)
+            colour = st.mean(band(v0 * p[k]) == band(v1) for v0, v1, p in rows)
+            print(f"{name:30s} {sum(errs) / n:9.1f} {rmse:9.1f} {errs[int(0.9 * n)]:14.1f} "
+                  f"{pct(sum(x <= 5 for x in errs) / n):>9s} {pct(sum(x > 10 for x in errs) / n):>8s} {pct(colour):>13s}")
+    print("  avg error = mean absolute error; big-miss = RMSE (punishes large misses more)")
+
+    rows = rec.get(3, [])
+    if not rows:
+        return
+    print("\nWarnings 3 h ahead: does PM2.5 go above the warning level?")
+    for thr in (37.5, 25):
+        print(f"  level {thr} µg/m³:")
+        for k, name in NAMES[:3]:
+            tp = sum(v0 * p[k] > thr and v1 > thr for v0, v1, p in rows)
+            fp = sum(v0 * p[k] > thr and v1 <= thr for v0, v1, p in rows)
+            fn = sum(v0 * p[k] <= thr and v1 > thr for v0, v1, p in rows)
+            # "crossing": below the level now, predicted above it in 3 h (a new warning)
+            ctp = sum(v0 <= thr < v0 * p[k] and v1 > thr for v0, v1, p in rows)
+            cfp = sum(v0 <= thr < v0 * p[k] and v1 <= thr for v0, v1, p in rows)
+            cfn = sum(v0 <= thr < v1 and v0 * p[k] <= thr for v0, v1, p in rows)
+            fa = f"{pct(fp / (tp + fp))}" if tp + fp else "—"
+            miss = f"{pct(fn / (tp + fn))}" if tp + fn else "—"
+            cfa = f"{pct(cfp / (ctp + cfp))} of {ctp + cfp}" if ctp + cfp else "none made"
+            cmiss = f"{pct(cfn / (ctp + cfn))} of {ctp + cfn}" if ctp + cfn else "—"
+            print(f"    {name:30s} false alarms {fa:>4s}, misses {miss:>4s} · new warnings: false {cfa}, missed {cmiss}")
+
+    up = [(v0, v1, p["learned"]) for v0, v1, p in rows if p["learned"] > 1.03]
+    down = [(v0, v1, p["learned"]) for v0, v1, p in rows if p["learned"] < 0.97]
+    if up:
+        print(f"\n'Dust up' said {len(up)} times: really went down {pct(st.mean(v1 < v0 for v0, v1, _ in up))}")
+    if down:
+        print(f"'Dust down' said {len(down)} times: really went up {pct(st.mean(v1 > v0 for v0, v1, _ in down))}")
+    edge = st.mean(p["learned"] in (0.5, 2) for _, _, p in rows)
+    print(f"Predictions stuck at the safety limits (x0.5 or x2): {pct(edge)}")
+
 
 def learned(obs, models, export, train_ids, test_days):
     test_ids = [s[0] for s in STATIONS if s[0] in obs]   # always test on the 9 PCD reference stations
@@ -366,7 +423,7 @@ def learned(obs, models, export, train_ids, test_days):
           f"tested on {fmt(cut)}–{fmt(last)} at the {len(test_ids)} PCD stations (days it never saw)")
     print("Average error on test days, µg/m³")
     print(f"{'hours ahead':>11s} {'maet now':>9s} {'no change':>10s} {'daily pattern':>14s} {'learned':>8s}")
-    W, dirs = {}, {}
+    W, dirs, rec = {}, {}, {}
     for L in HORIZONS:
         Xtr, ytr, _ = samples(obs, models, L * H, P, first, cut, train_ids)
         if L == 1:
@@ -380,11 +437,13 @@ def learned(obs, models, export, train_ids, test_days):
             dr, mr = clamp(math.exp(x[1]), 0.5, 2), predict(w, x)
             e["f"].append(abs(v0 * fr - v1)); e["n"].append(abs(v0 - v1))
             e["d"].append(abs(v0 * dr - v1)); e["m"].append(abs(v0 * mr - v1))
+            rec.setdefault(L, []).append((v0, v1, {"none": 1.0, "daily": dr, "learned": mr, "old": fr}))
             if abs(v1 / v0 - 1) >= 0.10:
                 hit["d"].append((dr > 1) == (v1 > v0)); hit["m"].append((mr > 1) == (v1 > v0))
         dirs[L] = (st.mean(hit["d"]), st.mean(hit["m"]))
         print(f"{L:>11d} {st.mean(e['f']):9.1f} {st.mean(e['n']):10.1f} {st.mean(e['d']):14.1f} {st.mean(e['m']):8.1f}")
     print(f"Right direction 3 h ahead (real change 10%+): daily pattern {pct(dirs[3][0])}, learned {pct(dirs[3][1])}")
+    error_report(rec)
 
     # "Leave later" tips from the learned model, on test days.
     tips, helped, real_save, pred_save = 0, 0, [], []

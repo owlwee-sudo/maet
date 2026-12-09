@@ -240,6 +240,8 @@ button{cursor:pointer}
 .o-line.up{color:#b45309;font-weight:600}
 .o-warn{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(255,244,224,.9);color:#8a4b00;font-weight:600}
 .o-best{margin-top:6px;color:var(--green);font-weight:600}
+.o-acc{margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.4}
+.o-best small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px}
 .o-fire{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,237,213,.92);color:#9a3412;font-weight:600;display:flex;gap:7px;align-items:flex-start;line-height:1.4}
 .o-fire.hi{background:rgba(254,226,226,.95);color:#b91c1c}
 .o-fire svg,.h-fire svg{width:15px;height:15px;flex:none;margin-top:1px}
@@ -610,11 +612,15 @@ const FIRES_LIVE = 'https://dmkndixpblxzkaaytzyy.supabase.co/functions/v1/fires'
 const FIRES_SAVED = 'fires.json';
 const FIRE_MAX_AGE = 36 * 3600e3;   // ignore fire spots older than this
 // Smoke score (team judgment, not calibrated): see fireRisk().
+// Measured accuracy of the dust forecast on 9 days the model never saw (tools/spike_test.py, fact F23):
+// 3 h ahead the real value was within ±5 µg/m³ 66% of the time, up/down was right 73%, and waiting helped 71%.
+const FC_ACC = {within: 5, inShare: 0.66, dirShare: 0.73, waitShare: 0.71};
 const FIRE_KM = 300, FIRE_FADE_KM = 50, FIRE_CALM_KM = 30, FIRE_SOME = 5, FIRE_HIGH = 25;
 // Learned dust-change model, 1–6 hours ahead (linear regression on the log of the change), made with
-// tools/backtest_trend.py --export tools/trend_model.json. Trained on 09 Nov – 09 Dec 2026 hourly PM2.5 at 9 PCD
-// stations in Bangkok. profile = typical log PM2.5 by hour of day; w[L] = weights for L hours ahead. Retrain as the season changes.
-const TREND_ML = {"profile":[0.0572,0.0374,0.0409,0.0196,-0.0214,-0.0502,-0.0202,0.0619,0.1208,0.1194,0.116,0.0363,-0.0466,-0.101,-0.119,-0.1174,-0.096,-0.0784,-0.0626,-0.035,-0.0008,0.0262,0.0425,0.0702],"w":{"1":[-0.0359,0.6301,0.0161,0.1128,0.0426,-0.0462,0.2685,-0.0743,0.0213,0.0033],"2":[-0.0795,0.7307,0.0432,0.1319,0.0938,-0.1017,0.1621,-0.0794,0.0219,0.0286],"3":[-0.1191,0.7504,0.0627,0.1208,0.1417,-0.1498,0.0551,-0.0489,0.0169,0.0163],"4":[-0.1529,0.7556,0.0726,0.1172,0.1817,-0.1919,0.05,-0.0269,0.0113,0.0055],"5":[-0.1868,0.7476,0.0805,0.1353,0.221,-0.2358,0.0608,-0.0129,0.0073,0.0136],"6":[-0.2201,0.7408,0.0884,0.1559,0.2576,-0.2809,0.0739,-0.0026,0.0055,0.0189]}};
+// tools/spike_test.py --export tools/trend_model.json. Trained on 09 Nov – 09 Dec 2026 hourly PM2.5 at 9 PCD
+// stations in Bangkok. profile = typical log PM2.5 by hour of day; w[L] = weights for L hours ahead, in this order:
+// start, usual change at this hour, CAMS change, stagnant-air change, stagnant air now, PM2.5 now (log), change in the last hour, change in the last 3 hours, mixing-height change, wind change, upwind change (3 h), upwind dirtier than here.
+const TREND_ML = {"profile":[0.0568,0.037,0.0405,0.0191,-0.0218,-0.0507,-0.0207,0.0614,0.1203,0.1189,0.1155,0.0358,-0.0471,-0.1015,-0.1194,-0.1178,-0.0965,-0.0789,-0.0603,-0.0267,-0.0013,0.0258,0.0421,0.0697],"w":{"1":[0.0105,0.6638,0.0232,0.0746,-0.0149,-0.026,0.2675,-0.0843,0.0178,0.0028,0.0346,0.1526],"2":[0.0158,0.7735,0.0389,0.1112,-0.0273,-0.0608,0.162,-0.1005,0.026,0.0184,0.0748,0.2977],"3":[-0.0018,0.7718,0.0465,0.135,-0.0096,-0.0991,0.0461,-0.082,0.0282,0.0092,0.1176,0.3513],"4":[-0.0296,0.7683,0.0567,0.1399,0.0221,-0.1383,0.0329,-0.0628,0.0251,0.0013,0.1384,0.365],"5":[-0.0652,0.7512,0.0645,0.168,0.064,-0.1817,0.0353,-0.0498,0.0237,0.0067,0.1601,0.3578],"6":[-0.1016,0.7616,0.0718,0.1897,0.1018,-0.2284,0.0507,-0.0406,0.0241,0.0153,0.1735,0.3364]}};
 const mlProf = h => { h = ((h % 24) + 24) % 24; const i = Math.floor(h), f = h - i; return TREND_ML.profile[i] * (1 - f) + TREND_ML.profile[(i + 1) % 24] * f; };
 
 /* ================= state ================= */
@@ -694,7 +700,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.5 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.2) จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา ค่าฝุ่นของสถานีต้นลมในระยะ 25–150 กม. (ควันจากการเผาจะมาถึงทีหลัง) พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.2 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.3) อยู่ในช่วง ±5 µg/m³ ราว 2 ใน 3 ครั้ง จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
   settings: 'ตั้งค่า', close: 'ปิด',
   meTitle: 'เกี่ยวกับคุณ', ageLbl: 'อายุ', ageChild: 'ต่ำกว่า 12 ปี', ageAdult: '12–64 ปี', ageOlder: '65 ปีขึ้นไป',
   condLbl: 'สุขภาพ (เลือกได้หลายข้อ)', cAsthma: 'หอบหืด', cAllergy: 'ภูมิแพ้', cCopd: 'โรคปอดเรื้อรัง', cHeart: 'โรคหัวใจ',
@@ -752,6 +758,9 @@ th: {
   oFire: 'จุดไฟต้นลม (24 ชม.)', oFireV: '{n} จุด · คะแนนควัน {v}',
   fireNote: 'จุดไฟ: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม (5 ขึ้นไป = อาจมีควัน, 25 ขึ้นไป = น่าจะมาถึง) เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
   fireSaved: '(ใช้ข้อมูลไฟที่บันทึกไว้ เพราะโหลดสดไม่ได้)',
+  trend3v: 'บนเส้นทางราว {v} ± {e} µg/m³',
+  accLine: 'ความแม่นยำ: ค่าจริงอยู่ในช่วง ±{e} µg/m³ ราว {n} ใน 10 ครั้ง · ทายขึ้น/ลงถูกราว {d} ใน 10 ครั้ง (ทดสอบกับ 9 วันที่โมเดลไม่เคยเห็น)',
+  accWait: 'จากการทดสอบ การรอช่วยให้เจอฝุ่นน้อยลงจริงราว {n} ใน 10 ครั้ง',
   ssTitle: 'ฤดูฝุ่นกรุงเทพฯ', ssNow: 'ช่วงนี้ของทุกปี PM2.5 เฉลี่ยรายวันมักอยู่ราว {v} µg/m³ ({lvl}) · วันสีส้มขึ้นไป {p}% ของวัน',
   ssUp: 'อีก 4 สัปดาห์ข้างหน้ามักแย่ลง', ssDown: 'อีก 4 สัปดาห์ข้างหน้ามักดีขึ้น', ssFlat: 'อีก 4 สัปดาห์ข้างหน้ามักใกล้เคียงเดิม',
   ssNote: 'ค่าเฉลี่ย 24 ชม. ของ 4 สถานีกรมควบคุมมลพิษในกรุงเทพฯ ปี {y} (คลังข้อมูล OpenAQ) · เส้นประ = มาตรฐาน 37.5 · เป็นสถิติย้อนหลัง ไม่ใช่การพยากรณ์',
@@ -805,7 +814,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.5 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.2), so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, stations 25–150 km upwind (smoke from burning arrives later), the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.2 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.3) and within ±5 µg/m³ about 2 in 3 times, so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
   settings: 'Settings', close: 'Close',
   meTitle: 'About you', ageLbl: 'Age', ageChild: 'Under 12', ageAdult: '12–64', ageOlder: '65+',
   condLbl: 'Health (pick any)', cAsthma: 'Asthma', cAllergy: 'Allergies', cCopd: 'Chronic lung disease', cHeart: 'Heart disease',
@@ -863,6 +872,9 @@ en: {
   oFire: 'Fires upwind (24 h)', oFireV: '{n} · smoke score {v}',
   fireNote: 'Fires: NASA FIRMS satellites (VIIRS), newest spot {time} · Smoke score = fire power × how straight upwind × distance fade ÷ wind speed (5+ = possible, 25+ = likely). Our own estimate, not measured: a warning only, it does not change the PM2.5 numbers.',
   fireSaved: '(saved fire data: live data could not load)',
+  trend3v: 'about {v} ± {e} µg/m³ on your route',
+  accLine: 'How sure: the real value was within ±{e} µg/m³ about {n} in 10 times · up or down was right about {d} in 10 times (tested on 9 days the model never saw)',
+  accWait: 'In tests, waiting really meant less dust about {n} in 10 times',
   ssTitle: 'Bangkok dust season', ssNow: 'This time of year, daily PM2.5 is usually about {v} µg/m³ ({lvl}) · {p}% of days are orange or worse',
   ssUp: 'Usually gets worse over the next 4 weeks', ssDown: 'Usually gets better over the next 4 weeks', ssFlat: 'Usually about the same over the next 4 weeks',
   ssNote: '24-hour averages at 4 Pollution Control Department stations in Bangkok, {y} (OpenAQ archive) · Dashed line = Thai standard 37.5 · Past years, not a forecast.',
@@ -1127,11 +1139,25 @@ function valAt(ser, t) {
   return ser[ser.length - 1].v;
 }
 // Stagnant-air index 0..1: calm wind, shallow mixing layer and high / rising pressure keep dust near the ground.
+// Upwind stations 25–150 km away, in the direction the wind comes from: how fast their dust rose in the last 3 h,
+// and how much dirtier their air is than here (scaled by wind speed). Same maths as upwind() in tools/spike_test.py.
+function upwindFeat(L, wd, ws) {
+  if (!L?.p || !(L.v0 >= 5) || wd == null || ws == null || ws < 3) return [0, 0];
+  let sw = 0, sc = 0, se = 0;
+  for (const s of liveStations()) {
+    const d = dist(L.p, s) / 1000; if (d < 25 || d > 150 || !(s.v >= 5)) continue;
+    const a = Math.cos((bearing(L.p, s) - wd) * RAD); if (a < 0.5) continue; // more than 60° off the wind
+    const w = a * a * Math.exp(-d / 60);
+    sw += w; se += w * Math.log(s.v / L.v0);
+    if (s.v3 >= 5) sc += w * Math.log(s.v / s.v3);
+  }
+  return sw ? [sc / sw, se / sw * Math.min(ws / 10, 1)] : [0, 0];
+}
 // PM2.5 near p now, 1 h and 3 h earlier (distance-weighted), for the learned trend model.
 function localPM(p) {
   const live = liveStations(); if (!live.length) return null;
   const past = k => { const l = live.filter(s => s[k] != null).map(s => ({...s, v: s[k]})); return l.length ? pmAt(p, l, null) : null; };
-  return {v0: pmAt(p, live, null), v1: past('v1'), v3: past('v3')};
+  return {p, v0: pmAt(p, live, null), v1: past('v1'), v3: past('v3')};
 }
 function buildModel(W, local) {
   const met = W?.met, aq = W?.aq, now = Date.now(), cur = met?.current || {};
@@ -1145,8 +1171,9 @@ function buildModel(W, local) {
   const s0 = stag(now), pm0 = valAt(pm, now);
   // Change in dust vs now: the learned model (TREND_ML). Same features, same order as tools/backtest_trend.py:
   // usual change at this hour, CAMS change, stagnant-air change, stagnant air now, PM2.5 now, change in the last
-  // 1 h and 3 h, mixing-height change, wind change. Between whole hours the change is blended. No weather: no change.
+  // 1 h and 3 h, mixing-height change, wind change, upwind stations. Between whole hours the change is blended. No weather: no change.
   const lg = Math.log, h0 = bkkClock(now).h, v0 = local?.v0, v1 = local?.v1, v3 = local?.v3;
+  const up = upwindFeat(local, cur.wind_direction_10m ?? null, cur.wind_speed_10m ?? null);
   const mlLog = L => {
     const t = now + L * 3600e3, c1 = valAt(pm, t), s1 = stag(t), b0 = valAt(blh, now), b1 = valAt(blh, t), w0 = valAt(ws, now), w1 = valAt(ws, t);
     const x = [1, mlProf(h0 + L) - mlProf(h0),
@@ -1157,7 +1184,7 @@ function buildModel(W, local) {
       v0 >= 5 && v1 >= 5 ? lg(v0 / v1) : 0,
       v0 >= 5 && v3 >= 5 ? lg(v0 / v3) : 0,
       b0 && b1 ? lg(Math.max(b1, 10) / Math.max(b0, 10)) : 0,
-      w0 != null && w1 != null ? (w1 - w0) / 10 : 0];
+      w0 != null && w1 != null ? (w1 - w0) / 10 : 0, up[0], up[1]];
     return x.reduce((sum, xi, i) => sum + xi * TREND_ML.w[L][i], 0);
   };
   const logs = met || aq ? [0, 1, 2, 3, 4, 5, 6].map(L => L ? mlLog(L) : 0) : null;
@@ -1409,7 +1436,7 @@ function choose(uniq, live, ctx) {
 }
 async function computeTrip(A, B, force) {
   const D = dist(A, B), mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
-  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
+  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}, {p: mid, r: 150000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
   if (c.status === 'rejected') throw c.reason;
   if (a.status === 'rejected') state.airError = true;
   const model = w.status === 'fulfilled' ? buildModel(w.value, localPM(mid)) : flatModel;
@@ -1800,7 +1827,10 @@ function renderOutlook() {
   const el = $('#outlook'), tr = state.trip;
   if (!tr || !state.routes.length || !tr.ctx.model.ok) { el.hidden = true; return; }
   const m = tr.ctx.model, fr = tr.ctx.fire, now = Date.now(), ch = m.trend(now + 3 * 3600e3) - 1;
-  const trendLine = Math.abs(ch) < 0.03 ? t('flat3') : t('trend3', {dir: t(ch > 0 ? 'up' : 'down'), p: pct(ch)});
+  const sr = state.routes[state.sel], v3 = sr?.avg != null ? sr.avg * (1 + ch) : null;
+  const trendLine = (Math.abs(ch) < 0.03 ? t('flat3') : t('trend3', {dir: t(ch > 0 ? 'up' : 'down'), p: pct(ch)})) +
+    (v3 != null ? ' · ' + t('trend3v', {v: Math.round(v3), e: FC_ACC.within}) : '');
+  const accLine = t('accLine', {e: FC_ACC.within, n: Math.round(FC_ACC.inShare * 10), d: Math.round(FC_ACC.dirShare * 10)});
   const b = tr.best;
   const bestLine = !b ? '' : (b.isNow || b.save < 0.05) ? t('bestNow') : t('bestLater', {time: hhmm(new Date(b.t)), p: pct(b.save)});
   const buildUp = (m.s0 ?? 0) >= 0.7 ? 'buildUp' : ch > 0.15 ? 'buildRise' : '';
@@ -1810,9 +1840,10 @@ function renderOutlook() {
   el.hidden = false;
   el.innerHTML = `<div class="o-head"><b>${esc(t('outTitle'))}</b>${arrow}<span class="o-wind">${esc(windText(m))}</span></div>
     <div class="o-line${ch > 0.03 ? ' up' : ''}">${esc(trendLine)}</div>
+    <div class="o-acc">${esc(accLine)}</div>
     ${buildUp ? `<div class="o-warn">${esc(t(buildUp))}</div>` : ''}
     ${fireHTML(tr.ctx.fire)}
-    ${bestLine ? `<div class="o-best">${esc(bestLine)}</div>` : ''}
+    ${bestLine ? `<div class="o-best">${esc(bestLine)}${b && !b.isNow && b.save >= 0.05 ? `<small>${esc(t('accWait', {n: Math.round(FC_ACC.waitShare * 10)}))}</small>` : ''}</div>` : ''}
     <button class="more" id="outMore">${esc(t(open ? 'hide' : 'details'))}</button>
     ${open ? `<div class="r-detail">
       ${row(t('oPressure'), m.pressure != null ? `${Math.round(m.pressure)} hPa${m.pTend != null ? ` <small>(${esc(t('oTend', {v: (m.pTend >= 0 ? '+' : '') + m.pTend.toFixed(1)}))})</small>` : ''}` : null)}

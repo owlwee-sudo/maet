@@ -5,3 +5,7 @@ knowledge/vault/.trash/
 # Cloudflare deploy
 .cloudflare/
 node_modules/
+
+# macOS and Python leftovers
+.DS_Store
+__pycache__/
