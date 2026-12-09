@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#f1f3f4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -657,7 +658,8 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <div class="st-row st-trip"><div><span data-t="tripLbl"></span><b id="savedTrip"></b></div><button type="button" class="st-link" id="useTrip" data-t="useTrip"></button></div>
           <button type="button" class="st-row st-action" id="testNow" data-t="testNow"></button>
         </div>
-        <p class="st-foot" data-t="notifNote"></p>
+        <p class="st-foot" id="pushNote"></p>
+        <div class="st-group" hidden><button type="button" class="st-row st-action" id="pushTest" data-t="pushTest"></button></div>
 
         <div class="st-group">
           <button type="button" class="st-row" data-go="lang"><span data-t="langRow"></span><span class="st-val" id="vLang"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
@@ -842,7 +844,7 @@ const tipsHTML = level => { const tips = personalTips(level); return tips.length
 function saveLocal() {
   try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth, onboarded: state.onboarded})); } catch {}
 }
-function persist() { saveLocal(); scheduleSync(); }
+function persist() { saveLocal(); scheduleSync(); if (typeof schedulePush === 'function') schedulePush(); }
 
 /* ================= text ================= */
 const I = {
@@ -944,7 +946,7 @@ th: {
   alEvening: 'ตอนกลับถึงบ้าน', alEveningS: 'วันที่ฝุ่นสูง: ล้างจมูก ล้างหน้า ปิดหน้าต่าง',
   alSpike: 'ฝุ่นพุ่งระหว่างวัน', alSpikeS: 'เตือนวันละครั้ง เมื่อแถวคุณเกินระดับเตือน',
   obPrev: 'ตัวอย่าง: วันที่ฝุ่นสีส้ม', obPrevNow: 'ตอนนี้',
-  obAlNote: 'การแจ้งเตือนทำงานเมื่อเปิดหน้านี้ค้างไว้ในเบราว์เซอร์ (คอมพิวเตอร์ หรือ Chrome บน Android) · ไม่ใช่คำแนะนำทางการแพทย์',
+  obAlNote: 'แจ้งเตือนเด้งได้แม้ปิดแอป (Chrome บนคอมและ Android · iPhone ต้องเพิ่มไปยังหน้าจอโฮมก่อน) · ไม่ใช่คำแนะนำทางการแพทย์',
   obSaved: 'ตั้งค่าเสร็จแล้ว maet จะเตือนตามวันและเวลาที่คุณเลือก',
   jobRow: 'อาชีพและการเดินทาง', schedRow: 'วันและเวลาออกจากบ้าน', notSet: 'ยังไม่ได้ตั้ง',
   // alert text: a title, then one plain sentence; tapping the alert opens the details (d… = long version of each line)
@@ -998,6 +1000,13 @@ th: {
   fTitle: '🔥 อาจมีควันไฟลอยมาแถวคุณ', fTitleHi: '🔥 ควันไฟน่าจะลอยมาแถวคุณ', fNone: 'ตอนนี้ไม่พบไฟต้นลมที่ควันจะลอยมาถึงคุณ',
   alWhyFire: 'ไฟอยู่ต้นลมของคุณ {n} จุด ใกล้สุด {km} กม.', alFireNote: 'คะแนนควันเป็นการประมาณของทีมจากจุดไฟและทิศลม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5',
   alFire: 'ควันไฟจากการเผา', alFireS: 'เมื่อมีไฟต้นลมที่ควันน่าจะลอยมาถึงคุณ',
+  pushOn: 'แจ้งเตือนเด้งได้แม้ปิดแอป เซิร์ฟเวอร์รู้แค่ตำแหน่งคร่าว ๆ (~1 กม.) วันเวลา และระดับเตือน ข้อมูลสุขภาพอยู่ในเครื่องนี้เท่านั้น',
+  pushOff: 'เปิดการแจ้งเตือนด้านบน แล้ว maet จะเตือนได้แม้ปิดแอป',
+  pushNoPlace: 'ยังไม่รู้ตำแหน่งบ้าน เปิด GPS หรือบันทึกเส้นทาง เพื่อให้เตือนได้ตอนปิดแอป (ตอนนี้เตือนได้เฉพาะตอนเปิดแอป)',
+  pushIOS: 'iPhone: กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" แล้วเปิด maet จากไอคอน จึงจะเตือนได้ตอนปิดแอป',
+  pushNo: 'เบราว์เซอร์นี้เตือนตอนปิดแอปไม่ได้ จะเตือนเฉพาะตอนเปิดหน้านี้ค้างไว้',
+  pushErr: 'เชื่อมเซิร์ฟเวอร์แจ้งเตือนไม่ได้ ตอนนี้เตือนได้เฉพาะตอนเปิดแอป',
+  pushTest: 'ทดสอบแจ้งเตือนตอนปิดแอป', pushTestSent: 'ส่งแล้ว ลองปิดแอปแล้วรอสักครู่', pushTestWait: 'ทดสอบได้นาทีละครั้ง',
   alDo: 'สิ่งที่ควรทำ', alLevel: 'ระดับนี้หมายถึงอะไร', alOk: 'เข้าใจแล้ว', alClose: 'ปิด',
   alNote: 'คำแนะนำเลือกจากคำตอบของคุณตอนเริ่มใช้ เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีอาการผิดปกติให้ไปพบแพทย์',
   noLoc: 'ยังไม่รู้ตำแหน่งของคุณ เปิด GPS หรือค้นหาเส้นทางก่อน',
@@ -1171,7 +1180,7 @@ en: {
   alEvening: 'When you get home', alEveningS: 'On dusty days: rinse your nose, wash your face, close windows',
   alSpike: 'Dust spikes in the day', alSpikeS: 'Once a day, when dust near you passes your level',
   obPrev: 'Example: an orange day', obPrevNow: 'now',
-  obAlNote: 'Alerts work while this page stays open in the browser (computer, or Chrome on Android) · Not medical advice.',
+  obAlNote: 'Alerts arrive even when maet is closed (Chrome on computers and Android; on iPhone add maet to the Home Screen first) · Not medical advice.',
   obSaved: 'All set. maet will alert you on the days and times you picked.',
   jobRow: 'Job and travel', schedRow: 'Days and times out', notSet: 'Not set',
   // alert text: a title, then one plain sentence; tapping the alert opens the details (d… = long version of each line)
@@ -1225,6 +1234,13 @@ en: {
   fTitle: '🔥 Smoke may reach your area', fTitleHi: '🔥 Smoke is likely reaching your area', fNone: 'No upwind fires whose smoke could reach you right now',
   alWhyFire: '{n} fires upwind of you, nearest {km} km', alFireNote: "The smoke score is our team's estimate from fire spots and wind. It is a warning only and does not change the PM2.5 values.",
   alFire: 'Fire smoke', alFireS: 'When fires upwind could send smoke your way',
+  pushOn: "Alerts arrive even when maet is closed. The server knows only a rough location (~1 km), your days and times and warning level; health info stays on this phone.",
+  pushOff: 'Turn on an alert above and maet can alert you even when it is closed.',
+  pushNoPlace: 'maet does not know your home area yet. Turn on GPS or save a trip so alerts work when the app is closed (for now only while it is open).',
+  pushIOS: 'iPhone: tap Share, choose "Add to Home Screen", then open maet from the icon to get alerts when it is closed.',
+  pushNo: 'This browser cannot alert you when maet is closed; alerts work only while this page is open.',
+  pushErr: 'Could not reach the alert server; alerts work only while maet is open for now.',
+  pushTest: 'Test an alert with the app closed', pushTestSent: 'Sent. Close the app and wait a moment.', pushTestWait: 'You can test once a minute',
   alDo: 'What to do', alLevel: 'What this level means', alOk: 'Got it', alClose: 'Close',
   alNote: "Advice is picked from your answers when you started. It is our team's design, not medical advice. See a doctor if you feel unwell.",
   noLoc: 'maet does not know where you are yet. Turn on GPS or search a route first.',
@@ -3485,7 +3501,7 @@ function openSettings() {
   $('#notifOn').checked = state.notify.on;
   $('#notifTime').value = state.notify.time;
   $('#onlyHigh').checked = state.notify.onlyHigh;
-  stGo('main'); renderAuth(); renderSettings(); renderSaved(); renderTT();
+  stGo('main'); renderAuth(); renderSettings(); renderSaved(); renderTT(); renderPushNote();
   dlg.classList.remove('closing'); dlg.style.transform = ''; dlg.showModal();
   $('#settings .st-done').focus({preventScroll: true});
 }
@@ -3588,6 +3604,7 @@ $('#notifOn').addEventListener('change', async e => {
   state.notify.on = e.target.checked; persist(); renderSaved();
 });
 $('#testNow').onclick = () => runCheck(true, 'morning');
+$('#pushTest').onclick = pushTest;
 for (const [id, k] of [['#notifEve', 'evening'], ['#notifSpike', 'spike'], ['#notifFire', 'fire']]) $(id).addEventListener('change', async e => {
   if (e.target.checked) { try { await askPermission(); } catch (err) { e.target.checked = false; toast(err.message); return; } }
   state.notify[k] = e.target.checked; persist();
@@ -3610,9 +3627,83 @@ $('#ttSave').onclick = async () => {
 };
 $('#ttClear').onclick = () => { state.ttKey = ''; localStorage.removeItem('maet.tt'); tt.clear(); renderTT(); if (state.to && state.routes.length) route(); };
 
+/* ================= Web Push: alerts while maet is closed =================
+   The server (Supabase function push-send, every 5 min) gets only: the push address, location rounded to ~1 km,
+   days and times, warning levels and which alerts are on. It sends {k: kind, pm, f: fire}. The service worker
+   (sw.js) writes the personal sentence from push-texts.json, which this page makes from the profile and keeps in the
+   browser's Cache Storage, so health info never leaves the phone. */
+const PUSH_FN = 'https://etjrrshffpkjsxppbhpj.supabase.co/functions/v1/push-send';
+var push = {active: false, state: 'off', sig: '', timer: null, busy: false}; // var: persist() may run before this line
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function schedulePush() { if (!push) return; clearTimeout(push.timer); push.timer = setTimeout(pushSync, 1500); }
+const b64u8 = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+const pushPlace = () => state.notify.trip?.from || state.gps;
+const eveThr = () => (state.profile.cond || []).includes('allergy') ? Math.min(25, thr()) : thr();
+async function pushRpc(fn, args) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)});
+  if (!r.ok) throw new Error(fn + ' ' + r.status);
+}
+async function writePushTexts() { // the alert text for every dust level, made from this phone's profile
+  const pr = state.profile, REP = [10, 20, 30, 50, 90], tx = {lang: state.lang, dirs: I[state.lang].dirs, test: state.lang === 'th' ? 'ทดสอบ · ' : 'Test · ', kinds: {}};
+  for (const k of ['morning', 'spike', 'evening']) tx.kinds[k] = REP.map(pm => { const m = personalMsg(k, pm, pr, {vText: '{v}'}); return {title: m.title, body: m.body}; });
+  tx.kinds.fire = [1, 2].map(lvl => { const m = personalMsg('fire', null, pr, {fire: {lvl, n: '{n}', near: '{km}', dirText: '{dir}'}}); return {title: m.title, body: m.body}; });
+  const c = await caches.open('maet-push');
+  await c.put(new URL('push-texts.json', location.href).href, new Response(JSON.stringify(tx), {headers: {'Content-Type': 'application/json'}}));
+}
+async function pushSync() {
+  if (push.busy) { schedulePush(); return; }
+  push.busy = true;
+  try {
+    if (!('PushManager' in window) || !('serviceWorker' in navigator)) { push.state = isIOS && !standalone ? 'ios' : 'unsupported'; return; }
+    const reg = swReg || await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    const n = state.notify, pr = state.profile, p = pushPlace();
+    const want = (n.on || n.evening || n.spike || n.fire) && Notification.permission === 'granted';
+    if (!want || !p) {
+      if (sub) { await pushRpc('push_delete', {p_endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+      push.active = false; push.sig = ''; push.state = !want ? 'off' : 'noplace'; return;
+    }
+    if (!sub) {
+      const {key} = await getJSON(`${PUSH_FN}?key`, 10000);
+      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u8(key)});
+    }
+    const j = sub.toJSON(), r2 = x => Math.round(x * 100) / 100;
+    const body = {endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lat: r2(p.lat), lon: r2(p.lon), days: pr.days || [],
+      morning: n.on ? n.time : '', evening: n.evening ? pr.back : '', only_high: !!n.onlyHigh, spike: !!n.spike, fire: !!n.fire,
+      leave_at: pr.leave, back_at: pr.back, thr: thr(), eve_thr: eveThr()};
+    await writePushTexts();
+    const sig = JSON.stringify(body);
+    if (sig !== push.sig) { await pushRpc('push_save', {p: body}); push.sig = sig; }
+    push.active = true; push.state = 'on';
+  } catch { push.active = false; push.state = 'error'; }
+  finally { push.busy = false; renderPushNote(); }
+}
+function renderPushNote() {
+  const el = $('#pushNote'); if (!el) return;
+  el.textContent = t({on: 'pushOn', off: 'pushOff', noplace: 'pushNoPlace', ios: 'pushIOS', unsupported: 'pushNo', error: 'pushErr'}[push.state] || 'pushOff');
+  $('#pushTest').parentElement.hidden = push.state !== 'on';
+}
+async function pushTest() {
+  try {
+    const sub = await (swReg || await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (!sub) throw new Error();
+    const r = await fetch(PUSH_FN, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({test: sub.endpoint})});
+    toast(t(r.ok ? 'pushTestSent' : r.status === 429 ? 'pushTestWait' : 'pushErr'));
+  } catch { toast(t('pushErr')); }
+}
+// Opened from a pushed alert: show its detail page (and keep it in the alert list).
+function openPushed(d) {
+  if (!d || !d.k) return;
+  const rec = saveAlert({at: d.t || Date.now(), kind: d.k, pm: d.pm ?? null, thr: d.k === 'evening' ? eveThr() : thr(),
+    extra: d.f ? {fire: {lvl: d.f.lvl, n: d.f.n, near: d.f.near, dir: d.f.dir, calm: d.f.calm}} : {}});
+  openAlert(rec.id);
+}
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.push) openPushed(e.data.push); });
+setInterval(schedulePush, 10 * 60e3); // picks up a new GPS position or a changed day
 let swReg = null;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)))
-  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; schedulePush(); }).catch(() => {});
 async function askPermission() {
   if (!('Notification' in window)) throw new Error(t('notifUnsupported'));
   let p = Notification.permission;
@@ -3639,7 +3730,7 @@ function adviceFor(pm, kind, pr = state.profile, extra = {}) {
   const fire = extra.fire && extra.fire.lvl >= 1 ? extra.fire : null;
   const dusty = over || lv >= 3 || kind === 'fire' || fire?.lvl === 2 || extra.risk?.band === 'high';
   const out = [], add = (k, p) => { if (!out.some(x => x.k === k)) out.push(p ? {k, p} : {k}); };
-  const fireItem = () => { if (fire) add(fire.lvl === 2 ? 'aFireHi' : 'aFire', {dir: fire.dir != null ? dirName(fire.dir) : '', n: fire.n, km: Math.round(fire.near)}); };
+  const fireItem = () => { if (fire) add(fire.lvl === 2 ? 'aFireHi' : 'aFire', {dir: fire.dirText ?? (fire.dir != null ? dirName(fire.dir) : ''), n: fire.n, km: typeof fire.near === 'number' ? Math.round(fire.near) : fire.near}); };
   if (kind === 'fire') { // smoke coming: shut it out, mask, health, then less time outside
     fireItem(); add('aWindows');
     add(comList(pr).includes('motorbike') || pr.job === 'rider' ? 'aRider' : 'aN95');
@@ -3712,7 +3803,7 @@ function personalRisk(pm, pr = state.profile, durSec = null) {
 }
 function personalMsg(kind, pm, pr = state.profile, extra = {}) {
   if (kind !== 'evening' && kind !== 'fire' && !extra.risk) extra = {...extra, risk: personalRisk(extra.riskPm ?? pm, pr)};
-  const lv = pm == null ? 0 : lvIdx(pm), v = pm == null ? '–' : Math.round(pm), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
+  const lv = pm == null ? 0 : lvIdx(pm), v = extra.vText ?? (pm == null ? '–' : Math.round(pm)), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
   let title;
   if (kind === 'fire') title = t(extra.fire?.lvl === 2 ? 'fTitleHi' : 'fTitle');
   else if (kind === 'spike') title = t('sTitle', {e, v, lvl});
@@ -3828,10 +3919,11 @@ async function runCheck(manual, kind = 'morning') {
     catch (err) { toast(`${title} — ${sentence} (${err.message}) · ${t('alTap')}`, open); }
   } catch { if (manual) toast(t('routeFail')); }
 }
-if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; } // ?demo: try alerts from the console
+if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; window.maetPushTexts = () => writePushTexts(); window.maetPushed = d => openPushed(d); } // ?demo: try alerts from the console
 const toMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const fromMin = x => { x = ((x % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
-setInterval(() => { // fires while the page is open
+setInterval(() => { // fires while the page is open (not needed when Web Push is on: the server sends them)
+  if (push.active) return;
   const n = state.notify, pr = state.profile, now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.toDateString();
   const workday = (pr.days || []).includes(now.getDay());
   const hasPlace = n.trip || state.gps;
@@ -4184,6 +4276,8 @@ refreshAll(false);
 handleOwlweeCallback().then(async () => {
   if (loadAuth()) await syncFromCloud();
   resumeAdd();
+  const pushed = new URLSearchParams(location.search).get('push');
+  if (pushed) { history.replaceState(null, '', location.pathname); try { openPushed(JSON.parse(pushed)); } catch {} }
   const alertId = new URLSearchParams(location.search).get('alert');
   if (alertId) { history.replaceState(null, '', location.pathname); openAlert(alertId); }
   if (!state.onboarded && !DEMO && !$('dialog[open]')) openOnb();
