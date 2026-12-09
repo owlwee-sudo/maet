@@ -508,6 +508,11 @@ input.tgl:checked::after{transform:translateX(20px)}
 .al-item b{font-size:15.5px}
 .al-item span{font-size:14px;color:var(--ink2);line-height:1.5}
 .al-level{margin:0;font-size:14.5px;line-height:1.5}
+.al-why p{margin:0 0 10px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.al-why small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.al-risk{display:flex;gap:8px;align-items:flex-start}
+.al-risk .rk{font-style:normal;flex:none;margin-top:1px}
+.al-num svg{width:38px;height:38px}
 .al-when{flex:1;font-size:13px;color:var(--muted)}
 .ob-note{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.45}
 .ob-foot{flex:none;display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
@@ -647,6 +652,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <label class="st-row"><span data-t="notifTime"></span><input type="time" class="st-time" id="notifTime"></label>
           <label class="st-row"><span data-t="alEvening"></span><input type="checkbox" class="tgl" id="notifEve"></label>
           <label class="st-row"><span data-t="alSpike"></span><input type="checkbox" class="tgl" id="notifSpike"></label>
+          <label class="st-row"><span data-t="alFire"></span><input type="checkbox" class="tgl" id="notifFire"></label>
           <label class="st-row"><span data-t="onlyHigh"></span><input type="checkbox" class="tgl" id="onlyHigh"></label>
           <div class="st-row st-trip"><div><span data-t="tripLbl"></span><b id="savedTrip"></b></div><button type="button" class="st-link" id="useTrip" data-t="useTrip"></button></div>
           <button type="button" class="st-row st-action" id="testNow" data-t="testNow"></button>
@@ -793,7 +799,7 @@ const state = {
   lang: saved.lang || 'th',
   thrMode: saved.thrMode || 'auto',
   thrCustom: saved.thrCustom ?? 30,
-  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: '', evening: false, spike: false, lastE: '', lastS: '', spikeAt: 0, dayMax: null}, saved.notify),
+  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: '', evening: false, spike: false, fire: false, lastE: '', lastS: '', lastF: '', spikeAt: 0, fireAt: 0, dayMax: null}, saved.notify),
   onboarded: !!saved.onboarded,
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
@@ -982,6 +988,16 @@ th: {
   alWhyOver: 'PM2.5 {v} µg/m³ สูงกว่าระดับเตือนของคุณ ({thr} µg/m³)', alWhyUnder: 'PM2.5 {v} µg/m³ ไม่เกินระดับเตือนของคุณ ({thr} µg/m³)',
   alWhereTrip: 'ค่าสูงสุดบนเส้นทางเดินไป {dest} ประมาณจากสถานี Air4Thai', alWhereHere: 'ค่าประมาณแถวตำแหน่งของคุณ จากสถานี Air4Thai ใกล้เคียง',
   alWhereEve: 'ค่าสูงสุดที่ maet เช็กได้วันนี้แถวตำแหน่งของคุณ', alWherePrev: 'ตัวอย่างวันที่ฝุ่นสีส้ม ไม่ใช่ค่าจริง',
+  riskLine: 'ความเสี่ยงของคุณ: {band} ({sc}/100)',
+  alRisk: 'ความเสี่ยงของคุณ {band} ({sc}/100) คิดจาก ระดับฝุ่น × ความไวต่อฝุ่นของคุณ (×{s}) × เวลาอยู่ข้างนอก {min} นาที{mask}',
+  alRiskMask: ' × หน้ากาก N95 (×0.8)', alRiskTrip: 'เวลาอยู่ข้างนอก = เวลาเดินของเส้นทางฝุ่นน้อยสุดไป {dest}', alRiskJob: 'เวลาอยู่ข้างนอกประมาณจากอาชีพของคุณ',
+  alLeave: 'ค่าฝุ่นคาดการณ์ตอนคุณออกจากบ้าน {time} น.',
+  aFire: 'อาจมีควันไฟลอยมาจากทิศ{dir}', aFireHi: 'ควันไฟน่าจะลอยมาจากทิศ{dir}',
+  dFire: 'ดาวเทียม NASA พบจุดไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม. ควันจากการเผามีฝุ่น PM2.5 มาก และค่าที่สถานีวัดอาจยังไม่ขึ้นทันที เพราะควันต้องใช้เวลาลอยมา',
+  dFireHi: 'ดาวเทียม NASA พบจุดไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม. และลมพัดมาทางคุณ ควันจากการเผามีฝุ่น PM2.5 มาก ค่าที่สถานีวัดอาจยังไม่ขึ้นทันที',
+  fTitle: '🔥 อาจมีควันไฟลอยมาแถวคุณ', fTitleHi: '🔥 ควันไฟน่าจะลอยมาแถวคุณ', fNone: 'ตอนนี้ไม่พบไฟต้นลมที่ควันจะลอยมาถึงคุณ',
+  alWhyFire: 'ไฟอยู่ต้นลมของคุณ {n} จุด ใกล้สุด {km} กม.', alFireNote: 'คะแนนควันเป็นการประมาณของทีมจากจุดไฟและทิศลม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5',
+  alFire: 'ควันไฟจากการเผา', alFireS: 'เมื่อมีไฟต้นลมที่ควันน่าจะลอยมาถึงคุณ',
   alDo: 'สิ่งที่ควรทำ', alLevel: 'ระดับนี้หมายถึงอะไร', alOk: 'เข้าใจแล้ว', alClose: 'ปิด',
   alNote: 'คำแนะนำเลือกจากคำตอบของคุณตอนเริ่มใช้ เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีอาการผิดปกติให้ไปพบแพทย์',
   noLoc: 'ยังไม่รู้ตำแหน่งของคุณ เปิด GPS หรือค้นหาเส้นทางก่อน',
@@ -1199,6 +1215,16 @@ en: {
   alWhyOver: 'PM2.5 {v} µg/m³ is above your warning level ({thr} µg/m³)', alWhyUnder: 'PM2.5 {v} µg/m³ is within your warning level ({thr} µg/m³)',
   alWhereTrip: 'Highest value on your walk to {dest}, estimated from Air4Thai stations', alWhereHere: 'Estimate near you from nearby Air4Thai stations',
   alWhereEve: 'Highest value maet saw near you today', alWherePrev: 'Example of an orange day, not a real reading',
+  riskLine: 'Your risk: {band} ({sc}/100)',
+  alRisk: 'Your risk is {band} ({sc}/100): dust level × your sensitivity (×{s}) × {min} min outside{mask}',
+  alRiskMask: ' × N95 mask (×0.8)', alRiskTrip: 'Time outside = walking time of the least-dust route to {dest}', alRiskJob: 'Time outside estimated from your job',
+  alLeave: 'Forecast for when you leave at {time}',
+  aFire: 'Smoke may drift in from fires to the {dir}.', aFireHi: 'Smoke is likely drifting in from fires to the {dir}.',
+  dFire: 'NASA satellites see {n} fires upwind, nearest {km} km. Smoke from burning carries a lot of PM2.5, and station readings may not rise yet because smoke takes time to arrive.',
+  dFireHi: 'NASA satellites see {n} fires upwind, nearest {km} km, and the wind is blowing towards you. Burning smoke carries a lot of PM2.5; station readings may not rise yet.',
+  fTitle: '🔥 Smoke may reach your area', fTitleHi: '🔥 Smoke is likely reaching your area', fNone: 'No upwind fires whose smoke could reach you right now',
+  alWhyFire: '{n} fires upwind of you, nearest {km} km', alFireNote: "The smoke score is our team's estimate from fire spots and wind. It is a warning only and does not change the PM2.5 values.",
+  alFire: 'Fire smoke', alFireS: 'When fires upwind could send smoke your way',
   alDo: 'What to do', alLevel: 'What this level means', alOk: 'Got it', alClose: 'Close',
   alNote: "Advice is picked from your answers when you started. It is our team's design, not medical advice. See a doctor if you feel unwell.",
   noLoc: 'maet does not know where you are yet. Turn on GPS or search a route first.',
@@ -1801,6 +1827,7 @@ function prefilter(cands, B) {
   for (const r of ok) if (!uniq.some(u => overlap(r, u) > 0.85 && overlap(u, r) > 0.85)) uniq.push(r);
   return uniq;
 }
+const minSave = (pr = state.profile) => 0.03 / sensitivity(pr);
 function choose(uniq, live, ctx) {
   const fastest = uniq[0];
   uniq.forEach(r => score(r, live, ctx));
@@ -1808,13 +1835,14 @@ function choose(uniq, live, ctx) {
   const pick = [byExp[0]];
   if (!pick.includes(fastest)) pick.push(fastest);
   for (const r of byExp) { if (pick.length >= 3) break; if (!pick.includes(r)) pick.push(r); }
-  // Recommend the least-dust route only if it saves at least 3% dust; otherwise the fastest.
-  const least = byExp[0];
+  // Recommend the least-dust route only if it saves enough dust: 3% for most people, less for people more sensitive
+  // to dust (3% ÷ sensitivity from About you, so 1.5% at the 2.0 cap). Team judgment, facts F27.
+  const least = byExp[0], need = minSave();
   const save = fastest.exposure != null && least.exposure != null ? (fastest.exposure - least.exposure) / fastest.exposure : 0;
-  const rec = save >= 0.03 ? least : fastest;
+  const rec = save >= need ? least : fastest;
   pick.forEach(r => {
     r.isFast = r === fastest; r.isRec = r === rec;
-    r.isClean = r === least && r.exposure != null && (r === fastest || save >= 0.03);
+    r.isClean = r === least && r.exposure != null && (r === fastest || save >= need);
   });
   return pick.sort((a, b) => (b.isRec - a.isRec) || ((a.exposure ?? Infinity) - (b.exposure ?? Infinity)) || a.dur - b.dur);
 }
@@ -3517,7 +3545,7 @@ function renderSettings() {
   const jl = pr.job ? t(JOB_KEY[pr.job]) : '', cl = comList(pr).map(c => t(COM_KEY[c])).join(' + ');
   $('#vJob').textContent = [jl, cl].filter(Boolean).join(' · ') || t('notSet');
   $('#vSched').textContent = `${daysText(pr.days)} · ${pr.leave}–${pr.back}`;
-  $('#notifEve').checked = !!state.notify.evening; $('#notifSpike').checked = !!state.notify.spike;
+  $('#notifEve').checked = !!state.notify.evening; $('#notifSpike').checked = !!state.notify.spike; $('#notifFire').checked = !!state.notify.fire;
   if (typeof renderMeNote === 'function') renderMeNote();
 }
 const renderMe = renderSettings;
@@ -3560,7 +3588,7 @@ $('#notifOn').addEventListener('change', async e => {
   state.notify.on = e.target.checked; persist(); renderSaved();
 });
 $('#testNow').onclick = () => runCheck(true, 'morning');
-for (const [id, k] of [['#notifEve', 'evening'], ['#notifSpike', 'spike']]) $(id).addEventListener('change', async e => {
+for (const [id, k] of [['#notifEve', 'evening'], ['#notifSpike', 'spike'], ['#notifFire', 'fire']]) $(id).addEventListener('change', async e => {
   if (e.target.checked) { try { await askPermission(); } catch (err) { e.target.checked = false; toast(err.message); return; } }
   state.notify[k] = e.target.checked; persist();
 });
@@ -3605,20 +3633,33 @@ const COM_TIP = {walk: 'aWalk', motorbike: 'aRider', bus: 'aBus', train: 'aTrain
 const JOB_TIP = {student: 'aStudent', office: 'aOffice', outdoor: 'aOutdoor', rider: 'aRider', home: 'aHome'};
 // Advice items {k, p}, most important first (team judgment, facts F26). The alert says the first few in one sentence;
 // the detail page shows all of them with the long text (d… keys, or the About-you t… tips for health).
-const INFO = new Set(['aGood', 'aEveOk', 'aBestTime', 'aRoute']); // facts, not things to do
+const INFO = new Set(['aGood', 'aEveOk', 'aBestTime', 'aRoute', 'aFire', 'aFireHi']); // facts, not things to do
 function adviceFor(pm, kind, pr = state.profile, extra = {}) {
-  const lv = lvIdx(pm), over = pm > thr(pr), allergy = (pr.cond || []).includes('allergy'), dusty = over || lv >= 3;
+  const lv = pm == null ? 0 : lvIdx(pm), over = pm != null && pm > thr(pr), allergy = (pr.cond || []).includes('allergy');
+  const fire = extra.fire && extra.fire.lvl >= 1 ? extra.fire : null;
+  const dusty = over || lv >= 3 || kind === 'fire' || fire?.lvl === 2 || extra.risk?.band === 'high';
   const out = [], add = (k, p) => { if (!out.some(x => x.k === k)) out.push(p ? {k, p} : {k}); };
+  const fireItem = () => { if (fire) add(fire.lvl === 2 ? 'aFireHi' : 'aFire', {dir: fire.dir != null ? dirName(fire.dir) : '', n: fire.n, km: Math.round(fire.near)}); };
+  if (kind === 'fire') { // smoke coming: shut it out, mask, health, then less time outside
+    fireItem(); add('aWindows');
+    add(comList(pr).includes('motorbike') || pr.job === 'rider' ? 'aRider' : 'aN95');
+    const h = (pr.cond || []).find(c => H_TIP[c]); if (h) add(H_TIP[h]);
+    if (allergy) add('aAllergy');
+    if (pr.job === 'outdoor') add('aOutdoor'); else if (pr.job === 'student') add('aStudent');
+    add('aShort');
+    return out;
+  }
   if (kind === 'evening') {
     if (dusty || (allergy && lv >= 2)) { if (allergy || isSensitive(pr)) add('aRinse'); add('aWash'); add('aWindows'); }
     else add('aEveOk');
     return out;
   }
-  if (!dusty && !(lv === 2 && isSensitive(pr))) { add('aGood'); if (extra.route) add('aRoute', extra.route); return out; }
+  if (!dusty && !(lv === 2 && isSensitive(pr))) { fireItem(); add('aGood'); if (extra.route) add('aRoute', extra.route); return out; }
   const coms = kind === 'morning' && pr.job !== 'home' ? comList(pr) : [];
   if (lv >= 4) add('aAvoid');
   // mask: on a motorbike the helmet line already says N95
   if (!dusty) add('aMaskSens'); else if (coms.includes('motorbike') || pr.job === 'rider') add('aRider'); else add('aN95');
+  fireItem();
   if (extra.best) add('aBestTime', extra.best);
   const comTips = dusty ? coms.map(c => COM_TIP[c]).filter(Boolean) : [];
   if (comTips[0]) add(comTips[0]); // first way of travel, then health, then the other ways of travel
@@ -3627,16 +3668,32 @@ function adviceFor(pm, kind, pr = state.profile, extra = {}) {
   if (allergy) add('aAllergy');
   for (const k of comTips.slice(1)) add(k);
   if (dusty && JOB_TIP[pr.job]) add(JOB_TIP[pr.job]);
-  if (over && lv < 4) add('aShort');
+  if ((over || extra.risk?.band === 'high') && lv < 4) add('aShort');
   if (extra.route) add('aRoute', extra.route);
   return out;
 }
 const itemText = x => t(x.k, x.p || {});
 const itemDetail = x => t((x.k[0] === 'h' ? 't' : 'd') + x.k.slice(1), x.p || {});
+async function fireAt(p) { // smoke score at p, with the wind there
+  const [w] = await Promise.allSettled([loadWeather(p), loadFires()]);
+  if (w.status !== 'fulfilled' || !fires.list) return null;
+  const fr = fireRisk(p, buildModel(w.value, localPM(p)));
+  return fr && {lvl: fr.lvl, n: fr.n, near: fr.near, dir: fr.dir, calm: fr.calm, score: Math.round(fr.score * 10) / 10};
+}
+// Dust on a route if you leave at T0: average and worst point (segValue already includes traffic and the trend model).
+function routeAt(r, T0, ctx) {
+  let acc = 0, cov = 0, max = -Infinity;
+  for (const sg of r.segs || []) { const v = segValue(sg, T0, ctx); if (v == null) continue; acc += v * sg.L; cov += sg.L; max = Math.max(max, v); }
+  return cov ? {avg: acc / cov, max} : null;
+}
+function nextLeave(pr = state.profile) { // the user's leave time today, if it is still ahead (within 12 h); else now
+  const now = new Date(), m = toMin(pr.leave) - (now.getHours() * 60 + now.getMinutes());
+  return m > 0 && m < 12 * 60 ? Date.now() + m * 60e3 : Date.now();
+}
 function sentenceOf(kind, items) { // "วันนี้ควรใส่ N95 ให้แนบหน้า ใส่หน้ากากตอนเดินไปสถานี และพกยาภูมิแพ้"
   const en = state.lang === 'en';
   const acts = items.filter(x => !INFO.has(x.k)).slice(0, 3).map(itemText).map(a => en && !/^N95/.test(a) ? a[0].toLowerCase() + a.slice(1) : a);
-  const info = items.find(x => INFO.has(x.k));
+  const info = items.find(x => x.k === 'aFire' || x.k === 'aFireHi') || items.find(x => INFO.has(x.k));
   let out = '';
   if (acts.length) {
     const and = t('andWord'), last = acts[acts.length - 1];
@@ -3646,15 +3703,25 @@ function sentenceOf(kind, items) { // "วันนี้ควรใส่ N95 
   if (info) out += (out ? ' ' : '') + itemText(info);
   return out;
 }
+// Typical hours outside a day by job, used for the risk score when there is no saved trip (team judgment, F27).
+const JOB_HOURS = {outdoor: 6, rider: 6, student: 1.5, office: 0.75, home: 0.5, other: 1};
+function personalRisk(pm, pr = state.profile, durSec = null) {
+  if (pm == null) return null;
+  const sec = durSec ?? (JOB_HOURS[pr.job] ?? 1) * 3600, sc = riskScore(pm, sec, pr);
+  return {sc, band: riskBand(sc), min: Math.round(sec / 60), trip: durSec != null};
+}
 function personalMsg(kind, pm, pr = state.profile, extra = {}) {
-  const lv = lvIdx(pm), v = Math.round(pm), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
+  if (kind !== 'evening' && kind !== 'fire' && !extra.risk) extra = {...extra, risk: personalRisk(extra.riskPm ?? pm, pr)};
+  const lv = pm == null ? 0 : lvIdx(pm), v = pm == null ? '–' : Math.round(pm), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
   let title;
-  if (kind === 'spike') title = t('sTitle', {e, v, lvl});
+  if (kind === 'fire') title = t(extra.fire?.lvl === 2 ? 'fTitleHi' : 'fTitle');
+  else if (kind === 'spike') title = t('sTitle', {e, v, lvl});
   else if (kind === 'evening') title = pm > thr(pr) || lv >= 3 ? t('eTitle', {v, lvl}) : t('eTitleOk');
   else if (extra.dest) title = t('mTitleTrip', {e, v, lvl, dest: extra.dest});
   else title = t('mTitle', {e, v, lvl, ctx: t(pr.job === 'student' ? 'ctxSchool' : ['office', 'outdoor', 'rider'].includes(pr.job) ? 'ctxWork' : 'ctxOut')});
   const items = adviceFor(pm, kind, pr, extra), sentence = sentenceOf(kind, items);
-  return {title, items, sentence, body: `${sentence}\n${t('alTap')}`};
+  const rk = extra.risk ? t('riskLine', {band: t({low: 'riskLow', mid: 'riskMid', high: 'riskHigh'}[extra.risk.band]), sc: extra.risk.sc}) + ' · ' : '';
+  return {title, items, sentence, risk: extra.risk || null, body: `${sentence}\n${rk}${t('alTap')}`};
 }
 /* ---- saved alerts: tapping an alert (or its toast) opens the detail page ---- */
 const ALERTS_KEY = 'maet.alerts';
@@ -3668,17 +3735,24 @@ const alD = $('#alD');
 function openAlert(x) {
   const rec = typeof x === 'string' ? loadAlerts().find(a => a.id === x) : x;
   if (!rec) return;
-  const pr = rec.pr || state.profile, lv = lvIdx(rec.pm), v = Math.round(rec.pm), msg = personalMsg(rec.kind, rec.pm, pr, rec.extra || {});
+  const pr = rec.pr || state.profile, lv = rec.pm == null ? 0 : lvIdx(rec.pm), v = rec.pm == null ? null : Math.round(rec.pm), msg = personalMsg(rec.kind, rec.pm, pr, rec.extra || {});
+  const fr = rec.extra?.fire, rk = msg.risk;
   const when = rec.preview ? '' : new Intl.DateTimeFormat(state.lang === 'th' ? 'th-TH' : 'en-GB', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}).format(new Date(rec.at));
   const where = rec.preview ? t('alWherePrev') : rec.kind === 'evening' ? t('alWhereEve') : rec.extra?.dest ? t('alWhereTrip', {dest: rec.extra.dest}) : t('alWhereHere');
   $('#alWhen').textContent = ['maet', when].filter(Boolean).join(' · ');
+  const why = [];
+  if (rec.kind === 'fire' && fr) why.push(`<span>${esc(t('alWhyFire', {n: fr.n, km: Math.round(fr.near)}))}</span>`);
+  if (v != null) why.push(`<span>${esc(t(rec.pm > rec.thr ? 'alWhyOver' : 'alWhyUnder', {v, thr: rec.thr}))}</span><small>${esc(where)}${rec.extra?.leave ? ' · ' + esc(t('alLeave', {time: rec.extra.leave})) : ''}</small>`);
+  if (rk) why.push(`<span class="al-risk"><i class="rk ${rk.band}">${rk.sc}</i>${esc(t('alRisk', {band: t({low: 'riskLow', mid: 'riskMid', high: 'riskHigh'}[rk.band]), sc: rk.sc, s: sensitivity(pr).toFixed(1), min: rk.min, mask: pr.mask === 'n95' ? t('alRiskMask') : ''}))}</span>` +
+    `<small>${esc(rk.trip ? t('alRiskTrip', {dest: rec.extra?.dest || ''}) : t('alRiskJob'))}</small>`);
   $('#alBody').innerHTML =
-    `<div class="al-hero" style="--c:${LV[lv].c}"><span class="al-num">${v}</span><div><div class="al-unit">PM2.5 µg/m³</div><b>${esc(lvName(lv))}</b></div></div>` +
-    `<h2 id="alH">${esc(msg.title)}</h2><p class="ob-lead">${esc(t(rec.pm > rec.thr ? 'alWhyOver' : 'alWhyUnder', {v, thr: rec.thr}))}<br><small>${esc(where)}</small></p>` +
+    (v != null ? `<div class="al-hero" style="--c:${LV[lv].c}"><span class="al-num">${v}</span><div><div class="al-unit">PM2.5 µg/m³</div><b>${esc(lvName(lv))}</b></div></div>` :
+      `<div class="al-hero" style="--c:#FF6A00"><span class="al-num">${FLAME}</span><div><b>${esc(t('alFire'))}</b></div></div>`) +
+    `<h2 id="alH">${esc(msg.title)}</h2><div class="al-why">${why.map(x => `<p>${x}</p>`).join('')}</div>` +
     `<p class="ob-lbl">${esc(t('alDo'))}</p><div class="st-group">` +
     msg.items.map(x => `<div class="al-item"><b>${esc(itemText(x))}</b><span>${esc(itemDetail(x))}</span></div>`).join('') + '</div>' +
-    `<p class="ob-lbl">${esc(t('alLevel'))}</p><p class="al-level">${esc(ADV[state.lang][lv])}</p>` +
-    `<p class="ob-note">${esc(t('alNote'))}</p>`;
+    (v != null ? `<p class="ob-lbl">${esc(t('alLevel'))}</p><p class="al-level">${esc(ADV[state.lang][lv])}</p>` : '') +
+    `<p class="ob-note">${esc(t('alNote'))}${fr ? ' ' + esc(t('alFireNote')) : ''}</p>`;
   $('#alBody').scrollTop = 0;
   if (!alD.open) alD.showModal();
 }
@@ -3694,37 +3768,59 @@ async function pmHere(p) {
   await ensureAir([{p, r: IDW_RADIUS}], true);
   return pmAt(p, liveStations(), state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null);
 }
-// kind: 'morning' (before leaving; uses the saved trip if there is one), 'evening' (back home), 'spike' (dust rose above your level).
+// kind: 'morning' (before leaving; uses the saved trip if there is one), 'evening' (back home), 'spike' (dust rose
+// above your level), 'fire' (smoke from upwind fires may reach you).
 async function runCheck(manual, kind = 'morning') {
-  const trip = state.notify.trip || currentTrip();
+  const trip = state.notify.trip || currentTrip(), pr = state.profile;
   if (manual) toast(t('checking'));
   try {
     let pm = null, extra = {};
     if (kind === 'morning' && trip) {
-      const {routes, airOk, best: bt} = await computeTrip(trip.from, trip.to, true);
+      const {routes, airOk, best: bt, ctx} = await computeTrip(trip.from, trip.to, true);
       renderStatus(); drawStations();
       const best = routes.find(r => r.isRec) || routes[0];
       if (airOk && best.max != null) {
-        pm = best.max; extra.dest = trip.to.name; extra.route = {dur: fmtDur(best.dur).s};
-        if (bt && !bt.isNow && bt.save >= 0.05) extra.best = {time: hhmm(new Date(bt.t)), p: pct(bt.save)};
+        // dust on your route at the time you leave (from onboarding), not at the time of this check
+        const T0 = nextLeave(pr), at = T0 > Date.now() + 60e3 ? routeAt(best, T0, ctx) : null;
+        pm = at ? at.max : best.max;
+        extra.dest = trip.to.name; extra.route = {dur: fmtDur(best.dur).s};
+        if (at) extra.leave = hhmm(new Date(T0));
+        extra.risk = personalRisk(at ? at.avg : best.avg, pr, best.dur); // your sensitivity × this walk's time
+        if (at) { // a later start than your usual leave time (30 min – 2 h) that saves at least 5% dust
+          const e0 = exposureAt(best, T0, ctx);
+          const later = [1, 2, 3, 4].map(k => ({t: T0 + k * 30 * 60e3, e: exposureAt(best, T0 + k * 30 * 60e3, ctx)})).filter(o => o.e != null);
+          const b = later.reduce((x, y) => y.e < x.e ? y : x, {t: T0, e: e0});
+          if (e0 && b.t !== T0 && (e0 - b.e) / e0 >= 0.05) extra.best = {time: hhmm(new Date(b.t)), p: pct((e0 - b.e) / e0)};
+        } else if (bt && !bt.isNow && bt.save >= 0.05) extra.best = {time: hhmm(new Date(bt.t)), p: pct(bt.save)};
+        if (ctx.fire?.lvl >= 1) extra.fire = {lvl: ctx.fire.lvl, n: ctx.fire.n, near: ctx.fire.near, dir: ctx.fire.dir, calm: ctx.fire.calm};
       }
     }
+    const p = trip?.from || state.gps || (pm == null || kind === 'fire' ? await locate().catch(() => null) : null);
     if (pm == null) {
-      const p = trip?.from || state.gps || await locate().catch(() => null);
       if (!p) { if (manual) toast(t('noLoc')); return; }
       pm = await pmHere(p);
+      if (pm != null && kind !== 'evening') extra.risk = personalRisk(pm, pr);
     }
-    if (pm == null) { if (manual) toast(t('nNoData', {dur: '-'})); return; }
-    noteDayMax(pm); persist();
-    const pr = state.profile, high = pm > thr();
-    if (kind === 'evening') {
-      pm = Math.max(pm, state.notify.dayMax?.v ?? pm);
-      const need = pm > thr() || lvIdx(pm) >= 3 || ((pr.cond || []).includes('allergy') && lvIdx(pm) >= 2);
-      if (!manual && !need) return;
+    if ((kind === 'morning' && !extra.fire) || kind === 'fire') {
+      const fr = p ? await fireAt(p).catch(() => null) : null;
+      if (fr?.lvl >= 1) extra.fire = fr;
     }
-    if (kind === 'spike' && !high) return;
-    if (!manual && kind === 'morning' && state.notify.onlyHigh && !high) return;
-    if (kind === 'spike') state.notify.lastS = todayKey();
+    if (kind === 'fire') {
+      if (!extra.fire) { if (manual) toast(t('fNone')); return; }
+      state.notify.lastF = todayKey(); persist();
+    } else {
+      if (pm == null) { if (manual) toast(t('nNoData', {dur: '-'})); return; }
+      noteDayMax(pm); persist();
+      const high = pm > thr();
+      if (kind === 'evening') {
+        pm = Math.max(pm, state.notify.dayMax?.v ?? pm);
+        const need = pm > thr() || lvIdx(pm) >= 3 || ((pr.cond || []).includes('allergy') && lvIdx(pm) >= 2);
+        if (!manual && !need) return;
+      }
+      if (kind === 'spike' && !high) return;
+      if (!manual && kind === 'morning' && state.notify.onlyHigh && !high && !extra.fire) return;
+      if (kind === 'spike') state.notify.lastS = todayKey();
+    }
     const {title, body, sentence} = personalMsg(kind, pm, pr, extra);
     const rec = saveAlert({at: Date.now(), kind, pm, thr: thr(), extra});
     const open = () => openAlert(rec.id);
@@ -3732,6 +3828,7 @@ async function runCheck(manual, kind = 'morning') {
     catch (err) { toast(`${title} — ${sentence} (${err.message}) · ${t('alTap')}`, open); }
   } catch { if (manual) toast(t('routeFail')); }
 }
+if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; } // ?demo: try alerts from the console
 const toMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const fromMin = x => { x = ((x % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 setInterval(() => { // fires while the page is open
@@ -3741,6 +3838,9 @@ setInterval(() => { // fires while the page is open
   const inWin = (from, len) => { const d = ((mins - from) % 1440 + 1440) % 1440; return d < len; };
   if (n.on && hasPlace && workday && inWin(toMin(n.time), 30) && n.last !== today) { n.last = today; persist(); runCheck(false, 'morning'); return; }
   if (n.evening && hasPlace && workday && inWin(toMin(pr.back), 60) && n.lastE !== today) { n.lastE = today; persist(); runCheck(false, 'evening'); return; }
+  if (n.fire && hasPlace && n.lastF !== today && mins >= 6 * 60 && mins <= 21 * 60 && Date.now() - (n.fireAt || 0) > 60 * 60e3) {
+    n.fireAt = Date.now(); runCheck(false, 'fire'); return;
+  }
   if (n.spike && hasPlace && n.lastS !== today && Date.now() - (n.spikeAt || 0) > 30 * 60e3) {
     const [a, b] = workday ? [toMin(pr.leave), toMin(pr.back)] : [8 * 60, 20 * 60];
     if (mins >= a && mins <= b) { n.spikeAt = Date.now(); runCheck(false, 'spike'); }
@@ -3766,7 +3866,7 @@ const ob = {i: 0, d: null, steps: OB_STEPS, edit: false};
 const EDIT_STEPS = {job: ['job', 'commute'], time: ['time']};
 function openOnb(start) {
   const pr = state.profile, n = state.notify;
-  ob.d = {...pr, cond: [...(pr.cond || [])], commute: [...comList(pr)], days: [...(pr.days || [])], morning: state.onboarded ? n.on : true, evening: state.onboarded ? !!n.evening : true, spike: state.onboarded ? !!n.spike : false};
+  ob.d = {...pr, cond: [...(pr.cond || [])], commute: [...comList(pr)], days: [...(pr.days || [])], morning: state.onboarded ? n.on : true, evening: state.onboarded ? !!n.evening : true, spike: state.onboarded ? !!n.spike : false, fire: state.onboarded ? !!n.fire : true};
   ob.edit = !!EDIT_STEPS[start];
   ob.steps = ob.edit ? EDIT_STEPS[start] : OB_STEPS;
   ob.i = ob.edit ? 0 : Math.max(0, OB_STEPS.indexOf(start || 'hi'));
@@ -3813,7 +3913,7 @@ function renderOnb() {
     ob.prev = {morning: {kind: 'morning', pm: 52, thr: thr(d), pr: d, preview: true}, evening: {kind: 'evening', pm: 52, thr: thr(d), pr: d, preview: true}};
     const row = (id, k, on) => `<label class="st-row"><span>${esc(t(k))}<small>${esc(t(k + 'S'))}</small></span><input type="checkbox" class="tgl" id="${id}"${on ? ' checked' : ''}></label>`;
     h = `<h2 id="obH">${esc(t('obAlT'))}</h2><p class="ob-lead">${esc(t('obAlL'))}</p><div class="st-group">` +
-      row('obMorning', 'alMorning', d.morning) + row('obEvening', 'alEvening', d.evening) + row('obSpike', 'alSpike', d.spike) + '</div>' +
+      row('obMorning', 'alMorning', d.morning) + row('obEvening', 'alEvening', d.evening) + row('obSpike', 'alSpike', d.spike) + row('obFire', 'alFire', d.fire) + '</div>' +
       `<div class="ob-prev" data-prev="morning" role="button" tabindex="0"><div class="pv-h"><span>maet · ${esc(t('obPrev'))}</span><span>${esc(d.leave)}</span></div><b>${esc(pv.title)}</b><p>${esc(pv.sentence)}</p><small>${esc(t('alTap'))}</small></div>` +
       (d.evening ? `<div class="ob-prev" data-prev="evening" role="button" tabindex="0"><div class="pv-h"><span>maet</span><span>${esc(d.back)}</span></div><b>${esc(pvE.title)}</b><p>${esc(pvE.sentence)}</p><small>${esc(t('alTap'))}</small></div>` : '') +
       `<p class="ob-note">${esc(t('obAlNote'))}</p>`;
@@ -3845,6 +3945,7 @@ $('#obBody').addEventListener('change', e => {
   else if (id === 'obMorning') d.morning = e.target.checked;
   else if (id === 'obEvening') { d.evening = e.target.checked; renderOnb(); }
   else if (id === 'obSpike') d.spike = e.target.checked;
+  else if (id === 'obFire') d.fire = e.target.checked;
 });
 async function finishOnb(skipped) {
   if (!skipped && ob.edit) { // saving one part from Settings: keep the alert switches as they are
@@ -3857,8 +3958,8 @@ async function finishOnb(skipped) {
     state.profile = {...state.profile, job: d.job, commute: d.commute, days: d.days, leave: d.leave, back: d.back, age: d.age, cond: d.cond, mask: d.mask};
     n.time = fromMin(toMin(d.leave) - 30); n.last = '';
     let ok = true;
-    if (d.morning || d.evening || d.spike) { try { await askPermission(); } catch (err) { ok = false; toast(err.message); } }
-    n.on = ok && d.morning; n.evening = ok && d.evening; n.spike = ok && d.spike;
+    if (d.morning || d.evening || d.spike || d.fire) { try { await askPermission(); } catch (err) { ok = false; toast(err.message); } }
+    n.on = ok && d.morning; n.evening = ok && d.evening; n.spike = ok && d.spike; n.fire = ok && d.fire;
     if (n.on && !n.trip) { const tr = currentTrip(); if (tr) n.trip = tr; }
     if (ok) toast(t('obSaved'));
   }
@@ -3992,7 +4093,7 @@ async function syncToCloud() {
         // onboarded and the alert switches hold no personal data, so they always sync.
         prefs: Object.assign(state.shareHealth ? {share: true, voice: state.voice, profile: state.profile, trip: state.notify.trip || null}
                                                : {share: false, voice: state.voice},
-          {onboarded: state.onboarded, alerts: {evening: !!state.notify.evening, spike: !!state.notify.spike}}),
+          {onboarded: state.onboarded, alerts: {evening: !!state.notify.evening, spike: !!state.notify.spike, fire: !!state.notify.fire}}),
       }),
     });
     ok = r.ok;
@@ -4023,7 +4124,7 @@ async function syncFromCloud() {
       state.shareHealth = shared;
       if (shared && row.prefs.profile) state.profile = Object.assign(profileDefaults(), row.prefs.profile);
       if (row.prefs.onboarded) state.onboarded = true;
-      if (row.prefs.alerts) { state.notify.evening = !!row.prefs.alerts.evening; state.notify.spike = !!row.prefs.alerts.spike; }
+      if (row.prefs.alerts) { state.notify.evening = !!row.prefs.alerts.evening; state.notify.spike = !!row.prefs.alerts.spike; state.notify.fire = !!row.prefs.alerts.fire; }
       if (typeof row.prefs.voice === 'boolean') state.voice = row.prefs.voice;
       if (shared && 'trip' in row.prefs) state.notify.trip = row.prefs.trip;
       if (!shared && ('profile' in row.prefs || 'trip' in row.prefs)) cleanup = true; // copy from before the switch existed
