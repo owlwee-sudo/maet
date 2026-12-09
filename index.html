@@ -448,8 +448,65 @@ input.tgl:checked{background:#34C759}
 input.tgl:checked::after{transform:translateX(20px)}
 @media (min-width:721px){ #settings{inset:auto 0 16px 0;border-radius:22px;height:min(80vh,720px)} }
 
+/* ---------- onboarding (first run): job, days, health -> personal alerts ---------- */
+#onb,#alD{position:fixed;inset:0;margin:auto;width:min(480px,100%);max-width:100%;height:100%;max-height:100dvh;border:0;padding:0;border-radius:0;
+  background:#f2f2f7;color:var(--ink);display:none;flex-direction:column;overflow:hidden}
+#onb[open],#alD[open]{display:flex;animation:stUp .4s cubic-bezier(.2,.9,.25,1)}
+#onb::backdrop,#alD::backdrop{background:rgba(0,0,0,.35)}
+@media (min-width:521px){ #onb,#alD{height:min(90vh,740px);border-radius:24px} }
+.ob-top{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+.ob-prog{flex:1;height:5px;border-radius:5px;background:rgba(120,120,128,.2);overflow:hidden}
+.ob-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .3s}
+.ob-skip{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 2px}
+.ob-body{flex:1;min-height:0;overflow:auto;padding:4px 20px 16px;overscroll-behavior:contain}
+.ob-body h2{font-size:25px;margin:12px 0 6px;line-height:1.25}
+.ob-lead{color:var(--muted);font-size:15px;margin:0 0 18px;line-height:1.5}
+.ob-hero{font-size:60px;line-height:1;margin:28px 0 6px}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:16px;border:2px solid transparent;
+  background:#fff;font:inherit;font-size:15px;font-weight:600;text-align:left;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ob-opt em{font-style:normal;font-size:28px;line-height:1.1}
+.ob-opt small{font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.3}
+.ob-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.ob-lbl{margin:20px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.ob-days{display:flex;gap:6px;flex-wrap:wrap}
+.ob-day{width:42px;height:42px;border-radius:50%;border:0;background:#fff;font:inherit;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+.ob-day.on{background:var(--accent);color:#fff}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ob-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.ob-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ob-times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-time{background:#fff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.ob-time input{border:0;font:inherit;font-size:22px;font-weight:600;background:none;color:var(--ink);padding:0;min-width:0}
+.ob-prev{margin-top:18px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.ob-prev .pv-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ob-prev b{display:block;font-size:15px;margin:6px 0 4px;line-height:1.35}
+.ob-prev{cursor:pointer}
+.ob-prev p{margin:0;font-size:14.5px;line-height:1.5}
+.ob-prev small{display:block;margin-top:6px;font-size:12px;color:var(--accent)}
+/* alert details (opens when an alert is tapped) */
+.al-hero{display:flex;align-items:center;gap:14px;margin:14px 0 4px}
+.al-num{min-width:74px;height:74px;padding:0 10px;box-sizing:border-box;border-radius:20px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.al-unit{font-size:12.5px;color:var(--muted)}
+.al-hero b{font-size:17px}
+#alBody h2{font-size:21px;margin:12px 0 6px}
+#alBody .ob-lead small{display:block;margin-top:4px;font-size:13px}
+.al-item{display:flex;flex-direction:column;gap:3px;padding:12px 16px}
+.al-item + .al-item{border-top:1px solid rgba(60,60,67,.13)}
+.al-item b{font-size:15.5px}
+.al-item span{font-size:14px;color:var(--ink2);line-height:1.5}
+.al-level{margin:0;font-size:14.5px;line-height:1.5}
+.al-when{flex:1;font-size:13px;color:var(--muted)}
+.ob-note{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.45}
+.ob-foot{flex:none;display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.ob-back{border:0;background:rgba(118,118,128,.14);color:var(--ink);border-radius:14px;padding:14px 18px;font:inherit;font-size:16px;font-weight:600}
+.ob-next{flex:1;border:0;background:var(--accent);color:#fff;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700}
+.ob-next:disabled{opacity:.4}
+.ob-body .st-group{margin-top:4px}
+.ob-body .st-row small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:rgba(28,28,30,.86);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:18px;padding:10px 18px;font-size:13.5px;
   max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
@@ -565,14 +622,18 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <button type="button" class="st-row" data-go="age"><span data-t="ageLbl"></span><span class="st-val" id="vAge"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="health"><span data-t="healthLbl"></span><span class="st-val" id="vHealth"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="mask"><span data-t="maskRow"></span><span class="st-val" id="vMask"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-onb="job"><span data-t="jobRow"></span><span class="st-val" id="vJob"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
         </div>
         <p class="st-foot" id="meSum"></p>
 
         <p class="st-cap" data-t="alertsCap"></p>
         <div class="st-group">
           <button type="button" class="st-row" data-go="thr"><span data-t="thrRow"></span><span class="st-val" id="vThr"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-onb="time"><span data-t="schedRow"></span><span class="st-val" id="vSched"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <label class="st-row"><span data-t="notifOn"></span><input type="checkbox" class="tgl" id="notifOn"></label>
           <label class="st-row"><span data-t="notifTime"></span><input type="time" class="st-time" id="notifTime"></label>
+          <label class="st-row"><span data-t="alEvening"></span><input type="checkbox" class="tgl" id="notifEve"></label>
+          <label class="st-row"><span data-t="alSpike"></span><input type="checkbox" class="tgl" id="notifSpike"></label>
           <label class="st-row"><span data-t="onlyHigh"></span><input type="checkbox" class="tgl" id="onlyHigh"></label>
           <div class="st-row st-trip"><div><span data-t="tripLbl"></span><b id="savedTrip"></b></div><button type="button" class="st-link" id="useTrip" data-t="useTrip"></button></div>
           <button type="button" class="st-row st-action" id="testNow" data-t="testNow"></button>
@@ -659,6 +720,18 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
   </div>
 </dialog>
 
+<dialog id="onb" aria-labelledby="obH">
+  <div class="ob-top"><div class="ob-prog"><i id="obBar"></i></div><button type="button" class="ob-skip" id="obSkip" data-t="obSkip"></button></div>
+  <div class="ob-body" id="obBody"></div>
+  <div class="ob-foot"><button type="button" class="ob-back" id="obBack" data-t="obBack"></button><button type="button" class="ob-next" id="obNext"></button></div>
+</dialog>
+
+<dialog id="alD" aria-labelledby="alH">
+  <div class="ob-top"><span class="al-when" id="alWhen"></span><button type="button" class="ob-skip" id="alClose" data-t="alClose"></button></div>
+  <div class="ob-body" id="alBody"></div>
+  <div class="ob-foot"><button type="button" class="ob-next" id="alOk" data-t="alOk"></button></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -698,17 +771,22 @@ const TREND_ML = {"profile":[0.0568,0.037,0.0405,0.0191,-0.0218,-0.0507,-0.0207,
 const mlProf = h => { h = ((h % 24) + 24) % 24; const i = Math.floor(h), f = h - i; return TREND_ML.profile[i] * (1 - f) + TREND_ML.profile[(i + 1) % 24] * f; };
 
 /* ================= state ================= */
+// About you + daily routine from onboarding. days: 0 = Sunday … 6 = Saturday; leave/back = usual times out of and back home.
+// commute used to be one string ('transit' = bus or train); now a list so mixed trips like train + walk work.
+function comList(pr) { const c = pr.commute; return Array.isArray(c) ? c : c === 'transit' ? ['bus', 'train'] : c ? [c] : []; }
+function profileDefaults() { return {age: 'adult', cond: [], mask: 'none', job: '', commute: [], days: [1, 2, 3, 4, 5], leave: '07:00', back: '17:00'}; }
 const saved = (() => { try { return JSON.parse(localStorage.getItem('maet') || '{}'); } catch { return {}; } })();
 const state = {
   lang: saved.lang || 'th',
   thrMode: saved.thrMode || 'auto',
   thrCustom: saved.thrCustom ?? 30,
-  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: ''}, saved.notify),
+  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: '', evening: false, spike: false, lastE: '', lastS: '', spikeAt: 0, dayMax: null}, saved.notify),
+  onboarded: !!saved.onboarded,
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
   routes: [], sel: 0, trip: null, open: new Set(), model: null,
   view: 'home', place: null, voice: saved.voice ?? true,
-  profile: Object.assign({age: 'adult', cond: [], mask: 'none'}, saved.profile),
+  profile: Object.assign(profileDefaults(), saved.profile),
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
 // Turn-by-turn walking state, and the phone bottom sheet (current height step and pixels).
@@ -718,7 +796,7 @@ const sheet = {d: 'mid', h: 0, justDragged: false};
 // ?demo in the address simulates a walk along the route, for demos and testing without GPS.
 const DEMO = new URLSearchParams(location.search).has('demo');
 // Warning level. 'auto' (default): 25 µg/m³ if About you makes you more sensitive, otherwise 37.5 (team judgment, F20/F24).
-const thr = () => state.thrMode === 'auto' ? (sensitivity() > 1 ? 25 : 37.5) : state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
+const thr = (pr = state.profile) => state.thrMode === 'auto' ? (sensitivity(pr) > 1 ? 25 : 37.5) : state.thrMode === 'general' ? 37.5 : state.thrMode === 'sensitive' ? 25 : Number(state.thrCustom) || 37.5;
 /* ---- about you: personal sensitivity, risk score and advice (knowledge/risk-model.md, facts F15–F17, F19; team judgment) ---- */
 const SENS = {child: 1.3, adult: 1, older: 1.4, asthma: 1.5, allergy: 1.2, copd: 1.7, heart: 1.7, diabetes: 1.4, pregnant: 1.3, smoker: 1.2};
 function sensitivity(pr = state.profile) { // conditions multiply, capped at 2.0 (F16)
@@ -742,7 +820,7 @@ function personalTips(level, pr = state.profile) { // level = PCD colour index 0
 }
 const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
 function saveLocal() {
-  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile})); } catch {}
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, onboarded: state.onboarded})); } catch {}
 }
 function persist() { saveLocal(); scheduleSync(); }
 
@@ -816,7 +894,7 @@ th: {
   tMask: 'หน้ากาก N95 ที่ใส่กระชับกันฝุ่นได้มาก หน้ากากผ้าหรืออนามัยกันได้น้อย',
   thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
   thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
-  notifTitle: 'แจ้งเตือนก่อนออกจากบ้าน', notifOn: 'แจ้งเตือนทุกวัน', notifTime: 'เวลา',
+  notifTitle: 'แจ้งเตือนก่อนออกจากบ้าน', notifOn: 'เตือนก่อนออกจากบ้าน', notifTime: 'เวลาเตือนตอนเช้า',
   onlyHigh: 'แจ้งเฉพาะวันที่ฝุ่นเกินระดับเตือน', tripLbl: 'เส้นทางที่ใช้แจ้งเตือน',
   tripNone: 'ยังไม่มี ค้นหาเส้นทางก่อน แล้วกด "ใช้เส้นทางปัจจุบัน"', useTrip: 'ใช้เส้นทางปัจจุบัน',
   testNow: 'ทดสอบแจ้งเตือนตอนนี้',
@@ -824,6 +902,76 @@ th: {
   notifDenied: 'เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน เปิดได้ในการตั้งค่าเว็บไซต์ของเบราว์เซอร์',
   notifUnsupported: 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน', needTrip: 'ค้นหาเส้นทางก่อน แล้วค่อยทดสอบแจ้งเตือน',
   checking: 'กำลังเช็กค่าฝุ่นล่าสุด…', savedLoc: 'ตำแหน่งที่บันทึก',
+  // onboarding
+  obSkip: 'ข้าม', obCancel: 'ยกเลิก', obSave: 'บันทึก', obSavedEdit: 'บันทึกแล้ว', obSavedTime: 'บันทึกแล้ว · เตือนตอนเช้าเปลี่ยนเป็น {time} น.', obBack: 'ย้อนกลับ', obNext: 'ถัดไป', obStart: 'เริ่มเลย', obDone: 'เสร็จแล้ว',
+  obHiT: 'ให้ maet เตือนฝุ่นแบบที่เหมาะกับคุณ',
+  obHiL: 'ตอบคำถามสั้น ๆ 6 ข้อ (ไม่ถึง 1 นาที) แล้ว maet จะเตือนค่าฝุ่นตามวันและเวลาที่คุณออกจากบ้าน พร้อมบอกว่าควรใส่หน้ากากไหม ล้างจมูกไหม หรือควรเลี่ยงอยู่ข้างนอก',
+  obHiNote: 'ข้อมูลเก็บในเบราว์เซอร์นี้ (และบัญชี owlwee ถ้าเข้าสู่ระบบ) · คำแนะนำเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
+  obJobT: 'คุณทำอะไรเป็นหลัก?', obJobL: 'คนแต่ละอาชีพเจอฝุ่นไม่เหมือนกัน เราจะเลือกคำแนะนำให้ตรงกับวันของคุณ',
+  jStudent: 'นักเรียน / นักศึกษา', jStudentS: 'ไปโรงเรียน มีพละ', jOffice: 'ทำงานในอาคาร', jOfficeS: 'ออฟฟิศ ร้านค้า',
+  jOutdoor: 'ทำงานกลางแจ้ง', jOutdoorS: 'ก่อสร้าง ค้าขาย รปภ.', jRider: 'ไรเดอร์ / ขับรถ', jRiderS: 'ส่งของ วินมอเตอร์ไซค์',
+  jHome: 'อยู่บ้านเป็นหลัก', jHomeS: 'ทำงานที่บ้าน ดูแลบ้าน', jOther: 'อื่น ๆ', jOtherS: '',
+  obComT: 'ปกติเดินทางยังไง?', obComL: 'เลือกได้หลายแบบ เช่น นั่งรถไฟฟ้าแล้วเดินต่อ การเดินทางแต่ละแบบรับฝุ่นต่างกัน',
+  cmWalk: 'เดิน', cmMoto: 'มอเตอร์ไซค์ / จักรยาน', cmBus: 'รถเมล์ / รถตู้', cmTrain: 'รถไฟฟ้า / รถไฟ', cmBoat: 'เรือ', cmCar: 'รถยนต์',
+  obTimeT: 'วันไหนบ้างที่ต้องออกไป?', obTimeL: 'maet จะเตือนเฉพาะวันที่เลือก', obDaysL: 'วันทำงาน / วันเรียน',
+  obLeave: 'ออกจากบ้าน', obBackHome: 'กลับถึงบ้าน', obTimeNote: 'จะเตือน 30 นาทีก่อนออกจากบ้าน และตอนกลับถึงบ้าน (ถ้าเปิดไว้)',
+  days: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'], everyDay: 'ทุกวัน', weekdays: 'จ–ศ', noDays: 'ยังไม่เลือกวัน',
+  obHealthT: 'เป็นภูมิแพ้ไหม?', obHealthL: 'ถ้าเป็นภูมิแพ้ ฝุ่นจะระคายจมูกและตาได้ง่ายกว่าคนอื่น', obYes: 'เป็น', obNo: 'ไม่เป็น',
+  obAgeL: 'อายุ', obCondL: 'โรคอื่น ๆ (ถ้ามี เลือกได้หลายข้อ)',
+  obMaskT: 'ปกติใส่หน้ากากแบบไหน?', obMaskL: 'หน้ากาก N95 ที่ใส่กระชับกันฝุ่นได้มาก หน้ากากผ้าหรืออนามัยกันได้น้อย',
+  obAlT: 'อยากให้เตือนตอนไหน?', obAlL: 'เปิดได้หลายอย่าง เปลี่ยนทีหลังได้ในตั้งค่า',
+  alMorning: 'ก่อนออกจากบ้าน', alMorningS: 'ค่าฝุ่นวันนี้ + ต้องใส่หน้ากากไหม',
+  alEvening: 'ตอนกลับถึงบ้าน', alEveningS: 'วันที่ฝุ่นสูง: ล้างจมูก ล้างหน้า ปิดหน้าต่าง',
+  alSpike: 'ฝุ่นพุ่งระหว่างวัน', alSpikeS: 'เตือนวันละครั้ง เมื่อแถวคุณเกินระดับเตือน',
+  obPrev: 'ตัวอย่าง: วันที่ฝุ่นสีส้ม', obPrevNow: 'ตอนนี้',
+  obAlNote: 'การแจ้งเตือนทำงานเมื่อเปิดหน้านี้ค้างไว้ในเบราว์เซอร์ (คอมพิวเตอร์ หรือ Chrome บน Android) · ไม่ใช่คำแนะนำทางการแพทย์',
+  obSaved: 'ตั้งค่าเสร็จแล้ว maet จะเตือนตามวันและเวลาที่คุณเลือก',
+  jobRow: 'อาชีพและการเดินทาง', schedRow: 'วันและเวลาออกจากบ้าน', notSet: 'ยังไม่ได้ตั้ง',
+  // alert text: a title, then one plain sentence; tapping the alert opens the details (d… = long version of each line)
+  lvShort: ['อากาศดีมาก', 'อากาศดี', 'ฝุ่นปานกลาง', 'ฝุ่นสูง', 'ฝุ่นสูงมาก'],
+  ctxSchool: 'ก่อนไปเรียน', ctxWork: 'ก่อนไปทำงาน', ctxOut: 'ก่อนออกจากบ้าน',
+  mTitle: '{e} {lvl} · PM2.5 {v} · {ctx}', mTitleTrip: '{e} {lvl} · PM2.5 {v} · ทางไป {dest}',
+  sTitle: '{e} ฝุ่นแถวคุณขึ้นแล้ว · {lvl} · PM2.5 {v}', eTitle: 'ถึงบ้านแล้ว · วันนี้{lvl} (PM2.5 {v})',
+  eTitleOk: 'ถึงบ้านแล้ว · วันนี้ฝุ่นไม่สูง',
+  leadMorning: 'วันนี้ควร', leadSpike: 'ตอนนี้ควร', leadEve: 'ควร', andWord: 'และ', alTap: 'แตะเพื่อดูรายละเอียด',
+  aGood: 'อากาศดี ออกไปข้างนอกได้ตามปกติ', aAvoid: 'เลี่ยงออกไปข้างนอก', aShort: 'อยู่ข้างนอกให้สั้นที่สุด',
+  aN95: 'ใส่ N95 ให้แนบหน้า', aMaskSens: 'พก N95 ไว้ด้วย', aRider: 'ใส่ N95 ใต้หมวกกันน็อก',
+  aWalk: 'เดินเลี่ยงถนนใหญ่', aTrain: 'ใส่หน้ากากตอนเดินไปสถานี', aBus: 'รอรถห่างขอบถนน',
+  aBoat: 'ใส่หน้ากากที่ท่าเรือ', aCar: 'ปิดกระจกและเปิดแอร์หมุนเวียน',
+  aStudent: 'ขอย้ายพละเข้าในร่ม', aOffice: 'ปิดหน้าต่างที่ทำงาน', aOutdoor: 'พักในห้องปิดเป็นระยะ', aHome: 'ปิดหน้าต่างไว้',
+  aAllergy: 'พกยาภูมิแพ้', hAsthma: 'พกยาพ่น', hCopd: 'พกยาและเดินช้า ๆ', hHeart: 'หยุดพักถ้าเจ็บหน้าอก',
+  hPregnant: 'อยู่ข้างนอกให้สั้น', hChild: 'เล่นในร่ม', hOlder: 'เดินช้า ๆ และพักบ่อย', hDiabetes: 'สังเกตอาการผิดปกติ', hSmoker: 'งดสูบบุหรี่',
+  aRinse: 'ล้างจมูกด้วยน้ำเกลือ', aWash: 'ล้างหน้าและเปลี่ยนเสื้อ', aWindows: 'ปิดหน้าต่าง', aEveOk: 'วันนี้ฝุ่นไม่สูง พักผ่อนได้ตามปกติ',
+  aBestTime: 'ถ้าเลื่อนได้ ออก {time} น. ฝุ่นน้อยลง {p}%', aRoute: 'ทางฝุ่นน้อยสุดใช้เวลา {dur}',
+  dGood: 'ค่าฝุ่นอยู่ในระดับที่ทำกิจกรรมนอกบ้านได้ตามปกติ',
+  dAvoid: 'ฝุ่นระดับสีแดงมีผลต่อสุขภาพทุกคน ถ้าเลื่อนได้ให้เลื่อน ถ้าต้องออกไป ให้ใส่ N95 และอยู่ข้างนอกให้สั้นที่สุด',
+  dShort: 'ยิ่งอยู่ข้างนอกนาน ยิ่งได้รับฝุ่นมาก ทำธุระให้เสร็จเร็ว แล้วเข้าไปพักในอาคารที่ปิดหน้าต่าง',
+  dN95: 'หน้ากาก N95 หรือ KN95 ที่ใส่แนบหน้ากันฝุ่น PM2.5 ได้มาก ส่วนหน้ากากผ้าหรือหน้ากากอนามัยกันได้น้อย กดขอบหน้ากากให้แนบสันจมูก ไม่มีช่องลมรั่ว',
+  dMaskSens: 'ฝุ่นระดับนี้คนทั่วไปยังทำกิจกรรมได้ แต่คุณไวต่อฝุ่นมากกว่า จึงควรพก N95 ไว้ใส่ถ้าไอ หายใจไม่สะดวก หรือแสบตา',
+  dRider: 'คนขี่มอเตอร์ไซค์อยู่ใกล้ควันรถตลอดทาง ใส่ N95 ให้แนบหน้าใต้หมวกกันน็อก และปิดหน้ากากหมวก',
+  dWalk: 'ริมถนนใหญ่มีฝุ่นจากรถมากกว่า ใช้เส้นทาง "ฝุ่นน้อยสุด" ในแอปซึ่งช่วยเลี่ยงถนนใหญ่',
+  dTrain: 'ช่วงที่ได้รับฝุ่นมากคือตอนเดินไปและออกจากสถานี และตอนรอบนชานชาลาที่เปิดโล่ง ใส่หน้ากากช่วงนี้',
+  dBus: 'ป้ายรถเมล์มักอยู่ริมถนนใหญ่ที่มีควันรถ ยืนห่างขอบถนน และใส่หน้ากากระหว่างรอ',
+  dBoat: 'ท่าเรือและบนเรือเป็นที่โล่ง ฝุ่นในอากาศเข้าถึงได้ง่าย ใส่หน้ากากระหว่างรอและตอนนั่งเรือ',
+  dCar: 'ปิดกระจกและตั้งแอร์เป็นโหมดหมุนเวียนอากาศในรถ จะได้ไม่ดึงอากาศที่มีฝุ่นจากข้างนอกเข้ามา',
+  dStudent: 'เด็กและวัยรุ่นหายใจรับอากาศมากเมื่อเทียบกับตัว และหายใจแรงขึ้นตอนออกกำลัง ถ้ามีพละหรือกิจกรรมกลางแจ้ง ให้ขอครูย้ายเข้าในร่ม',
+  dOffice: 'อยู่ในอาคารที่ปิดหน้าต่างช่วยลดฝุ่นได้ ช่วงพักเที่ยงให้เลี่ยงเดินริมถนนใหญ่',
+  dOutdoor: 'คนทำงานกลางแจ้งได้รับฝุ่นทั้งวัน พักในห้องที่ปิดมิดชิดเป็นระยะ และเปลี่ยนหน้ากากเมื่อเปียกหรือหายใจลำบาก',
+  dHome: 'ฝุ่นมักสูงตอนกลางคืน เช้ามืด และช่วงรถติด ปิดหน้าต่างไว้ในช่วงนั้น',
+  dAllergy: 'ฝุ่นทำให้อาการภูมิแพ้ เช่น คัดจมูก จาม คันตา แย่ลง พกยาที่ใช้ประจำ และใส่หน้ากากตลอดเวลาที่อยู่ข้างนอก',
+  dRinse: 'ใช้น้ำเกลือสำหรับล้างจมูกโดยเฉพาะ ช่วยล้างฝุ่นที่ติดอยู่ในจมูกออก ถ้าไม่เคยทำ ให้ถามเภสัชกรหรือแพทย์ก่อน',
+  dWash: 'ฝุ่นติดอยู่ที่ผิว ผม และเสื้อผ้า ล้างหน้า อาบน้ำ และเปลี่ยนเสื้อผ้าเมื่อถึงบ้าน',
+  dWindows: 'ปิดหน้าต่างไม่ให้ฝุ่นเข้าบ้าน ถ้ามีเครื่องฟอกอากาศให้เปิด',
+  dEveOk: 'วันนี้ไม่ต้องทำอะไรเพิ่ม',
+  dBestTime: 'แอปคาดว่าถ้าออกเวลานี้จะได้รับฝุ่นน้อยลง เป็นการคาดการณ์แนวโน้มเท่านั้น อาจคลาดเคลื่อนได้',
+  dRoute: 'เวลาเดินของเส้นทางที่แอปคำนวณว่าได้รับฝุ่นน้อยที่สุด',
+  alWhyOver: 'PM2.5 {v} µg/m³ สูงกว่าระดับเตือนของคุณ ({thr} µg/m³)', alWhyUnder: 'PM2.5 {v} µg/m³ ไม่เกินระดับเตือนของคุณ ({thr} µg/m³)',
+  alWhereTrip: 'ค่าสูงสุดบนเส้นทางเดินไป {dest} ประมาณจากสถานี Air4Thai', alWhereHere: 'ค่าประมาณแถวตำแหน่งของคุณ จากสถานี Air4Thai ใกล้เคียง',
+  alWhereEve: 'ค่าสูงสุดที่ maet เช็กได้วันนี้แถวตำแหน่งของคุณ', alWherePrev: 'ตัวอย่างวันที่ฝุ่นสีส้ม ไม่ใช่ค่าจริง',
+  alDo: 'สิ่งที่ควรทำ', alLevel: 'ระดับนี้หมายถึงอะไร', alOk: 'เข้าใจแล้ว', alClose: 'ปิด',
+  alNote: 'คำแนะนำเลือกจากคำตอบของคุณตอนเริ่มใช้ เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีอาการผิดปกติให้ไปพบแพทย์',
+  noLoc: 'ยังไม่รู้ตำแหน่งของคุณ เปิด GPS หรือค้นหาเส้นทางก่อน',
+
   nTitle: 'maet · ฝุ่นวันนี้ ไป {dest}',
   nHigh: '⚠️ PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) เกินระดับเตือน {thr} · ทางแนะนำ {dur} · ใส่หน้ากากกันฝุ่น',
   nOk: 'PM2.5 บนทางสูงสุด {max} µg/m³ ({level}) ไม่เกินระดับเตือน {thr} · ทางแนะนำ {dur}',
@@ -958,7 +1106,7 @@ en: {
   tMask: 'A well-fitted N95 blocks a lot of dust; cloth or surgical masks block much less.',
   thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
   thrNote: 'The app warns when any point on your route is above this level.',
-  notifTitle: 'Alert before leaving home', notifOn: 'Alert me every day', notifTime: 'Time',
+  notifTitle: 'Alert before leaving home', notifOn: 'Alert before I leave', notifTime: 'Morning alert time',
   onlyHigh: 'Only on days above my warning level', tripLbl: 'Trip used for alerts',
   tripNone: 'None yet — search a route, then tap "Use current trip"', useTrip: 'Use current trip',
   testNow: 'Test the alert now',
@@ -966,6 +1114,76 @@ en: {
   notifDenied: 'The browser blocked notifications. Allow them in the browser site settings.',
   notifUnsupported: 'This browser does not support notifications', needTrip: 'Search a route first, then test the alert',
   checking: 'Checking latest PM2.5…', savedLoc: 'Saved location',
+  // onboarding
+  obSkip: 'Skip', obCancel: 'Cancel', obSave: 'Save', obSavedEdit: 'Saved', obSavedTime: 'Saved · morning alert moved to {time}', obBack: 'Back', obNext: 'Next', obStart: "Let's go", obDone: 'Done',
+  obHiT: 'Dust alerts that fit your day',
+  obHiL: 'Answer 6 quick questions (under a minute). maet will then alert you about PM2.5 on the days and times you go out, and tell you whether to wear a mask, rinse your nose or stay indoors.',
+  obHiNote: "Saved in this browser (and your owlwee account if you sign in) · Advice is our team's design, not medical advice.",
+  obJobT: 'What do you mostly do?', obJobL: 'People meet dust in different ways. We pick advice that fits your day.',
+  jStudent: 'Student', jStudentS: 'school, PE', jOffice: 'Work indoors', jOfficeS: 'office, shop',
+  jOutdoor: 'Work outdoors', jOutdoorS: 'building, street selling, guard', jRider: 'Rider / driver', jRiderS: 'delivery, motorbike taxi',
+  jHome: 'Mostly at home', jHomeS: 'work from home, home care', jOther: 'Other', jOtherS: '',
+  obComT: 'How do you usually travel?', obComL: 'Pick all that apply, e.g. train then walk. Each way of travelling takes in different amounts of dust.',
+  cmWalk: 'Walk', cmMoto: 'Motorbike / bicycle', cmBus: 'Bus / van', cmTrain: 'Skytrain / subway / train', cmBoat: 'Boat', cmCar: 'Car',
+  obTimeT: 'Which days do you go out?', obTimeL: 'maet only alerts you on the days you pick.', obDaysL: 'Work / school days',
+  obLeave: 'Leave home', obBackHome: 'Back home', obTimeNote: 'You get an alert 30 minutes before you leave, and when you get home (if turned on).',
+  days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], everyDay: 'Every day', weekdays: 'Mon–Fri', noDays: 'No days picked',
+  obHealthT: 'Do you have allergies?', obHealthL: 'With allergies, dust bothers your nose and eyes more easily.', obYes: 'Yes', obNo: 'No',
+  obAgeL: 'Age', obCondL: 'Other conditions (if any, pick any)',
+  obMaskT: 'Which mask do you usually wear?', obMaskL: 'A well-fitted N95 blocks a lot of dust; cloth or surgical masks block much less.',
+  obAlT: 'When should we alert you?', obAlL: 'Turn on any of these. You can change them later in Settings.',
+  alMorning: 'Before you leave', alMorningS: "Today's PM2.5 + do you need a mask",
+  alEvening: 'When you get home', alEveningS: 'On dusty days: rinse your nose, wash your face, close windows',
+  alSpike: 'Dust spikes in the day', alSpikeS: 'Once a day, when dust near you passes your level',
+  obPrev: 'Example: an orange day', obPrevNow: 'now',
+  obAlNote: 'Alerts work while this page stays open in the browser (computer, or Chrome on Android) · Not medical advice.',
+  obSaved: 'All set. maet will alert you on the days and times you picked.',
+  jobRow: 'Job and travel', schedRow: 'Days and times out', notSet: 'Not set',
+  // alert text: a title, then one plain sentence; tapping the alert opens the details (d… = long version of each line)
+  lvShort: ['Very clean air', 'Clean air', 'Some dust', 'High dust', 'Very high dust'],
+  ctxSchool: 'before school', ctxWork: 'before work', ctxOut: 'before you go out',
+  mTitle: '{e} {lvl} · PM2.5 {v} · {ctx}', mTitleTrip: '{e} {lvl} · PM2.5 {v} · to {dest}',
+  sTitle: '{e} Dust is up near you · {lvl} · PM2.5 {v}', eTitle: 'Home again · {lvl} today (PM2.5 {v})',
+  eTitleOk: 'Home again · low dust today',
+  leadMorning: 'Today, ', leadSpike: 'Right now, ', leadEve: 'Now that you are home, ', andWord: 'and', alTap: 'Tap for details',
+  aGood: 'Good air: go out as usual.', aAvoid: 'Avoid going outside', aShort: 'Keep time outside short',
+  aN95: 'Wear a snug N95', aMaskSens: 'Carry an N95', aRider: 'Wear an N95 under your helmet',
+  aWalk: 'Walk away from main roads', aTrain: 'Wear a mask on the walk to the station', aBus: 'Wait away from the kerb',
+  aBoat: 'Wear a mask at the pier', aCar: 'Keep the windows up with the air-con on recirculate',
+  aStudent: 'Ask to move PE indoors', aOffice: 'Keep office windows shut', aOutdoor: 'Take breaks in a closed room', aHome: 'Keep windows shut',
+  aAllergy: 'Carry your allergy medicine', hAsthma: 'Carry your inhaler', hCopd: 'Carry your medicine and walk slowly', hHeart: 'Stop and rest if you get chest pain',
+  hPregnant: 'Keep time outside short', hChild: 'Play indoors', hOlder: 'Walk slowly and rest often', hDiabetes: 'Watch for unusual symptoms', hSmoker: 'Skip smoking',
+  aRinse: 'Rinse your nose with saline', aWash: 'Wash your face and change clothes', aWindows: 'Close the windows', aEveOk: 'Dust was low today, so rest as usual.',
+  aBestTime: 'If you can, leave at {time} for {p}% less dust.', aRoute: 'The least-dust route takes {dur}.',
+  dGood: 'Dust is at a level where outdoor activity is fine as usual.',
+  dAvoid: 'Red-level dust affects everyone. Put off going out if you can. If you must go, wear an N95 and keep it short.',
+  dShort: 'The longer you are outside, the more dust you take in. Finish your errands quickly and rest in a building with the windows shut.',
+  dN95: 'A well-fitted N95 or KN95 blocks a lot of PM2.5; cloth or surgical masks block much less. Press the edge onto your nose so there are no gaps.',
+  dMaskSens: 'Most people are fine at this level, but you are more sensitive to dust. Carry an N95 and put it on if you cough, feel short of breath or your eyes sting.',
+  dRider: 'On a motorbike you are close to traffic fumes the whole way. Wear a snug N95 under your helmet and close the visor.',
+  dWalk: 'Main roads have more dust from traffic. Use the "least dust" route in the app, which keeps you away from them.',
+  dTrain: 'You take in the most dust walking to and from the station and waiting on open-air platforms. Wear a mask then.',
+  dBus: 'Bus stops are often on main roads with traffic fumes. Stand away from the kerb and wear a mask while you wait.',
+  dBoat: 'Piers and boats are open to the air, so dust reaches you easily. Wear a mask while waiting and on the boat.',
+  dCar: 'Keep the windows up and set the air-con to recirculate, so it does not pull dusty air in from outside.',
+  dStudent: 'Young people breathe in a lot of air for their size, and more during exercise. If you have PE or outdoor activities, ask your teacher to move them indoors.',
+  dOffice: 'Staying in a building with the windows shut cuts dust. At lunch, avoid walking along main roads.',
+  dOutdoor: 'Outdoor workers take in dust all day. Take breaks in a closed room and change your mask when it gets wet or hard to breathe through.',
+  dHome: 'Dust is often highest at night, early morning and rush hour. Keep windows shut at those times.',
+  dAllergy: 'Dust makes allergy symptoms like a blocked nose, sneezing and itchy eyes worse. Carry your usual medicine and keep your mask on outside.',
+  dRinse: 'Use saline made for nose rinsing to wash dust out of your nose. If you have never done it, ask a pharmacist or doctor first.',
+  dWash: 'Dust sticks to your skin, hair and clothes. Wash your face, shower and change clothes when you get home.',
+  dWindows: 'Keep the windows shut so dust stays out. Turn on an air purifier if you have one.',
+  dEveOk: 'Nothing extra to do today.',
+  dBestTime: 'The app expects less dust if you leave at this time. It is a trend forecast only and can be wrong.',
+  dRoute: 'Walking time for the route the app worked out has the least dust.',
+  alWhyOver: 'PM2.5 {v} µg/m³ is above your warning level ({thr} µg/m³)', alWhyUnder: 'PM2.5 {v} µg/m³ is within your warning level ({thr} µg/m³)',
+  alWhereTrip: 'Highest value on your walk to {dest}, estimated from Air4Thai stations', alWhereHere: 'Estimate near you from nearby Air4Thai stations',
+  alWhereEve: 'Highest value maet saw near you today', alWherePrev: 'Example of an orange day, not a real reading',
+  alDo: 'What to do', alLevel: 'What this level means', alOk: 'Got it', alClose: 'Close',
+  alNote: "Advice is picked from your answers when you started. It is our team's design, not medical advice. See a doctor if you feel unwell.",
+  noLoc: 'maet does not know where you are yet. Turn on GPS or search a route first.',
+
   nTitle: 'maet · Dust today to {dest}',
   nHigh: '⚠️ PM2.5 on route up to {max} µg/m³ ({level}), above your level {thr} · best route {dur} · wear a dust mask',
   nOk: 'PM2.5 on route up to {max} µg/m³ ({level}), below your level {thr} · best route {dur}',
@@ -1851,8 +2069,9 @@ function showMsg(text, kind = '', retry) {
   if (retry) el.querySelector('button').onclick = retry;
 }
 let toastT;
-function toast(text) {
+function toast(text, onTap) {
   const el = $('#toast'); el.textContent = text; el.classList.add('show');
+  el.onclick = onTap ? () => { el.classList.remove('show'); onTap(); } : null; el.style.cursor = onTap ? 'pointer' : '';
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 9000);
 }
 function renderHere() {
@@ -3223,6 +3442,10 @@ function renderSettings() {
   $('#vTT').textContent = t(state.ttKey ? 'ttOn' : 'ttOff');
   $('#condNone').classList.toggle('on', !(pr.cond || []).length);
   $('#meSum').textContent = t('meSum', {s: sensitivity().toFixed(1), thr: thr()});
+  const jl = pr.job ? t(JOB_KEY[pr.job]) : '', cl = comList(pr).map(c => t(COM_KEY[c])).join(' + ');
+  $('#vJob').textContent = [jl, cl].filter(Boolean).join(' · ') || t('notSet');
+  $('#vSched').textContent = `${daysText(pr.days)} · ${pr.leave}–${pr.back}`;
+  $('#notifEve').checked = !!state.notify.evening; $('#notifSpike').checked = !!state.notify.spike;
 }
 const renderMe = renderSettings;
 function onProfileChange() {
@@ -3258,7 +3481,12 @@ $('#notifOn').addEventListener('change', async e => {
   }
   state.notify.on = e.target.checked; persist(); renderSaved();
 });
-$('#testNow').onclick = () => runCheck(true);
+$('#testNow').onclick = () => runCheck(true, 'morning');
+for (const [id, k] of [['#notifEve', 'evening'], ['#notifSpike', 'spike']]) $(id).addEventListener('change', async e => {
+  if (e.target.checked) { try { await askPermission(); } catch (err) { e.target.checked = false; toast(err.message); return; } }
+  state.notify[k] = e.target.checked; persist();
+});
+$$('#settings [data-onb]').forEach(b => { b.onclick = () => openOnb(b.dataset.onb); });
 function renderTT(msg) {
   const st = $('#ttStatus'); if (!st) return;
   st.textContent = msg || (state.ttKey ? t('ttOk') : t('ttNone'));
@@ -3285,40 +3513,291 @@ async function askPermission() {
   if (p === 'default') p = await Notification.requestPermission();
   if (p !== 'granted') throw new Error(t('notifDenied'));
 }
-async function notify(title, body) {
+async function notify(title, body, kind = 'morning', id = '') {
   await askPermission();
-  const opts = {body, tag: 'maet-daily', renotify: true};
-  if (swReg) await swReg.showNotification(title, opts); else new Notification(title, opts);
+  const opts = {body, tag: 'maet-' + kind, renotify: true, data: {alert: id}};
+  if (swReg) await swReg.showNotification(title, opts);
+  else { const n = new Notification(title, opts); n.onclick = () => { window.focus(); n.close(); if (id) openAlert(id); }; }
 }
-async function runCheck(manual) {
+/* ---- personal advice (team judgment, see knowledge/facts.md F26): what to do, from dust level + About you + job + travel ---- */
+const LV_EMOJI = ['🔵', '🟢', '🟡', '🟠', '🔴'];
+const isSensitive = pr => sensitivity(pr) > 1;
+const H_TIP = {asthma: 'hAsthma', copd: 'hCopd', heart: 'hHeart', pregnant: 'hPregnant', diabetes: 'hDiabetes', smoker: 'hSmoker'};
+const COM_TIP = {walk: 'aWalk', motorbike: 'aRider', bus: 'aBus', train: 'aTrain', boat: 'aBoat', car: 'aCar'};
+const JOB_TIP = {student: 'aStudent', office: 'aOffice', outdoor: 'aOutdoor', rider: 'aRider', home: 'aHome'};
+// Advice items {k, p}, most important first (team judgment, facts F26). The alert says the first few in one sentence;
+// the detail page shows all of them with the long text (d… keys, or the About-you t… tips for health).
+const INFO = new Set(['aGood', 'aEveOk', 'aBestTime', 'aRoute']); // facts, not things to do
+function adviceFor(pm, kind, pr = state.profile, extra = {}) {
+  const lv = lvIdx(pm), over = pm > thr(pr), allergy = (pr.cond || []).includes('allergy'), dusty = over || lv >= 3;
+  const out = [], add = (k, p) => { if (!out.some(x => x.k === k)) out.push(p ? {k, p} : {k}); };
+  if (kind === 'evening') {
+    if (dusty || (allergy && lv >= 2)) { if (allergy || isSensitive(pr)) add('aRinse'); add('aWash'); add('aWindows'); }
+    else add('aEveOk');
+    return out;
+  }
+  if (!dusty && !(lv === 2 && isSensitive(pr))) { add('aGood'); if (extra.route) add('aRoute', extra.route); return out; }
+  const coms = kind === 'morning' && pr.job !== 'home' ? comList(pr) : [];
+  if (lv >= 4) add('aAvoid');
+  // mask: on a motorbike the helmet line already says N95
+  if (!dusty) add('aMaskSens'); else if (coms.includes('motorbike') || pr.job === 'rider') add('aRider'); else add('aN95');
+  if (extra.best) add('aBestTime', extra.best);
+  const comTips = dusty ? coms.map(c => COM_TIP[c]).filter(Boolean) : [];
+  if (comTips[0]) add(comTips[0]); // first way of travel, then health, then the other ways of travel
+  const h = (pr.cond || []).find(c => H_TIP[c]);
+  if (h) add(H_TIP[h]); else if (pr.age === 'child') add('hChild'); else if (pr.age === 'older') add('hOlder');
+  if (allergy) add('aAllergy');
+  for (const k of comTips.slice(1)) add(k);
+  if (dusty && JOB_TIP[pr.job]) add(JOB_TIP[pr.job]);
+  if (over && lv < 4) add('aShort');
+  if (extra.route) add('aRoute', extra.route);
+  return out;
+}
+const itemText = x => t(x.k, x.p || {});
+const itemDetail = x => t((x.k[0] === 'h' ? 't' : 'd') + x.k.slice(1), x.p || {});
+function sentenceOf(kind, items) { // "วันนี้ควรใส่ N95 ให้แนบหน้า ใส่หน้ากากตอนเดินไปสถานี และพกยาภูมิแพ้"
+  const en = state.lang === 'en';
+  const acts = items.filter(x => !INFO.has(x.k)).slice(0, 3).map(itemText).map(a => en && !/^N95/.test(a) ? a[0].toLowerCase() + a.slice(1) : a);
+  const info = items.find(x => INFO.has(x.k));
+  let out = '';
+  if (acts.length) {
+    const and = t('andWord'), last = acts[acts.length - 1];
+    const list = acts.length < 2 ? last : en ? `${acts.slice(0, -1).join(', ')} ${and} ${last}` : `${acts.slice(0, -1).join(' ')} ${and}${last}`;
+    out = t(kind === 'evening' ? 'leadEve' : kind === 'spike' ? 'leadSpike' : 'leadMorning') + list + (en ? '.' : '');
+  }
+  if (info) out += (out ? ' ' : '') + itemText(info);
+  return out;
+}
+function personalMsg(kind, pm, pr = state.profile, extra = {}) {
+  const lv = lvIdx(pm), v = Math.round(pm), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
+  let title;
+  if (kind === 'spike') title = t('sTitle', {e, v, lvl});
+  else if (kind === 'evening') title = pm > thr(pr) || lv >= 3 ? t('eTitle', {v, lvl}) : t('eTitleOk');
+  else if (extra.dest) title = t('mTitleTrip', {e, v, lvl, dest: extra.dest});
+  else title = t('mTitle', {e, v, lvl, ctx: t(pr.job === 'student' ? 'ctxSchool' : ['office', 'outdoor', 'rider'].includes(pr.job) ? 'ctxWork' : 'ctxOut')});
+  const items = adviceFor(pm, kind, pr, extra), sentence = sentenceOf(kind, items);
+  return {title, items, sentence, body: `${sentence}\n${t('alTap')}`};
+}
+/* ---- saved alerts: tapping an alert (or its toast) opens the detail page ---- */
+const ALERTS_KEY = 'maet.alerts';
+function loadAlerts() { try { const a = JSON.parse(localStorage.getItem(ALERTS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+function saveAlert(rec) {
+  rec.id = rec.id || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  try { localStorage.setItem(ALERTS_KEY, JSON.stringify([rec, ...loadAlerts()].slice(0, 20))); } catch {}
+  return rec;
+}
+const alD = $('#alD');
+function openAlert(x) {
+  const rec = typeof x === 'string' ? loadAlerts().find(a => a.id === x) : x;
+  if (!rec) return;
+  const pr = rec.pr || state.profile, lv = lvIdx(rec.pm), v = Math.round(rec.pm), msg = personalMsg(rec.kind, rec.pm, pr, rec.extra || {});
+  const when = rec.preview ? '' : new Intl.DateTimeFormat(state.lang === 'th' ? 'th-TH' : 'en-GB', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}).format(new Date(rec.at));
+  const where = rec.preview ? t('alWherePrev') : rec.kind === 'evening' ? t('alWhereEve') : rec.extra?.dest ? t('alWhereTrip', {dest: rec.extra.dest}) : t('alWhereHere');
+  $('#alWhen').textContent = ['maet', when].filter(Boolean).join(' · ');
+  $('#alBody').innerHTML =
+    `<div class="al-hero" style="--c:${LV[lv].c}"><span class="al-num">${v}</span><div><div class="al-unit">PM2.5 µg/m³</div><b>${esc(lvName(lv))}</b></div></div>` +
+    `<h2 id="alH">${esc(msg.title)}</h2><p class="ob-lead">${esc(t(rec.pm > rec.thr ? 'alWhyOver' : 'alWhyUnder', {v, thr: rec.thr}))}<br><small>${esc(where)}</small></p>` +
+    `<p class="ob-lbl">${esc(t('alDo'))}</p><div class="st-group">` +
+    msg.items.map(x => `<div class="al-item"><b>${esc(itemText(x))}</b><span>${esc(itemDetail(x))}</span></div>`).join('') + '</div>' +
+    `<p class="ob-lbl">${esc(t('alLevel'))}</p><p class="al-level">${esc(ADV[state.lang][lv])}</p>` +
+    `<p class="ob-note">${esc(t('alNote'))}</p>`;
+  $('#alBody').scrollTop = 0;
+  if (!alD.open) alD.showModal();
+}
+$('#alClose').onclick = $('#alOk').onclick = () => alD.close();
+alD.addEventListener('click', e => { if (e.target === alD) alD.close(); });
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.alert) openAlert(e.data.alert); });
+const todayKey = () => new Date().toDateString();
+function noteDayMax(pm) { // highest dust seen today, used by the evening alert
+  const n = state.notify, k = todayKey();
+  if (!n.dayMax || n.dayMax.d !== k) n.dayMax = {d: k, v: pm}; else n.dayMax.v = Math.max(n.dayMax.v, pm);
+}
+async function pmHere(p) {
+  await ensureAir([{p, r: IDW_RADIUS}], true);
+  return pmAt(p, liveStations(), state.model?.windFrom != null ? {from: state.model.windFrom, kmh: state.model.windKmh} : null);
+}
+// kind: 'morning' (before leaving; uses the saved trip if there is one), 'evening' (back home), 'spike' (dust rose above your level).
+async function runCheck(manual, kind = 'morning') {
   const trip = state.notify.trip || currentTrip();
-  if (!trip) { toast(t('needTrip')); return; }
   if (manual) toast(t('checking'));
   try {
-    const {routes, airOk, best: bt} = await computeTrip(trip.from, trip.to, true);
-    renderStatus(); drawStations();
-    const best = routes.find(r => r.isRec) || routes[0];
-    const dur = fmtDur(best.dur).s, dest = trip.to.name;
-    let body, high = false;
-    if (!airOk || best.max == null) body = t('nNoData', {dur});
-    else {
-      high = best.max > thr();
-      const i = lvIdx(best.max);
-      body = t(high ? 'nHigh' : 'nOk', {max: f1(best.max), level: lvName(i), thr: thr(), dur});
-      if (bt && !bt.isNow && bt.save >= 0.05) body += t('nBest', {time: hhmm(new Date(bt.t)), p: pct(bt.save)});
+    let pm = null, extra = {};
+    if (kind === 'morning' && trip) {
+      const {routes, airOk, best: bt} = await computeTrip(trip.from, trip.to, true);
+      renderStatus(); drawStations();
+      const best = routes.find(r => r.isRec) || routes[0];
+      if (airOk && best.max != null) {
+        pm = best.max; extra.dest = trip.to.name; extra.route = {dur: fmtDur(best.dur).s};
+        if (bt && !bt.isNow && bt.save >= 0.05) extra.best = {time: hhmm(new Date(bt.t)), p: pct(bt.save)};
+      }
     }
-    if (!manual && state.notify.onlyHigh && !high) return;
-    const title = t('nTitle', {dest});
-    try { await notify(title, body); toast(`${title} — ${body}`); }
-    catch (err) { toast(`${title} — ${body} (${err.message})`); }
-  } catch { toast(t('routeFail')); }
+    if (pm == null) {
+      const p = trip?.from || state.gps || await locate().catch(() => null);
+      if (!p) { if (manual) toast(t('noLoc')); return; }
+      pm = await pmHere(p);
+    }
+    if (pm == null) { if (manual) toast(t('nNoData', {dur: '-'})); return; }
+    noteDayMax(pm); persist();
+    const pr = state.profile, high = pm > thr();
+    if (kind === 'evening') {
+      pm = Math.max(pm, state.notify.dayMax?.v ?? pm);
+      const need = pm > thr() || lvIdx(pm) >= 3 || ((pr.cond || []).includes('allergy') && lvIdx(pm) >= 2);
+      if (!manual && !need) return;
+    }
+    if (kind === 'spike' && !high) return;
+    if (!manual && kind === 'morning' && state.notify.onlyHigh && !high) return;
+    if (kind === 'spike') state.notify.lastS = todayKey();
+    const {title, body, sentence} = personalMsg(kind, pm, pr, extra);
+    const rec = saveAlert({at: Date.now(), kind, pm, thr: thr(), extra});
+    const open = () => openAlert(rec.id);
+    try { await notify(title, body, kind, rec.id); toast(`${title} — ${sentence} · ${t('alTap')}`, open); }
+    catch (err) { toast(`${title} — ${sentence} (${err.message}) · ${t('alTap')}`, open); }
+  } catch { if (manual) toast(t('routeFail')); }
 }
+const toMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const fromMin = x => { x = ((x % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 setInterval(() => { // fires while the page is open
-  const n = state.notify; if (!n.on || !n.trip) return;
-  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
-  const [h, m] = n.time.split(':').map(Number), target = h * 60 + m, today = now.toDateString();
-  if (mins >= target && mins < target + 30 && n.last !== today) { n.last = today; persist(); runCheck(false); }
+  const n = state.notify, pr = state.profile, now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), today = now.toDateString();
+  const workday = (pr.days || []).includes(now.getDay());
+  const hasPlace = n.trip || state.gps;
+  const inWin = (from, len) => { const d = ((mins - from) % 1440 + 1440) % 1440; return d < len; };
+  if (n.on && hasPlace && workday && inWin(toMin(n.time), 30) && n.last !== today) { n.last = today; persist(); runCheck(false, 'morning'); return; }
+  if (n.evening && hasPlace && workday && inWin(toMin(pr.back), 60) && n.lastE !== today) { n.lastE = today; persist(); runCheck(false, 'evening'); return; }
+  if (n.spike && hasPlace && n.lastS !== today && Date.now() - (n.spikeAt || 0) > 30 * 60e3) {
+    const [a, b] = workday ? [toMin(pr.leave), toMin(pr.back)] : [8 * 60, 20 * 60];
+    if (mins >= a && mins <= b) { n.spikeAt = Date.now(); runCheck(false, 'spike'); }
+  }
 }, 20000);
+
+/* ================= onboarding: job, days, health -> personal alerts ================= */
+const JOBS = [['student', '🎒'], ['office', '💼'], ['outdoor', '🏗️'], ['rider', '🛵'], ['home', '🏠'], ['other', '✨']];
+const JOB_KEY = {student: 'jStudent', office: 'jOffice', outdoor: 'jOutdoor', rider: 'jRider', home: 'jHome', other: 'jOther'};
+const COMS = [['walk', '🚶'], ['train', '🚇'], ['bus', '🚌'], ['motorbike', '🏍️'], ['boat', '⛴️'], ['car', '🚗']];
+const COM_KEY = {walk: 'cmWalk', motorbike: 'cmMoto', bus: 'cmBus', train: 'cmTrain', boat: 'cmBoat', car: 'cmCar'};
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+function daysText(days = []) {
+  const d = [...days].sort((a, b) => a - b), names = I[state.lang].days || I.th.days;
+  if (!d.length) return t('noDays');
+  if (d.length === 7) return t('everyDay');
+  if (d.join() === '1,2,3,4,5') return t('weekdays');
+  return WEEK.filter(x => d.includes(x)).map(x => names[x]).join(' ');
+}
+const OB_STEPS = ['hi', 'job', 'commute', 'time', 'health', 'mask', 'alerts'];
+const onbDlg = $('#onb');
+const ob = {i: 0, d: null, steps: OB_STEPS, edit: false};
+const EDIT_STEPS = {job: ['job', 'commute'], time: ['time']};
+function openOnb(start) {
+  const pr = state.profile, n = state.notify;
+  ob.d = {...pr, cond: [...(pr.cond || [])], commute: [...comList(pr)], days: [...(pr.days || [])], morning: state.onboarded ? n.on : true, evening: state.onboarded ? !!n.evening : true, spike: state.onboarded ? !!n.spike : false};
+  ob.edit = !!EDIT_STEPS[start];
+  ob.steps = ob.edit ? EDIT_STEPS[start] : OB_STEPS;
+  ob.i = ob.edit ? 0 : Math.max(0, OB_STEPS.indexOf(start || 'hi'));
+  renderOnb();
+  if (!onbDlg.open) onbDlg.showModal();
+}
+const optBtn = (attr, v, on, emoji, label, sub) =>
+  `<button type="button" class="ob-opt${on ? ' on' : ''}" ${attr}="${v}" aria-pressed="${on}"><em>${emoji}</em>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+function renderOnb() {
+  const d = ob.d, step = ob.steps[ob.i], last = ob.i === ob.steps.length - 1;
+  $('#obBar').style.width = `${ob.steps.length > 1 ? (ob.i / (ob.steps.length - 1)) * 100 : 100}%`;
+  $('#obBar').parentElement.style.visibility = ob.steps.length > 1 ? '' : 'hidden';
+  $('#obBack').hidden = ob.i === 0;
+  $('#obSkip').hidden = last && !ob.edit;
+  $('#obSkip').textContent = t(ob.edit ? 'obCancel' : 'obSkip');
+  const next = $('#obNext');
+  next.textContent = t(ob.edit && last ? 'obSave' : ob.i === 0 && !ob.edit ? 'obStart' : last ? 'obDone' : 'obNext');
+  next.disabled = (step === 'job' && !d.job) || (step === 'commute' && !d.commute.length) || (step === 'time' && !d.days.length);
+  let h = '';
+  if (step === 'hi') h = `<div class="ob-hero">🌬️</div><h2 id="obH">${esc(t('obHiT'))}</h2><p class="ob-lead">${esc(t('obHiL'))}</p><p class="ob-note">${esc(t('obHiNote'))}</p>`;
+  else if (step === 'job') h = `<h2 id="obH">${esc(t('obJobT'))}</h2><p class="ob-lead">${esc(t('obJobL'))}</p><div class="ob-grid">` +
+    JOBS.map(([v, e]) => optBtn('data-job', v, d.job === v, e, t(JOB_KEY[v]), t(JOB_KEY[v] + 'S'))).join('') + '</div>';
+  else if (step === 'commute') h = `<h2 id="obH">${esc(t('obComT'))}</h2><p class="ob-lead">${esc(t('obComL'))}</p><div class="ob-grid">` +
+    COMS.map(([v, e]) => optBtn('data-com', v, d.commute.includes(v), e, t(COM_KEY[v]))).join('') + '</div>';
+  else if (step === 'time') {
+    const names = I[state.lang].days || I.th.days;
+    h = `<h2 id="obH">${esc(t('obTimeT'))}</h2><p class="ob-lead">${esc(t('obTimeL'))}</p><p class="ob-lbl">${esc(t('obDaysL'))}</p><div class="ob-days">` +
+      WEEK.map(x => `<button type="button" class="ob-day${d.days.includes(x) ? ' on' : ''}" data-day="${x}" aria-pressed="${d.days.includes(x)}">${esc(names[x])}</button>`).join('') +
+      `</div><p class="ob-lbl"></p><div class="ob-times"><label class="ob-time">${esc(t('obLeave'))}<input type="time" id="obLeave" value="${esc(d.leave)}"></label>` +
+      `<label class="ob-time">${esc(t('obBackHome'))}<input type="time" id="obBackT" value="${esc(d.back)}"></label></div><p class="ob-note">${esc(t('obTimeNote'))}</p>`;
+  } else if (step === 'health') {
+    const al = d.cond.includes('allergy');
+    h = `<h2 id="obH">${esc(t('obHealthT'))}</h2><p class="ob-lead">${esc(t('obHealthL'))}</p><div class="ob-grid">` +
+      optBtn('data-allergy', '1', al, '🤧', t('obYes')) + optBtn('data-allergy', '0', !al, '🙂', t('obNo')) + '</div>' +
+      `<p class="ob-lbl">${esc(t('obAgeL'))}</p><div class="ob-chips">` +
+      [['child', 'ageChild'], ['adult', 'ageAdult'], ['older', 'ageOlder']].map(([v, k]) => `<button type="button" class="ob-chip${d.age === v ? ' on' : ''}" data-age="${v}">${esc(t(k))}</button>`).join('') +
+      `</div><p class="ob-lbl">${esc(t('obCondL'))}</p><div class="ob-chips">` +
+      [['asthma', 'cAsthma'], ['copd', 'cCopd'], ['heart', 'cHeart'], ['diabetes', 'cDiabetes'], ['pregnant', 'cPregnant'], ['smoker', 'cSmoker']]
+        .map(([v, k]) => `<button type="button" class="ob-chip${d.cond.includes(v) ? ' on' : ''}" data-cond="${v}">${esc(t(k))}</button>`).join('') + '</div>';
+  } else if (step === 'mask') h = `<h2 id="obH">${esc(t('obMaskT'))}</h2><p class="ob-lead">${esc(t('obMaskL'))}</p><div class="ob-grid">` +
+    [['none', '🚫', 'mNone'], ['cloth', '😷', 'mCloth'], ['n95', '🛡️', 'mN95']].map(([v, e, k]) => optBtn('data-mask', v, d.mask === v, e, t(k))).join('') + '</div>';
+  else if (step === 'alerts') {
+    const pv = personalMsg('morning', 52, d), pvE = personalMsg('evening', 52, d);
+    ob.prev = {morning: {kind: 'morning', pm: 52, thr: thr(d), pr: d, preview: true}, evening: {kind: 'evening', pm: 52, thr: thr(d), pr: d, preview: true}};
+    const row = (id, k, on) => `<label class="st-row"><span>${esc(t(k))}<small>${esc(t(k + 'S'))}</small></span><input type="checkbox" class="tgl" id="${id}"${on ? ' checked' : ''}></label>`;
+    h = `<h2 id="obH">${esc(t('obAlT'))}</h2><p class="ob-lead">${esc(t('obAlL'))}</p><div class="st-group">` +
+      row('obMorning', 'alMorning', d.morning) + row('obEvening', 'alEvening', d.evening) + row('obSpike', 'alSpike', d.spike) + '</div>' +
+      `<div class="ob-prev" data-prev="morning" role="button" tabindex="0"><div class="pv-h"><span>maet · ${esc(t('obPrev'))}</span><span>${esc(d.leave)}</span></div><b>${esc(pv.title)}</b><p>${esc(pv.sentence)}</p><small>${esc(t('alTap'))}</small></div>` +
+      (d.evening ? `<div class="ob-prev" data-prev="evening" role="button" tabindex="0"><div class="pv-h"><span>maet</span><span>${esc(d.back)}</span></div><b>${esc(pvE.title)}</b><p>${esc(pvE.sentence)}</p><small>${esc(t('alTap'))}</small></div>` : '') +
+      `<p class="ob-note">${esc(t('obAlNote'))}</p>`;
+  }
+  const body = $('#obBody'); body.innerHTML = h; body.scrollTop = 0;
+}
+$('#obBody').addEventListener('click', e => {
+  const pv = e.target.closest('[data-prev]'); if (pv) { openAlert(ob.prev[pv.dataset.prev]); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = ob.d, ds = b.dataset;
+  if (ds.job) d.job = ds.job;
+  else if (ds.com) d.commute = d.commute.includes(ds.com) ? d.commute.filter(c => c !== ds.com) : [...d.commute, ds.com];
+  else if (ds.day != null) { const x = +ds.day; d.days = d.days.includes(x) ? d.days.filter(y => y !== x) : [...d.days, x]; }
+  else if (ds.allergy != null) d.cond = ds.allergy === '1' ? [...new Set([...d.cond, 'allergy'])] : d.cond.filter(c => c !== 'allergy');
+  else if (ds.age) d.age = ds.age;
+  else if (ds.cond) d.cond = d.cond.includes(ds.cond) ? d.cond.filter(c => c !== ds.cond) : [...d.cond, ds.cond];
+  else if (ds.mask) d.mask = ds.mask;
+  else return;
+  renderOnb();
+});
+$('#obBody').addEventListener('input', e => {
+  if (e.target.id === 'obLeave' && e.target.value) ob.d.leave = e.target.value;
+  else if (e.target.id === 'obBackT' && e.target.value) ob.d.back = e.target.value;
+});
+$('#obBody').addEventListener('change', e => {
+  const d = ob.d, id = e.target.id;
+  if (id === 'obLeave') d.leave = e.target.value || '07:00';
+  else if (id === 'obBackT') d.back = e.target.value || '17:00';
+  else if (id === 'obMorning') d.morning = e.target.checked;
+  else if (id === 'obEvening') { d.evening = e.target.checked; renderOnb(); }
+  else if (id === 'obSpike') d.spike = e.target.checked;
+});
+async function finishOnb(skipped) {
+  if (!skipped && ob.edit) { // saving one part from Settings: keep the alert switches as they are
+    const d = ob.d, n = state.notify, leaveChanged = d.leave !== state.profile.leave;
+    state.profile = {...state.profile, job: d.job, commute: d.commute, days: d.days, leave: d.leave, back: d.back};
+    if (leaveChanged) { n.time = fromMin(toMin(d.leave) - 30); n.last = ''; }
+    toast(t(leaveChanged ? 'obSavedTime' : 'obSavedEdit', {time: n.time}));
+  } else if (!skipped) {
+    const d = ob.d, n = state.notify;
+    state.profile = {...state.profile, job: d.job, commute: d.commute, days: d.days, leave: d.leave, back: d.back, age: d.age, cond: d.cond, mask: d.mask};
+    n.time = fromMin(toMin(d.leave) - 30); n.last = '';
+    let ok = true;
+    if (d.morning || d.evening || d.spike) { try { await askPermission(); } catch (err) { ok = false; toast(err.message); } }
+    n.on = ok && d.morning; n.evening = ok && d.evening; n.spike = ok && d.spike;
+    if (n.on && !n.trip) { const tr = currentTrip(); if (tr) n.trip = tr; }
+    if (ok) toast(t('obSaved'));
+  }
+  state.onboarded = true; persist();
+  onbDlg.close();
+  renderSettings(); renderSaved(); renderRoutes(); if (state.view === 'place') renderPlace();
+  if (dlg.open) {
+    $$('input[name=age]').forEach(x => x.checked = x.value === state.profile.age);
+    $$('input[name=cond]').forEach(x => x.checked = (state.profile.cond || []).includes(x.value));
+    $$('input[name=mask]').forEach(x => x.checked = x.value === state.profile.mask);
+    $('#notifOn').checked = state.notify.on; $('#notifTime').value = state.notify.time;
+  }
+}
+$('#obNext').onclick = () => { if (ob.i < ob.steps.length - 1) { ob.i++; renderOnb(); } else finishOnb(false); };
+$('#obBack').onclick = () => { if (ob.i > 0) { ob.i--; renderOnb(); } };
+$('#obSkip').onclick = () => finishOnb(true);
+onbDlg.addEventListener('cancel', e => { e.preventDefault(); finishOnb(true); });
 
 /* ================= owlwee account + settings sync ================= */
 const SB_URL = 'https://etjrrshffpkjsxppbhpj.supabase.co';
@@ -3424,7 +3903,8 @@ async function syncToCloud() {
         lang: state.lang, thr_mode: state.thrMode, thr_custom: state.thrCustom,
         notify_on: !!state.notify.on, notify_time: state.notify.time || '06:30',
         notify_only_high: !!state.notify.onlyHigh,
-        prefs: {profile: state.profile, voice: state.voice, trip: state.notify.trip || null},
+        prefs: {profile: state.profile, voice: state.voice, trip: state.notify.trip || null, onboarded: state.onboarded,
+          alerts: {evening: !!state.notify.evening, spike: !!state.notify.spike}},
       }),
     });
   } catch {} finally { syncing = false; renderAuth(); }
@@ -3448,7 +3928,9 @@ async function syncFromCloud() {
       state.notify.on = !!row.notify_on;
       if (typeof row.notify_time === 'string' && row.notify_time) state.notify.time = row.notify_time.slice(0, 5);
       state.notify.onlyHigh = !!row.notify_only_high;
-      if (row.prefs.profile) state.profile = Object.assign({age: 'adult', cond: [], mask: 'none'}, row.prefs.profile);
+      if (row.prefs.profile) state.profile = Object.assign(profileDefaults(), row.prefs.profile);
+      if (row.prefs.onboarded) state.onboarded = true;
+      if (row.prefs.alerts) { state.notify.evening = !!row.prefs.alerts.evening; state.notify.spike = !!row.prefs.alerts.spike; }
       if (typeof row.prefs.voice === 'boolean') state.voice = row.prefs.voice;
       if ('trip' in row.prefs) state.notify.trip = row.prefs.trip;
       saveLocal(); applyLang(); renderSettings(); renderSaved();
@@ -3503,7 +3985,13 @@ $$('input[name=lang]').forEach(x => x.addEventListener('change', () => { state.l
 applyLang();
 setView('home');
 refreshAll(false);
-handleOwlweeCallback().then(() => { if (loadAuth()) syncFromCloud(); resumeAdd(); });
+handleOwlweeCallback().then(async () => {
+  if (loadAuth()) await syncFromCloud();
+  resumeAdd();
+  const alertId = new URLSearchParams(location.search).get('alert');
+  if (alertId) { history.replaceState(null, '', location.pathname); openAlert(alertId); }
+  if (!state.onboarded && !DEMO && !$('dialog[open]')) openOnb();
+});
 if (navigator.permissions?.query) {
   navigator.permissions.query({name: 'geolocation'}).then(p => {
     if (p.state === 'granted') locate().then(g => { if (state.view === 'home') { focusAt(g, 15, 0.5, false); refreshAll(false); } }).catch(() => {});
