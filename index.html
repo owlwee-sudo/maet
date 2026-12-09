@@ -468,6 +468,11 @@ const FIRES_SAVED = 'fires.json';
 const FIRE_MAX_AGE = 36 * 3600e3;   // ignore fire spots older than this
 // Smoke score (team judgment, not calibrated): see fireRisk().
 const FIRE_KM = 300, FIRE_FADE_KM = 50, FIRE_CALM_KM = 30, FIRE_SOME = 5, FIRE_HIGH = 25;
+// Learned dust-change model, 1–6 hours ahead (linear regression on the log of the change), made with
+// tools/backtest_trend.py --export tools/trend_model.json. Trained on 09 Nov – 09 Dec 2026 hourly PM2.5 at 9 PCD
+// stations in Bangkok. profile = typical log PM2.5 by hour of day; w[L] = weights for L hours ahead. Retrain as the season changes.
+const TREND_ML = {"profile":[0.0572,0.0374,0.0409,0.0196,-0.0214,-0.0502,-0.0202,0.0619,0.1208,0.1194,0.116,0.0363,-0.0466,-0.101,-0.119,-0.1174,-0.096,-0.0784,-0.0626,-0.035,-0.0008,0.0262,0.0425,0.0702],"w":{"1":[-0.0359,0.6301,0.0161,0.1128,0.0426,-0.0462,0.2685,-0.0743,0.0213,0.0033],"2":[-0.0795,0.7307,0.0432,0.1319,0.0938,-0.1017,0.1621,-0.0794,0.0219,0.0286],"3":[-0.1191,0.7504,0.0627,0.1208,0.1417,-0.1498,0.0551,-0.0489,0.0169,0.0163],"4":[-0.1529,0.7556,0.0726,0.1172,0.1817,-0.1919,0.05,-0.0269,0.0113,0.0055],"5":[-0.1868,0.7476,0.0805,0.1353,0.221,-0.2358,0.0608,-0.0129,0.0073,0.0136],"6":[-0.2201,0.7408,0.0884,0.1559,0.2576,-0.2809,0.0739,-0.0026,0.0055,0.0189]}};
+const mlProf = h => { h = ((h % 24) + 24) % 24; const i = Math.floor(h), f = h - i; return TREND_ML.profile[i] * (1 - f) + TREND_ML.profile[(i + 1) % 24] * f; };
 
 /* ================= state ================= */
 const saved = (() => { try { return JSON.parse(localStorage.getItem('maet') || '{}'); } catch { return {}; } })();
@@ -522,7 +527,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: ค่าเฉลี่ยของพยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ)</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.5 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.2) จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
   settings: 'ตั้งค่าการแจ้งเตือน', close: 'ปิด',
   thrTitle: 'ระดับเตือน PM2.5 (µg/m³)', thrGeneral: 'คนทั่วไป (เริ่มสีส้ม)', thrSensitive: 'กลุ่มเสี่ยง หอบหืด/ภูมิแพ้', thrCustom: 'กำหนดเอง',
   thrNote: 'แอปจะเตือนเมื่อจุดใดบนเส้นทางมีค่า PM2.5 สูงกว่าระดับนี้',
@@ -611,7 +616,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: average of the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure)</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.5 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.2), so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
   settings: 'Alert settings', close: 'Close',
   thrTitle: 'PM2.5 warning level (µg/m³)', thrGeneral: 'Everyone (orange starts)', thrSensitive: 'Sensitive: asthma / allergy', thrCustom: 'Custom',
   thrNote: 'The app warns when any point on your route is above this level.',
@@ -753,14 +758,16 @@ async function loadReadings(ids, force) {
   for (const d of res) for (const st of (d.stations || [])) {
     const rows = (st.data || []).map(r => ({v: parseFloat(r.PM25), t: r.DATETIMEDATA})).filter(r => isFinite(r.v) && r.v >= 0);
     if (!rows.length) { state.readings.delete(st.stationID); continue; }
-    const last = rows[rows.length - 1];
-    state.readings.set(st.stationID, {v: last.v, t: new Date(last.t.replace(' ', 'T') + '+07:00')});
+    const tm = r => Date.parse(r.t.replace(' ', 'T') + '+07:00'), at = new Map(rows.map(r => [tm(r), r.v]));
+    const last = rows[rows.length - 1], lt = tm(last);
+    // Also keep the readings 1 and 3 hours earlier: the learned trend model uses how dust has been changing.
+    state.readings.set(st.stationID, {v: last.v, t: new Date(lt), v1: at.get(lt - 3600e3) ?? null, v3: at.get(lt - 3 * 3600e3) ?? null});
   }
   state.readingsAt = Date.now();
 }
 function liveStations() {
   const all = [];
-  for (const s of state.stations) { const r = state.readings.get(s.id); if (r) all.push({...s, v: r.v, t: r.t}); }
+  for (const s of state.stations) { const r = state.readings.get(s.id); if (r) all.push({...s, v: r.v, t: r.t, v1: r.v1, v3: r.v3}); }
   if (!all.length) return all;
   const newest = Math.max(...all.map(s => +s.t));
   return all.filter(s => newest - s.t <= FRESH_HOURS * 3600e3);
@@ -909,7 +916,13 @@ function valAt(ser, t) {
   return ser[ser.length - 1].v;
 }
 // Stagnant-air index 0..1: calm wind, shallow mixing layer and high / rising pressure keep dust near the ground.
-function buildModel(W) {
+// PM2.5 near p now, 1 h and 3 h earlier (distance-weighted), for the learned trend model.
+function localPM(p) {
+  const live = liveStations(); if (!live.length) return null;
+  const past = k => { const l = live.filter(s => s[k] != null).map(s => ({...s, v: s[k]})); return l.length ? pmAt(p, l, null) : null; };
+  return {v0: pmAt(p, live, null), v1: past('v1'), v3: past('v3')};
+}
+function buildModel(W, local) {
   const met = W?.met, aq = W?.aq, now = Date.now(), cur = met?.current || {};
   const blh = series(met, 'boundary_layer_height'), ws = series(met, 'wind_speed_10m'), pr = series(met, 'surface_pressure'), pm = series(aq, 'pm2_5');
   const stag = t => {
@@ -919,12 +932,28 @@ function buildModel(W) {
     return 0.45 * clamp((800 - b) / 700, 0, 1) + 0.35 * clamp((8 - w) / 8, 0, 1) + 0.2 * sp;
   };
   const s0 = stag(now), pm0 = valAt(pm, now);
-  // Change in dust vs now: average of the CAMS PM2.5 forecast and the stagnant-air index.
+  // Change in dust vs now: the learned model (TREND_ML). Same features, same order as tools/backtest_trend.py:
+  // usual change at this hour, CAMS change, stagnant-air change, stagnant air now, PM2.5 now, change in the last
+  // 1 h and 3 h, mixing-height change, wind change. Between whole hours the change is blended. No weather: no change.
+  const lg = Math.log, h0 = bkkClock(now).h, v0 = local?.v0, v1 = local?.v1, v3 = local?.v3;
+  const mlLog = L => {
+    const t = now + L * 3600e3, c1 = valAt(pm, t), s1 = stag(t), b0 = valAt(blh, now), b1 = valAt(blh, t), w0 = valAt(ws, now), w1 = valAt(ws, t);
+    const x = [1, mlProf(h0 + L) - mlProf(h0),
+      pm0 > 0 && c1 > 0 ? lg(c1 / pm0) : 0,
+      s0 != null && s1 != null ? s1 - s0 : 0,
+      s0 ?? 0.5,
+      v0 >= 5 ? lg(v0) - 3.5 : 0,
+      v0 >= 5 && v1 >= 5 ? lg(v0 / v1) : 0,
+      v0 >= 5 && v3 >= 5 ? lg(v0 / v3) : 0,
+      b0 && b1 ? lg(Math.max(b1, 10) / Math.max(b0, 10)) : 0,
+      w0 != null && w1 != null ? (w1 - w0) / 10 : 0];
+    return x.reduce((sum, xi, i) => sum + xi * TREND_ML.w[L][i], 0);
+  };
+  const logs = met || aq ? [0, 1, 2, 3, 4, 5, 6].map(L => L ? mlLog(L) : 0) : null;
   const trend = t => {
-    const parts = [];
-    if (pm0 > 0) parts.push(valAt(pm, t) / pm0);
-    if (s0 != null) { const s = stag(t); if (s != null) parts.push(1 + 0.5 * (s - s0)); }
-    return parts.length ? clamp(parts.reduce((x, y) => x + y, 0) / parts.length, 0.5, 2) : 1;
+    if (!logs) return 1;
+    const dt = clamp((t - now) / 3600e3, 0, 6), k = Math.min(5, Math.floor(dt)), f = dt - k;
+    return clamp(Math.exp(logs[k] * (1 - f) + logs[k + 1] * f), 0.5, 2);
   };
   const p3 = valAt(pr, now - 3 * 3600e3);
   return {
@@ -1141,7 +1170,7 @@ async function computeTrip(A, B, force) {
   const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
   if (c.status === 'rejected') throw c.reason;
   if (a.status === 'rejected') state.airError = true;
-  const model = w.status === 'fulfilled' ? buildModel(w.value) : flatModel;
+  const model = w.status === 'fulfilled' ? buildModel(w.value, localPM(mid)) : flatModel;
   const wind = model.windFrom != null ? {from: model.windFrom, kmh: model.windKmh} : null;
   const uniq = prefilter(c.value);
   const tr = state.ttKey ? await loadTraffic(uniq).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};

@@ -11,7 +11,7 @@ Made for the Elemental hackathon (team air-08).
 - **One combined score per route** ("expected PM2.5"), with a details button:
   - station value (wind-weighted) ×
   - (1 + main-road extra × traffic). Main-road extra is an estimate: motorway/trunk +25%, primary +20%, secondary +10% within 20 m of the road, fading to 0 at 60 m. Road types come from OpenStreetMap, saved in `roads-bkk.json` (central Bangkok). Traffic is live from TomTom when you paste a key in settings, otherwise a time-of-day pattern (rush hours heavier). ×
-  - dust change while walking: the average of the CAMS PM2.5 forecast trend and a stagnant-air index (wind speed, mixing height, pressure and its 3-hour trend), from Open-Meteo.
+  - dust change while walking: a small learned model (linear regression, one per 1–6 hours ahead) trained on 30 days of hourly Air4Thai PM2.5 at 9 Bangkok PCD stations. It uses the time of day, the last 1 and 3 hours of readings, the CAMS PM2.5 forecast and a stagnant-air index (wind speed, mixing height, pressure) from Open-Meteo. Retrain and check it with `python3 tools/backtest_trend.py --export tools/trend_model.json`.
 - **Air on the way card**: wind, the dust trend for the next 3 hours, a build-up warning, the best time to leave in the next 6 hours, and details (pressure, humidity, mixing height, modelled NO₂ and CO).
 - **Least-dust route**: dust you breathe = expected PM2.5 on the route × walking time. maet recommends the least-dust route only when it saves at least 3%; otherwise it recommends the fastest.
 - **Risk warning on screen**: shows when the highest point on the route is above your warning level (everyone 37.5, sensitive 25, or your own number), with advice per level.
@@ -40,7 +40,7 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 
 - Stations are 1–5 km apart, so routes in the same area often differ by only a few percent. On high-dust days the gap between areas is bigger.
 - Values between stations are estimates, not street-level measurements.
-- The main-road extra, traffic pattern and stagnant-air index are simple estimates chosen for this demo, not a validated model. The CAMS forecast is on a 10–40 km grid, so it is used only for change over time, not for differences between streets.
+- The main-road extra and traffic pattern are simple estimates chosen for this demo, not a validated model. The dust-change model was checked on 9 days it never saw: 3 hours ahead it is off by 4.5 µg/m³ on average (guessing "no change": 5.2; our old hand-made formula: 6.0). It was trained on one month (Nov–Dec), so retrain it as the season changes.
 - Road data covers central Bangkok only (13.60–13.95 N, 100.40–100.75 E). Outside it there is no main-road extra.
 - The TomTom key is stored only in the browser (localStorage). Anyone using the page needs their own key; without one, traffic is estimated.
 - The Thai PCD colour scale is defined for 24-hour averages; maet applies it to hourly values as a guide.

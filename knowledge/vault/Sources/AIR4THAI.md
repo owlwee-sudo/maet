@@ -52,3 +52,4 @@ Type: [[MOC - Sources]] · id `source:AIR4THAI`
 
 ## Facts citing it
 - [[F21 maet live data]]
+- [[F23 Accuracy of maet's 3-hour dust prediction (backtest, 9 PCD stations in Bangkok, test days]]
