@@ -12,3 +12,6 @@ __pycache__/
 
 # NASA FIRMS key for tools/fire_test.py (private)
 tools/.firms_key
+
+# Supabase CLI temp
+supabase/.temp/

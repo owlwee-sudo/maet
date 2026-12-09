@@ -1,7 +1,7 @@
 # maet database (Supabase)
 
-Project `maet` · ref `dmkndixpblxzkaaytzyy` · region ap-southeast-1
-URL: https://dmkndixpblxzkaaytzyy.supabase.co · publishable key: `sb_publishable_aWy8-J5nFOUuCTpqaaY2kw_t8PYd-gQ`
+Project `maet` · ref `etjrrshffpkjsxppbhpj` · region ap-northeast-1
+URL: https://etjrrshffpkjsxppbhpj.supabase.co · publishable key: `sb_publishable_aUZZESVRasOTkjpwGG02kw_vdnf-E2Q`
 
 | Table / view | What | Who can read / write |
 |---|---|---|
@@ -43,8 +43,10 @@ Edge Functions (`functions/`):
   Air4Thai's server sends the wrong intermediate certificate, so the function carries the right Let's Encrypt chain.
 - `fires` — passes NASA FIRMS satellite fire spots (VIIRS, last 24 h, Thailand and neighbours) to the app, because NASA's files
   block browser requests from other sites. Public data, no secret. Deploy (JWT check off, so the browser can call it):
-  `npx supabase functions deploy fires --no-verify-jwt --project-ref dmkndixpblxzkaaytzyy`.
+  `npx supabase functions deploy fires --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj`.
   Until it is deployed the app uses the saved copy `fires.json` (refresh it with `python3 tools/fires_snapshot.py`).
+- `auth-owlwee` — exchanges a one-time "Sign in with owlwee" code (`https://owlwee.co/account/token`) for a Supabase Auth session using `OWLWEE_CLIENT_SECRET` (kept in Supabase secrets). Deploy (JWT check off, so the browser can call it):
+  `npx supabase functions deploy auth-owlwee --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj`.
 - `load-kg` — reloads the knowledge graph from the `knowledge-map` branch (pinned commit). Run again after the graph changes (update `SHA`).
 
 ## Scheduled jobs (pg_cron)
