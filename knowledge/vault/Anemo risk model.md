@@ -107,6 +107,8 @@ Air4Thai's history service only keeps about 2-3 months (1 Oct 2026 onward), so 6
 
 Recent, same-season, reference-grade data worked best. For a season-aware model, keep collecting hourly readings (the Supabase collector keeps a year) and retrain monthly.
 
+**OpenAQ is not a substitute (checked 9 Dec 2026).** The free OpenAQ archive on AWS (`s3://openaq-data-archive`, no key needed) has Bangkok Air4Thai stations from 2021 to 2026, for example 02t = location 225612, 53t = 225653, 54t = 225673, 59t = 225650 (05t, 12t, 50t, 52t and 61t were not found in IDs 225300-225999). But its PM2.5 values are Air4Thai's **rolling 24-hour average** (they match it within 0.1 µg/m³, while the hourly value differs by about 2.5), and only about 40% of hours are present. That cannot train a 1-6 hour model. It could still support a slower product, such as a seasonal or next-day outlook from daily averages.
+
 ## 4d. "About you" in the maet app (team judgment)
 
 The app's Settings has an "About you" section (stored only in the browser): age group, health conditions and mask.
@@ -119,6 +121,8 @@ The app's Settings has an "About you" section (stored only in the browser): age 
 ## 5. Long-term counter and 6. season warning
 
 Show "days in orange or red this month". Warn before the burning season using the region x month table (North: Feb-Apr high).
+
+**Built for Bangkok (9 Dec 2026):** the home screen shows a season card near Bangkok: the typical daily PM2.5 for this week of the year, the share of orange-or-worse days, whether the next 4 weeks are usually worse or better, and a 52-week chart. Data: 24-hour averages at 4 PCD stations, 2021-2026, from the OpenAQ archive (fact F25), made with `tools/season_outlook.py`. It agrees with F06 ([[NASA_TH]]: about 40 in Jan-Feb, about 12 in May-Oct). It describes past years; it is not a forecast.
 
 *Student research aid, not medical advice.*
 

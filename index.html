@@ -185,6 +185,15 @@ button{cursor:pointer}
 .msg button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 
 .here{margin:12px 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13.5px}
+.season{margin:12px 0 0;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13px;color:var(--ink2)}
+.season b{color:var(--ink);font-size:14px}
+.season .ss-line{margin-top:5px;line-height:1.45}
+.season .ss-up{color:#b45309;font-weight:600}
+.season .ss-down{color:var(--green);font-weight:600}
+.season svg{display:block;width:100%;height:58px;margin-top:10px}
+.season .ss-m{display:grid;grid-template-columns:repeat(12,1fr);text-align:center;font-size:10px;color:var(--muted);margin-top:3px}
+.season .ss-m span.on{color:var(--ink);font-weight:700}
+.season .sub{color:var(--muted);font-size:11.5px;margin-top:7px;line-height:1.4}
 .here .num{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 
 .alert{margin:12px 0 0;display:flex;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--card-border);border-left:5px solid var(--c);box-shadow:0 2px 10px rgba(0,0,0,.04)}
@@ -440,6 +449,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
       </div>
       <div class="status"></div>
       <div class="here" id="here" hidden></div>
+      <div class="season" id="season" hidden></div>
       <div id="recents"></div>
       <p class="hint" id="pinHint"></p>
       <div class="legend">
@@ -742,6 +752,11 @@ th: {
   oFire: 'จุดไฟต้นลม (24 ชม.)', oFireV: '{n} จุด · คะแนนควัน {v}',
   fireNote: 'จุดไฟ: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม (5 ขึ้นไป = อาจมีควัน, 25 ขึ้นไป = น่าจะมาถึง) เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
   fireSaved: '(ใช้ข้อมูลไฟที่บันทึกไว้ เพราะโหลดสดไม่ได้)',
+  ssTitle: 'ฤดูฝุ่นกรุงเทพฯ', ssNow: 'ช่วงนี้ของทุกปี PM2.5 เฉลี่ยรายวันมักอยู่ราว {v} µg/m³ ({lvl}) · วันสีส้มขึ้นไป {p}% ของวัน',
+  ssUp: 'อีก 4 สัปดาห์ข้างหน้ามักแย่ลง', ssDown: 'อีก 4 สัปดาห์ข้างหน้ามักดีขึ้น', ssFlat: 'อีก 4 สัปดาห์ข้างหน้ามักใกล้เคียงเดิม',
+  ssNote: 'ค่าเฉลี่ย 24 ชม. ของ 4 สถานีกรมควบคุมมลพิษในกรุงเทพฯ ปี {y} (คลังข้อมูล OpenAQ) · เส้นประ = มาตรฐาน 37.5 · เป็นสถิติย้อนหลัง ไม่ใช่การพยากรณ์',
+  ssAria: 'กราฟ PM2.5 เฉลี่ยรายสัปดาห์ของกรุงเทพฯ ตลอดปี',
+  monthsShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
   searchPh: 'ค้นหาสถานที่', fromPh: 'ค้นหาจุดเริ่มต้น', cancel: 'ยกเลิก', recents: 'ล่าสุด',
   pinHint: 'กดค้างบนแผนที่เพื่อปักหมุด', pinHintMouse: 'คลิกขวาบนแผนที่เพื่อปักหมุด',
   droppedPin: 'หมุดที่ปักไว้', away: 'ห่าง {d}', dirBtn: 'เส้นทางเดิน', directions: 'เส้นทาง',
@@ -848,6 +863,11 @@ en: {
   oFire: 'Fires upwind (24 h)', oFireV: '{n} · smoke score {v}',
   fireNote: 'Fires: NASA FIRMS satellites (VIIRS), newest spot {time} · Smoke score = fire power × how straight upwind × distance fade ÷ wind speed (5+ = possible, 25+ = likely). Our own estimate, not measured: a warning only, it does not change the PM2.5 numbers.',
   fireSaved: '(saved fire data: live data could not load)',
+  ssTitle: 'Bangkok dust season', ssNow: 'This time of year, daily PM2.5 is usually about {v} µg/m³ ({lvl}) · {p}% of days are orange or worse',
+  ssUp: 'Usually gets worse over the next 4 weeks', ssDown: 'Usually gets better over the next 4 weeks', ssFlat: 'Usually about the same over the next 4 weeks',
+  ssNote: '24-hour averages at 4 Pollution Control Department stations in Bangkok, {y} (OpenAQ archive) · Dashed line = Thai standard 37.5 · Past years, not a forecast.',
+  ssAria: 'Chart of typical weekly PM2.5 in Bangkok through the year',
+  monthsShort: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
   searchPh: 'Search for a place', fromPh: 'Search for a start', cancel: 'Cancel', recents: 'Recents',
   pinHint: 'Long-press the map to drop a pin', pinHintMouse: 'Right-click the map to drop a pin',
   droppedPin: 'Dropped Pin', away: '{d} away', dirBtn: 'Walking directions', directions: 'Directions',
@@ -1203,6 +1223,37 @@ function fireRisk(p, m) {
   const score = sum / u;
   return {score, lvl: score >= FIRE_HIGH ? 2 : score >= FIRE_SOME ? 1 : 0, n: hits.length, frp, near,
     dir: hits.length ? (Math.atan2(sx, sy) / RAD + 360) % 360 : null, hits, calm, live: fires.live, newest: fires.newest};
+}
+
+
+/* ================= Bangkok dust season: past years, not a forecast ================= */
+// Typical daily PM2.5 (median) and share of orange-or-worse days for each week of the year, at 4 PCD
+// stations in Bangkok. Made with tools/season_outlook.py from the OpenAQ archive (Air4Thai 24-hour averages).
+const SEASON = {"from":"2021-04-30","to":"2026-12-05","stations":["02t","53t","54t","59t"],"w":[[31.1,0.29],[37.2,0.48],[34.8,0.42],[35.3,0.47],[37.2,0.48],[30.6,0.28],[35.2,0.44],[27.8,0.2],[26.5,0.19],[25.5,0.09],[25.1,0.12],[25.3,0.24],[22.1,0.1],[27.1,0.19],[28.2,0.29],[26.1,0.29],[19.9,0.11],[22.8,0.09],[18.4,0.03],[17.1,0.02],[14.3,0.0],[15.8,0.0],[12.3,0.0],[13.0,0.0],[13.1,0.0],[13.1,0.0],[12.9,0.0],[14.0,0.0],[12.9,0.0],[13.3,0.0],[12.8,0.0],[12.4,0.0],[13.1,0.0],[12.6,0.0],[13.7,0.0],[14.2,0.0],[14.5,0.0],[13.7,0.0],[14.0,0.03],[17.1,0.01],[19.6,0.01],[22.5,0.12],[21.6,0.09],[23.3,0.05],[24.5,0.12],[24.1,0.09],[21.8,0.07],[27.8,0.15],[27.7,0.24],[29.3,0.27],[30.1,0.28],[32.6,0.33]]};
+function weekOfYear(t) {
+  const b = new Date(t + 7 * 3600e3);
+  return Math.min(51, Math.floor((b - Date.UTC(b.getUTCFullYear(), 0, 1)) / 864e5 / 7));
+}
+function renderSeason() {
+  const el = $('#season'), p = state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
+  const W = SEASON.w, k = weekOfYear(Date.now()), now = W[k];
+  if (dist(p, BKK) > 60000 || !now || now[0] == null) { el.hidden = true; return; }
+  const ahead = [1, 2, 3, 4].map(i => W[(k + i) % 52][0]).filter(x => x != null);
+  const ch = ahead.length ? (ahead.reduce((a, b) => a + b, 0) / ahead.length - now[0]) / now[0] : 0;
+  const [tk, tc] = ch > 0.1 ? ['ssUp', 'ss-up'] : ch < -0.1 ? ['ssDown', 'ss-down'] : ['ssFlat', ''];
+  const max = Math.max(45, ...W.map(w => w[0] || 0)), bw = 100 / 52, y = v => 48 - v / max * 44;
+  const bars = W.map((w, i) => w[0] == null ? '' :
+    `<rect x="${(i * bw + bw * .14).toFixed(2)}" y="${y(w[0]).toFixed(1)}" width="${(bw * .72).toFixed(2)}" height="${(48 - y(w[0])).toFixed(1)}" fill="${LV[lvIdx(w[0])].c}" opacity="${i === k ? 1 : .6}"/>`).join('');
+  const yrs = `${SEASON.from.slice(0, 4)}–${SEASON.to.slice(0, 4)}`, m = new Date(Date.now() + 7 * 3600e3).getUTCMonth();
+  el.hidden = false;
+  el.innerHTML = `<b>${esc(t('ssTitle'))}</b>
+    <div class="ss-line">${esc(t('ssNow', {v: Math.round(now[0]), lvl: lvName(lvIdx(now[0])), p: Math.round(now[1] * 100)}))}</div>
+    <div class="ss-line ${tc}">${esc(t(tk))}</div>
+    <svg viewBox="0 0 100 56" preserveAspectRatio="none" role="img" aria-label="${esc(t('ssAria'))}">
+      <line x1="0" x2="100" y1="${y(37.5).toFixed(1)}" y2="${y(37.5).toFixed(1)}" stroke="rgba(60,60,67,.45)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+      ${bars}<rect x="${(k * bw).toFixed(2)}" y="50.5" width="${bw.toFixed(2)}" height="4" rx="1" fill="#1c1c1e"/></svg>
+    <div class="ss-m">${I[state.lang].monthsShort.map((x, i) => `<span class="${i === m ? 'on' : ''}">${esc(x)}</span>`).join('')}</div>
+    <div class="sub">${esc(t('ssNote', {y: yrs}))}</div>`;
 }
 
 /* ================= routing ================= */
@@ -1981,7 +2032,7 @@ function renderView() {
   else if (v === 'dir') renderTrip();
   else if (v === 'nav') renderNav(true);
   else $('#vh').innerHTML = '';
-  if (v === 'home') { renderHere(); renderRecents(); }
+  if (v === 'home') { renderHere(); renderRecents(); renderSeason(); }
 }
 function goHome() {
   routeSeq++;
@@ -2047,6 +2098,7 @@ async function swapTrip() {
 /* ---- dropped pin: long-press (or right-click) the map ---- */
 const PHOTON_REV = 'https://photon.komoot.io/reverse';
 map.on('contextmenu', e => { if (!nav.on) dropPin({lat: e.latlng.lat, lon: e.latlng.lng}); });
+map.on('moveend', () => { if (state.view === 'home' && !state.gps) renderSeason(); }); // season card only near Bangkok
 async function dropPin(p) {
   const place = {type: 'place', name: t('droppedPin'), sub: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, lat: p.lat, lon: p.lon, pin: true};
   showPlace(place);
@@ -2332,7 +2384,7 @@ async function refreshAll(force) {
     await ensureAir([{p: center, r: 30000}], force);
   } catch { state.airError = true; }
   statusRetry = () => refreshAll(true);
-  renderStatus(); drawStations(); renderHere();
+  renderStatus(); drawStations(); renderHere(); if (state.view === 'home') renderSeason();
   if (force && state.routes.length && state.to && state.view === 'dir') route(); // re-pick routes with the new readings
 }
 

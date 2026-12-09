@@ -42,6 +42,7 @@ tags: [anemo/moc]
 - [[F05 Thailand national average PM2.5 (2023) and life-expectancy loss]] — 23.1 µg/m³; about 1.8 years lost on average, about 2.7 years in the North (sourced)
 - [[F06 Bangkok seasonal PM2.5]] — about 40 µg/m³ in Jan-Feb; about 12 µg/m³ in May-Oct (sourced)
 - [[F07 Northern burning season]] — Peak Feb-Apr; forest fires, crop burning and transboundary smoke; Chiang Mai valley traps smoke (sourced)
+- [[F25 Bangkok typical daily PM2.5 by month, 2021-2026 (median of 24-h averages at 4 PCD stations]] — Jan 35 (43% of days orange or worse) · Feb 30 (32%) · Mar 24 (14%) · Apr 26 (22%) · May 18 (3%) · Jun-Sep 13-14 (0-1%) · Oct 20 (5%) · Nov 24 (9%) · Dec 30 (28%) µg/m³. Our own summary with tools/season_outlook.py, 6,776 station-days (estimate)
 
 ## timing
 - [[F13 Daily pattern]] — PM2.5 and NO2 worst at night, early morning and rush hour; ozone worst mid-afternoon (sourced)

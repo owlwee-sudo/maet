@@ -53,3 +53,4 @@ Type: [[MOC - Sources]] · id `source:AIR4THAI`
 ## Facts citing it
 - [[F21 maet live data]]
 - [[F23 Accuracy of maet's 3-hour dust prediction (backtest, 9 PCD stations in Bangkok, test days]]
+- [[F25 Bangkok typical daily PM2.5 by month, 2021-2026 (median of 24-h averages at 4 PCD stations]]

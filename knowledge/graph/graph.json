@@ -17248,6 +17248,16 @@
    "value": "risk = air level 1-5 x sensitivity (F16) x time outside (F17, walking +0.05) x 0.8 with N95 (F19), scaled to 0-100; under 25 low, 25-49 medium, 50+ high; warning level becomes 25 when sensitivity is above 1.0 unless the user sets their own",
    "confidence": "team_judgment",
    "source_ids": []
+  },
+  {
+   "id": "F25",
+   "topic": "thailand",
+   "fact": "Bangkok typical daily PM2.5 by month, 2021-2026 (median of 24-h averages at 4 PCD stations: 02t, 53t, 54t, 59t; OpenAQ archive of Air4Thai data)",
+   "value": "Jan 35 (43% of days orange or worse) · Feb 30 (32%) · Mar 24 (14%) · Apr 26 (22%) · May 18 (3%) · Jun-Sep 13-14 (0-1%) · Oct 20 (5%) · Nov 24 (9%) · Dec 30 (28%) µg/m³. Our own summary with tools/season_outlook.py, 6,776 station-days",
+   "confidence": "estimate",
+   "source_ids": [
+    "AIR4THAI"
+   ]
   }
  ]
 }
