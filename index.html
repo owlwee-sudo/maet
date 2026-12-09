@@ -513,6 +513,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <button type="button" class="st-row" data-go="age"><span data-t="ageLbl"></span><span class="st-val" id="vAge"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="health"><span data-t="healthLbl"></span><span class="st-val" id="vHealth"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="mask"><span data-t="maskRow"></span><span class="st-val" id="vMask"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <label class="st-row" id="shareRow" hidden><span data-t="shareHealth"></span><input type="checkbox" class="tgl" id="shareHealth"></label>
         </div>
         <p class="st-foot" id="meSum"></p>
 
@@ -531,7 +532,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <button type="button" class="st-row" data-go="lang"><span data-t="langRow"></span><span class="st-val" id="vLang"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="traffic"><span data-t="ttTitle"></span><span class="st-val" id="vTT"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
         </div>
-        <p class="st-foot" data-t="meNote"></p>
+        <p class="st-foot" id="meNote"></p>
       </div>
     </section>
     <section class="st-page sub" data-page="age" inert>
@@ -657,6 +658,7 @@ const state = {
   routes: [], sel: 0, trip: null, open: new Set(), model: null,
   view: 'home', place: null, voice: saved.voice ?? true,
   profile: Object.assign({age: 'adult', cond: [], mask: 'none'}, saved.profile),
+  shareHealth: saved.shareHealth === true, // health info + trip go to the owlwee account only if the user turns this on
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
 // Turn-by-turn walking state, and the phone bottom sheet (current height step and pixels).
@@ -690,7 +692,7 @@ function personalTips(level, pr = state.profile) { // level = PCD colour index 0
 }
 const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
 function saveLocal() {
-  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile})); } catch {}
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth})); } catch {}
 }
 function persist() { saveLocal(); scheduleSync(); }
 
@@ -815,8 +817,13 @@ th: {
   owlweeSync: 'ซิงค์แล้ว', owlweeSyncing: 'กำลังซิงค์…',
   owlweeSignedIn: 'ลงชื่อเข้าใช้ด้วย owlwee แล้ว', owlweeSignedOut: 'ออกจากระบบแล้ว',
   owlweeCancelled: 'ยกเลิกการลงชื่อเข้าใช้แล้ว', owlweeFail: 'ลงชื่อเข้าใช้ไม่สำเร็จ ลองใหม่อีกครั้ง',
+  shareHealth: 'เก็บข้อมูลสุขภาพและเส้นทางไว้ในบัญชี owlwee',
+  meNoteOff: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่บัญชี owlwee · ค่าความไวและคะแนนความเสี่ยงเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
+  meNoteOn: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในบัญชี owlwee ของคุณด้วย เพื่อซิงค์ข้ามอุปกรณ์ มีแค่คุณที่เห็น ปิดสวิตช์เพื่อลบออกจากบัญชี · ไม่ใช่คำแนะนำทางการแพทย์',
+  shareOnToast: 'บันทึกข้อมูลสุขภาพและเส้นทางในบัญชี owlwee แล้ว', shareOffToast: 'ลบข้อมูลสุขภาพและเส้นทางออกจากบัญชี owlwee แล้ว',
+  shareErr: 'ติดต่อบัญชี owlwee ไม่ได้ จะลองใหม่เมื่อมีการเปลี่ยนการตั้งค่า',
   accNoteOut: 'ลงชื่อเข้าใช้เพื่อซิงค์การตั้งค่า "เกี่ยวกับคุณ" และระดับเตือนฝุ่นข้ามอุปกรณ์ ถ้าไม่ลงชื่อเข้าใช้ ข้อมูลจะอยู่ในเบราว์เซอร์นี้เท่านั้น',
-  accNoteIn: 'ซิงค์การตั้งค่ากับบัญชี owlwee ของคุณแล้ว (ไม่รวมคีย์ TomTom ซึ่งอยู่ในเบราว์เซอร์นี้เท่านั้น)',
+  accNoteIn: 'ซิงค์การตั้งค่ากับบัญชี owlwee ของคุณแล้ว ข้อมูลสุขภาพและเส้นทางจะซิงค์เฉพาะเมื่อคุณเปิดสวิตช์ในหัวข้อเกี่ยวกับคุณ (คีย์ TomTom อยู่ในเบราว์เซอร์นี้เท่านั้น)',
 },
 en: {
   tagline: 'Walk to school, dodge the PM2.5',
@@ -937,8 +944,13 @@ en: {
   owlweeSync: 'Synced', owlweeSyncing: 'Syncing…',
   owlweeSignedIn: 'Signed in with owlwee', owlweeSignedOut: 'Signed out',
   owlweeCancelled: 'Sign-in cancelled', owlweeFail: 'Could not sign in. Please try again.',
-  accNoteOut: 'Sign in to sync your “About you” and warning settings across devices. Without signing in, everything stays in this browser only.',
-  accNoteIn: 'Your settings sync with your owlwee account (your TomTom key stays in this browser only).',
+  shareHealth: 'Save health info and trip in my owlwee account',
+  meNoteOff: "Your health info and trip stay in this browser only; they are not sent to your owlwee account. The sensitivity weights and risk score are our team's design choice, not medical advice.",
+  meNoteOn: 'Your health info and trip are also saved in your owlwee account so they sync across devices. Only you can see them. Turn the switch off to delete them from your account. Not medical advice.',
+  shareOnToast: 'Health info and trip saved to your owlwee account', shareOffToast: 'Health info and trip deleted from your owlwee account',
+  shareErr: 'Could not reach your owlwee account; it will try again when you change a setting',
+  accNoteOut: 'Sign in to sync your settings across devices. Health info and your saved trip sync only if you turn that on under About you. Without signing in, everything stays in this browser only.',
+  accNoteIn: 'Your settings sync with your owlwee account. Health info and your saved trip sync only if you switch it on under About you. Your TomTom key stays in this browser only.',
 }};
 const t = (k, v = {}) => String(I[state.lang][k] ?? I.th[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 
@@ -2538,6 +2550,7 @@ function renderSettings() {
   $('#vTT').textContent = t(state.ttKey ? 'ttOn' : 'ttOff');
   $('#condNone').classList.toggle('on', !(pr.cond || []).length);
   $('#meSum').textContent = t('meSum', {s: sensitivity().toFixed(1), thr: thr()});
+  if (typeof renderMeNote === 'function') renderMeNote();
 }
 const renderMe = renderSettings;
 function onProfileChange() {
@@ -2549,6 +2562,11 @@ function onProfileChange() {
   if (state.view === 'place') renderPlace();
 }
 $$('input[name=age], input[name=cond], input[name=mask]').forEach(x => x.addEventListener('change', onProfileChange));
+$('#shareHealth').addEventListener('change', async e => {
+  state.shareHealth = e.target.checked; saveLocal(); renderMeNote();
+  const ok = await syncToCloud();
+  toast(ok ? t(state.shareHealth ? 'shareOnToast' : 'shareOffToast') : t('shareErr'));
+});
 $('#condNone').onclick = () => { $$('input[name=cond]').forEach(x => { x.checked = false; }); onProfileChange(); };
 function onThrChange() { persist(); renderRoutes(); renderSettings(); if (state.view === 'place') renderPlace(); }
 $$('input[name=thr]').forEach(r => r.addEventListener('change', () => { state.thrMode = r.value; onThrChange(); }));
@@ -2670,6 +2688,12 @@ function renderAuth() {
     if ($('#accSync')) $('#accSync').textContent = syncing ? t('owlweeSyncing') : t('owlweeSync');
   }
   if ($('#accFoot')) $('#accFoot').textContent = t(auth ? 'accNoteIn' : 'accNoteOut');
+  if ($('#shareRow')) { $('#shareRow').hidden = !auth; $('#shareHealth').checked = state.shareHealth; }
+  renderMeNote();
+}
+function renderMeNote() {
+  if (!$('#meNote')) return;
+  $('#meNote').textContent = !loadAuth() ? t('meNote') : t(state.shareHealth ? 'meNoteOn' : 'meNoteOff');
 }
 async function startOwlweeLogin() {
   const verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
@@ -2725,11 +2749,12 @@ function scheduleSync() {
   syncTimer = setTimeout(() => { syncToCloud(); }, 700);
 }
 async function syncToCloud() {
-  const auth = loadAuth(); if (!auth) return;
-  const tok = await getAccessToken(); if (!tok) return;
+  const auth = loadAuth(); if (!auth) return false;
+  const tok = await getAccessToken(); if (!tok) return false;
   syncing = true; renderAuth();
+  let ok = false;
   try {
-    await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.user.id)}`, {
+    const r = await fetch(`${SB_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(auth.user.id)}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json', apikey: SB_KEY,
@@ -2739,10 +2764,14 @@ async function syncToCloud() {
         lang: state.lang, thr_mode: state.thrMode, thr_custom: state.thrCustom,
         notify_on: !!state.notify.on, notify_time: state.notify.time || '06:30',
         notify_only_high: !!state.notify.onlyHigh,
-        prefs: {profile: state.profile, voice: state.voice, trip: state.notify.trip || null},
+        // prefs is replaced as a whole: without the switch, health info and trip are not sent and any old copy is removed.
+        prefs: state.shareHealth ? {share: true, voice: state.voice, profile: state.profile, trip: state.notify.trip || null}
+                                 : {share: false, voice: state.voice},
       }),
     });
+    ok = r.ok;
   } catch {} finally { syncing = false; renderAuth(); }
+  return ok;
 }
 async function syncFromCloud() {
   const auth = loadAuth(); if (!auth) return;
@@ -2756,6 +2785,7 @@ async function syncFromCloud() {
     if (!r.ok) return;
     const rows = await r.json();
     const row = Array.isArray(rows) ? rows[0] : null;
+    var cleanup = false;
     if (row && row.prefs && Object.keys(row.prefs).length > 0) {
       if (row.lang === 'th' || row.lang === 'en') state.lang = row.lang;
       if (['auto', 'general', 'sensitive', 'custom'].includes(row.thr_mode)) state.thrMode = row.thr_mode;
@@ -2763,9 +2793,12 @@ async function syncFromCloud() {
       state.notify.on = !!row.notify_on;
       if (typeof row.notify_time === 'string' && row.notify_time) state.notify.time = row.notify_time.slice(0, 5);
       state.notify.onlyHigh = !!row.notify_only_high;
-      if (row.prefs.profile) state.profile = Object.assign({age: 'adult', cond: [], mask: 'none'}, row.prefs.profile);
+      const shared = row.prefs.share === true;
+      state.shareHealth = shared;
+      if (shared && row.prefs.profile) state.profile = Object.assign({age: 'adult', cond: [], mask: 'none'}, row.prefs.profile);
       if (typeof row.prefs.voice === 'boolean') state.voice = row.prefs.voice;
-      if ('trip' in row.prefs) state.notify.trip = row.prefs.trip;
+      if (shared && 'trip' in row.prefs) state.notify.trip = row.prefs.trip;
+      if (!shared && ('profile' in row.prefs || 'trip' in row.prefs)) cleanup = true; // copy from before the switch existed
       saveLocal(); applyLang(); renderSettings(); renderSaved();
       if (dlg.open) {
         $$('input[name=age]').forEach(x => x.checked = x.value === state.profile.age);
@@ -2777,6 +2810,7 @@ async function syncFromCloud() {
         $('#notifTime').value = state.notify.time;
         $('#onlyHigh').checked = state.notify.onlyHigh;
       }
+      if (cleanup) { syncing = false; await syncToCloud(); }
     } else {
       syncing = false;
       await syncToCloud();
