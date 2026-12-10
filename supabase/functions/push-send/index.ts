@@ -1,7 +1,8 @@
 // Web Push for maet: sends dust alerts to phones even when the app is closed.
 //   GET  ?key            -> {key}: the public VAPID key for pushManager.subscribe (anyone may ask).
 //   POST {test: endpoint} -> sends one test alert to that phone now (the endpoint is a long secret URL; once a minute).
-//   POST (pg_cron, every 5 min, x-collector-secret header) -> checks every saved phone and sends what is due.
+//   POST (pg_cron, every 2 min, x-collector-secret header) -> checks every saved phone and sends what is due:
+//        morning, evening, dust spike, fire smoke (F22, hourly 06–21) and a fire within 10 km (F29, any hour).
 // The server knows only a rounded location, days/times and warning levels (table push_subs). The push carries the
 // alert kind and dust numbers; the phone's service worker writes the personal sentence from data kept on the phone.
 // Deploy: npx supabase functions deploy push-send --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj
@@ -67,15 +68,15 @@ async function dayMax(since: string, st: St[]): Promise<St[]> { // highest readi
 
 // ---------- fire smoke (team estimate, facts F22): same formula as fireRisk() in index.html ----------
 const FIRE_KM = 300, FIRE_FADE_KM = 50, FIRE_CALM_KM = 30, FIRE_SOME = 5, FIRE_HIGH = 25, FIRE_MAX_AGE = 36 * 3600e3;
-let fireList: { lat: number; lon: number; frp: number }[] | null = null;
+let fireList: { lat: number; lon: number; frp: number; t: number }[] | null = null;
 async function loadFires() {
   if (fireList) return fireList;
   const d = await (await fetch(`${SB_URL}/functions/v1/fires`)).json();
-  const now = Date.now(), cells = new Map<number, { lat: number; lon: number; frp: number }>();
+  const now = Date.now(), cells = new Map<number, { lat: number; lon: number; frp: number; t: number }>();
   for (const [lat, lon, frp, ts] of d.f ?? []) {
     if (!(frp > 0) || now - ts * 1000 > FIRE_MAX_AGE) continue;
     const k = Math.round(lat / 0.004) * 1e5 + Math.round(lon / 0.004), c = cells.get(k);
-    if (!c) cells.set(k, { lat, lon, frp }); else c.frp = Math.max(c.frp, frp);
+    if (!c) cells.set(k, { lat, lon, frp, t: ts * 1000 }); else { c.frp = Math.max(c.frp, frp); c.t = Math.max(c.t, ts * 1000); }
   }
   return (fireList = [...cells.values()]);
 }
@@ -100,13 +101,22 @@ async function fireAt(p: P) {
   return { lvl, n, near: Math.round(near), dir: n ? Math.round((Math.atan2(sx, sy) / RAD + 360) % 360) : null, calm };
 }
 
+// Fires within 10 km seen in the last 6 h, any wind (team judgment, F29). Satellite data is hours behind the real fire.
+const NEAR_KM = 10, NEAR_AGE = 6 * 3600e3;
+async function nearFires(p: P) {
+  const now = Date.now(), near = (await loadFires()).filter((f) => now - f.t <= NEAR_AGE && dist(p, f) <= NEAR_KM * 1000);
+  if (!near.length) return null;
+  const c = near.reduce((a, f) => (dist(p, f) < dist(p, a) ? f : a));
+  return { lvl: 2, n: near.length, near: Math.max(1, Math.round(dist(p, c) / 1000)), dir: Math.round(bearing(p, c)), t: Math.max(...near.map((f) => f.t)) };
+}
+
 // ---------- sending ----------
 type Sub = {
   endpoint: string; p256dh: string; auth: string; lat: number; lon: number; days: number[];
   morning: string | null; evening: string | null; only_high: boolean; spike: boolean; fire: boolean;
   leave_at: string; back_at: string; thr: number; eve_thr: number; last: Record<string, unknown>; fails: number;
 };
-const TTL: Record<string, number> = { morning: 3600, evening: 3 * 3600, spike: 3600, fire: 3 * 3600, test: 600 };
+const TTL: Record<string, number> = { morning: 3600, evening: 3 * 3600, spike: 3600, fire: 3 * 3600, near: 3 * 3600, test: 600 };
 async function send(s: Sub, msg: Record<string, unknown>) {
   const app = await appServer();
   try {
@@ -130,6 +140,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 async function run() {
   const bkk = new Date(Date.now() + 7 * 3600e3), mins = bkk.getUTCHours() * 60 + bkk.getUTCMinutes(), dow = bkk.getUTCDay();
   const today = bkk.toISOString().slice(0, 10), midnight = new Date(Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate()) - 7 * 3600e3).toISOString();
+  fireList = null; // a warm function keeps module state: load fresh fire spots every run
   const { data: subs } = await db.from("push_subs").select("*");
   if (!subs?.length) return { subs: 0 };
   const st = await stations();
@@ -140,6 +151,10 @@ async function run() {
     const p = { lat: s.lat, lon: s.lon }, last = { ...s.last }, work = s.days.includes(dow);
     const pm = idw(p, st);
     let msg: Record<string, unknown> | null = null;
+    if (s.fire) { // a new fire near home: sent on its own, at any hour
+      const nf = await nearFires(p).catch(() => null);
+      if (nf && nf.t > Number(last.near_t ?? 0)) { last.near_t = nf.t; count(`near:${await send(s, { k: "near", pm: pm == null ? null : r1(pm), f: nf })}`); }
+    }
     if (s.morning && work && last.morning !== today && inWin(mins, s.morning, 15)) {
       last.morning = today;
       if (pm != null && !(s.only_high && pm <= s.thr)) msg = { k: "morning", pm: r1(pm) };

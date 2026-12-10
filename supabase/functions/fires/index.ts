@@ -53,9 +53,10 @@ async function build(): Promise<string> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
-    if (!cache || Date.now() - cache.at > 15 * 60e3) cache = { at: Date.now(), body: await build() };
+    // 5 min: new satellite passes reach the "fire near you" alert sooner (push-send checks every 2 min)
+    if (!cache || Date.now() - cache.at > 5 * 60e3) cache = { at: Date.now(), body: await build() };
     return new Response(cache.body, {
-      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=900" },
+      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
     });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e) }), {

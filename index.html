@@ -334,6 +334,19 @@ button{cursor:pointer}
 .loc-ctl:active{transform:scale(.94)}
 .loc-ctl svg{width:17px;height:17px}
 .leaflet-bottom.leaflet-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+/* fire layer switch (off by default, so fires never cover the PM2.5 colours unless asked for) */
+.fire-ctl{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.fire-ctl .loc-ctl{position:relative;color:#9a3412}
+.fire-ctl .loc-ctl.on{background:#ea580c;border-color:#ea580c;color:#fff}
+.fire-ctl .loc-ctl.warn::after{content:'';position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#ea580c;border:1.5px solid #fff}
+.fire-ctl .loc-ctl.on.warn::after{display:none}
+.fire-leg{background:rgba(255,255,255,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:12px;box-shadow:var(--pill-shadow);
+  padding:7px 10px;font-size:11.5px;line-height:1.3;color:var(--ink2);width:150px}
+.fire-leg[hidden]{display:none}
+.fire-leg b{display:block;font-size:12px;color:var(--ink)}
+.fire-leg i{display:block;height:7px;border-radius:4px;margin:5px 0 2px;background:linear-gradient(90deg,rgba(91,33,182,.25),#7e22ce,#be123c,#f97316,#fde047)}
+.fire-leg span{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.fire-heat{position:absolute;left:0;top:0;pointer-events:none;opacity:.6}
 .wind-ctl{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
   border:1px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:var(--pill-shadow);padding:7px 12px;margin:0 12px 0 0 !important;
   display:flex;align-items:center;gap:6px;font:600 13px/1 inherit;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -801,7 +814,7 @@ const state = {
   lang: saved.lang || 'th',
   thrMode: saved.thrMode || 'auto',
   thrCustom: saved.thrCustom ?? 30,
-  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: '', evening: false, spike: false, fire: false, lastE: '', lastS: '', lastF: '', spikeAt: 0, fireAt: 0, dayMax: null}, saved.notify),
+  notify: Object.assign({on: false, time: '06:30', onlyHigh: false, trip: null, last: '', evening: false, spike: false, fire: false, lastE: '', lastS: '', lastF: '', spikeAt: 0, fireAt: 0, nearAt: 0, lastNearT: 0, dayMax: null}, saved.notify),
   onboarded: !!saved.onboarded,
   stations: [], readings: new Map(), readingsAt: 0, airError: false,
   gps: null, from: {type: 'gps'}, to: null,
@@ -999,7 +1012,7 @@ th: {
   dFireHi: 'ดาวเทียม NASA พบจุดไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม. และลมพัดมาทางคุณ ควันจากการเผามีฝุ่น PM2.5 มาก ค่าที่สถานีวัดอาจยังไม่ขึ้นทันที',
   fTitle: '🔥 อาจมีควันไฟลอยมาแถวคุณ', fTitleHi: '🔥 ควันไฟน่าจะลอยมาแถวคุณ', fNone: 'ตอนนี้ไม่พบไฟต้นลมที่ควันจะลอยมาถึงคุณ',
   alWhyFire: 'ไฟอยู่ต้นลมของคุณ {n} จุด ใกล้สุด {km} กม.', alFireNote: 'คะแนนควันเป็นการประมาณของทีมจากจุดไฟและทิศลม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5',
-  alFire: 'ควันไฟจากการเผา', alFireS: 'เมื่อมีไฟต้นลมที่ควันน่าจะลอยมาถึงคุณ',
+  alFire: 'ไฟและควันจากการเผา', alFireS: 'เมื่อมีไฟใกล้คุณ (10 กม.) หรือควันน่าจะลอยมาถึง',
   pushOn: 'แจ้งเตือนเด้งได้แม้ปิดแอป เซิร์ฟเวอร์รู้แค่ตำแหน่งคร่าว ๆ (~1 กม.) วันเวลา และระดับเตือน ข้อมูลสุขภาพอยู่ในเครื่องนี้เท่านั้น',
   pushOff: 'เปิดการแจ้งเตือนด้านบน แล้ว maet จะเตือนได้แม้ปิดแอป',
   pushNoPlace: 'ยังไม่รู้ตำแหน่งบ้าน เปิด GPS หรือบันทึกเส้นทาง เพื่อให้เตือนได้ตอนปิดแอป (ตอนนี้เตือนได้เฉพาะตอนเปิดแอป)',
@@ -1007,6 +1020,11 @@ th: {
   pushNo: 'เบราว์เซอร์นี้เตือนตอนปิดแอปไม่ได้ จะเตือนเฉพาะตอนเปิดหน้านี้ค้างไว้',
   pushErr: 'เชื่อมเซิร์ฟเวอร์แจ้งเตือนไม่ได้ ตอนนี้เตือนได้เฉพาะตอนเปิดแอป',
   pushTest: 'ทดสอบแจ้งเตือนตอนปิดแอป', pushTestSent: 'ส่งแล้ว ลองปิดแอปแล้วรอสักครู่', pushTestWait: 'ทดสอบได้นาทีละครั้ง',
+  nTitleNear: '🔥 ดาวเทียมพบไฟห่างคุณ {km} กม.', aNearSeen: 'จุดไฟอยู่ทางทิศ{dir} เห็นเมื่อ {time} น.', aNear199: 'โทร 199 ถ้าเห็นไฟลุกลามใกล้บ้าน',
+  dNearSeen: 'ดาวเทียม NASA (VIIRS) พบจุดความร้อน {n} จุดในรัศมี 10 กม. จากบ้านคุณ ใกล้สุด {km} กม. ไฟที่ใกล้ขนาดนี้ควันมาถึงได้ทุกทิศ แม้ลมไม่ได้พัดมาทางคุณ',
+  dNear199: 'maet ไม่ใช่ระบบแจ้งเหตุไฟไหม้ ข้อมูลดาวเทียมช้ากว่าไฟจริงได้หลายชั่วโมง ถ้าเห็นไฟจริงให้โทรแจ้งดับเพลิง 199 ทันที',
+  nearNone: 'ไม่พบจุดไฟใหม่ในรัศมี 10 กม. จากคุณ', alWhyNear: 'ดาวเทียมพบจุดไฟ {n} จุดในรัศมี 10 กม. ใกล้สุด {km} กม. ทางทิศ{dir}',
+  alNearNote: 'ดาวเทียมผ่านไทยวันละไม่กี่รอบ และข้อมูลออกหลังดาวเทียมผ่านไม่กี่ชั่วโมง ไฟที่เพิ่งเริ่มหรือไฟเล็ก ๆ อาจยังไม่เห็น',
   alDo: 'สิ่งที่ควรทำ', alLevel: 'ระดับนี้หมายถึงอะไร', alOk: 'เข้าใจแล้ว', alClose: 'ปิด',
   alNote: 'คำแนะนำเลือกจากคำตอบของคุณตอนเริ่มใช้ เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีอาการผิดปกติให้ไปพบแพทย์',
   noLoc: 'ยังไม่รู้ตำแหน่งของคุณ เปิด GPS หรือค้นหาเส้นทางก่อน',
@@ -1034,11 +1052,22 @@ th: {
   fireSome: 'อาจมีควันไฟจากทิศ{dir}: ไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม.',
   fireHigh: 'ควันไฟน่าจะมาถึงจากทิศ{dir}: ไฟอยู่ต้นลม {n} จุด ใกล้สุด {km} กม.',
   fireCalm: 'ลมสงบ ควันจากไฟใกล้ ๆ อาจค้างอยู่ ({n} จุดในรัศมี 30 กม. ใกล้สุด {km} กม.)',
+  fireMapOn: 'แสดงจุดไฟจากดาวเทียม', fireMapOff: 'ซ่อนจุดไฟ', fireLegend: 'จุดไฟและการเผา 24 ชม. · NASA',
+  fireLess: 'น้อย', fireMore: 'หนาแน่น', fireLegHeat: 'ซูมเข้าเพื่อดูทีละจุด', fireLegDots: 'แตะจุดเพื่อดูรายละเอียด',
+  fireLoadFail: 'โหลดจุดไฟไม่ได้ ลองใหม่อีกครั้ง',
+  smokeHigh: 'ควันจากการเผา {n} จุดทางทิศ{dir} (ใกล้สุด {km} กม.) ลมน่าจะพามาถึงคุณ{eta}',
+  smokeSome: 'ควันจากการเผา {n} จุดทางทิศ{dir} (ใกล้สุด {km} กม.) อาจลอยมาถึงคุณ{eta}',
+  smokeLow: 'ควันบาง ๆ จากการเผา {n} จุดทางทิศ{dir} อาจผ่านแถวคุณ{eta}',
+  smokeAt: ' ราว {time} น.', smokeNow: ' ตั้งแต่ตอนนี้',
+  smokeAway: 'มีจุดไฟและการเผา {n} จุดในระยะ 400 กม. แต่ลมใน 24 ชม. ข้างหน้าพาควันไปทางอื่น',
+  smokePathPop: 'ทางที่ควันจากกลุ่มไฟนี้ ({n} จุด) ลอยไปตามลม · ถึงแถวคุณราว {time} น.',
+  aSmokeEta: 'ควันจากการเผาทางทิศ{dir}อาจมาถึงราว {time} น.',
+  dSmokeEta: 'ดาวเทียม NASA พบจุดไฟและการเผา {n} จุด ใกล้สุด {km} กม. แอปคำนวณทางที่ควันจะลอยไปตามความเร็วและทิศลมรายชั่วโมง (ที่ความสูงราว 800 ม.) แล้วพบว่าควันน่าจะผ่านแถวคุณราว {time} น. ควันจากการเผามีฝุ่น PM2.5 มาก และค่าที่สถานีวัดอาจยังไม่ขึ้นทันที',
   fireShow: 'ดูจุดไฟบนแผนที่',
   firePop: 'จุดความร้อน (ดาวเทียม NASA)', fireFrp: 'ความแรงของไฟ {v} MW · เห็นเมื่อ {time}',
-  fireAway: 'ห่าง {km} กม. ทางทิศ{dir}', fireUpwind: 'อยู่ต้นลม นับในคะแนนควัน',
+  fireAway: 'ห่าง {km} กม. ทางทิศ{dir}', fireUpwind: 'ควันจากจุดนี้ลอยมาทางคุณ',
   oFire: 'จุดไฟต้นลม (24 ชม.)', oFireV: '{n} จุด · คะแนนควัน {v}',
-  fireNote: 'จุดไฟ: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม (5 ขึ้นไป = อาจมีควัน, 25 ขึ้นไป = น่าจะมาถึง) เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
+  fireNote: 'จุดไฟและการเผา: ดาวเทียม NASA FIRMS (VIIRS) จุดล่าสุด {time} · แอปคำนวณทางที่ควันจะลอยไปตามความเร็วและทิศลมรายชั่วโมงใน 24 ชม. ข้างหน้า (ที่ความสูงราว 800 ม., Open-Meteo) ถ้าควันผ่านใกล้คุณจะบอกเวลาที่น่าจะมาถึง เป็นการประมาณของทีม ไม่ใช่ค่าวัดจริง ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนตัวเลข PM2.5',
   fireSaved: '(ใช้ข้อมูลไฟที่บันทึกไว้ เพราะโหลดสดไม่ได้)',
   trend3v: 'บนเส้นทางราว {v} ± {e} µg/m³',
   accLine: 'ความแม่นยำ: ค่าจริงอยู่ในช่วง ±{e} µg/m³ ราว {n} ใน 10 ครั้ง · ทายขึ้น/ลงถูกราว {d} ใน 10 ครั้ง (ทดสอบกับ 9 วันที่โมเดลไม่เคยเห็น)',
@@ -1233,7 +1262,7 @@ en: {
   dFireHi: 'NASA satellites see {n} fires upwind, nearest {km} km, and the wind is blowing towards you. Burning smoke carries a lot of PM2.5; station readings may not rise yet.',
   fTitle: '🔥 Smoke may reach your area', fTitleHi: '🔥 Smoke is likely reaching your area', fNone: 'No upwind fires whose smoke could reach you right now',
   alWhyFire: '{n} fires upwind of you, nearest {km} km', alFireNote: "The smoke score is our team's estimate from fire spots and wind. It is a warning only and does not change the PM2.5 values.",
-  alFire: 'Fire smoke', alFireS: 'When fires upwind could send smoke your way',
+  alFire: 'Fires and smoke', alFireS: 'When a fire is near you (10 km) or smoke could reach you',
   pushOn: "Alerts arrive even when maet is closed. The server knows only a rough location (~1 km), your days and times and warning level; health info stays on this phone.",
   pushOff: 'Turn on an alert above and maet can alert you even when it is closed.',
   pushNoPlace: 'maet does not know your home area yet. Turn on GPS or save a trip so alerts work when the app is closed (for now only while it is open).',
@@ -1241,6 +1270,11 @@ en: {
   pushNo: 'This browser cannot alert you when maet is closed; alerts work only while this page is open.',
   pushErr: 'Could not reach the alert server; alerts work only while maet is open for now.',
   pushTest: 'Test an alert with the app closed', pushTestSent: 'Sent. Close the app and wait a moment.', pushTestWait: 'You can test once a minute',
+  nTitleNear: '🔥 Satellite sees a fire {km} km from you', aNearSeen: 'It is to the {dir}, seen at {time}.', aNear199: 'Call 199 if you see fire spreading near you',
+  dNearSeen: 'NASA satellites (VIIRS) see {n} hot spots within 10 km of your home, nearest {km} km. Smoke from a fire this close can reach you from any direction, even if the wind is not blowing your way.',
+  dNear199: 'maet is not a fire emergency service, and satellite data can be hours behind. If you see a real fire, call the fire service on 199 right away.',
+  nearNone: 'No new fires within 10 km of you', alWhyNear: 'Satellites see {n} fires within 10 km, nearest {km} km to the {dir}',
+  alNearNote: 'Satellites pass over Thailand only a few times a day and data arrives a few hours later, so new or small fires may not show yet.',
   alDo: 'What to do', alLevel: 'What this level means', alOk: 'Got it', alClose: 'Close',
   alNote: "Advice is picked from your answers when you started. It is our team's design, not medical advice. See a doctor if you feel unwell.",
   noLoc: 'maet does not know where you are yet. Turn on GPS or search a route first.',
@@ -1268,11 +1302,22 @@ en: {
   fireSome: 'Smoke possible from fires to the {dir}: {n} upwind, nearest {km} km',
   fireHigh: 'Smoke likely from fires to the {dir}: {n} upwind, nearest {km} km',
   fireCalm: 'Calm air: smoke from fires nearby may linger ({n} within 30 km, nearest {km} km)',
+  fireMapOn: 'Show satellite fire spots', fireMapOff: 'Hide fire spots', fireLegend: 'Fires and burns, 24 h · NASA',
+  fireLess: 'few', fireMore: 'dense', fireLegHeat: 'Zoom in to see each fire', fireLegDots: 'Tap a dot for details',
+  fireLoadFail: 'Could not load fire spots. Try again.',
+  smokeHigh: 'Smoke from {n} burns to the {dir} (nearest {km} km) is likely to reach you{eta}',
+  smokeSome: 'Smoke from {n} burns to the {dir} (nearest {km} km) may reach you{eta}',
+  smokeLow: 'Thin smoke from {n} burns to the {dir} may pass near you{eta}',
+  smokeAt: ' around {time}', smokeNow: ' from now',
+  smokeAway: '{n} fires and burns within 400 km, but the wind over the next 24 h carries their smoke elsewhere',
+  smokePathPop: 'Where smoke from this fire group ({n}) drifts with the wind · reaches your area around {time}',
+  aSmokeEta: 'Smoke from burning to the {dir} may arrive around {time}.',
+  dSmokeEta: 'NASA satellites see {n} fires and burns, nearest {km} km. The app follows where their smoke drifts with the hourly wind speed and direction (~800 m up) and finds it should pass your area around {time}. Burning smoke carries a lot of PM2.5, and station readings may not rise yet.',
   fireShow: 'Show fires on map',
   firePop: 'Fire spot (NASA satellite)', fireFrp: 'Fire power {v} MW · seen {time}',
   fireAway: '{km} km to the {dir}', fireUpwind: 'Upwind: counted in the smoke score',
   oFire: 'Fires upwind (24 h)', oFireV: '{n} · smoke score {v}',
-  fireNote: 'Fires: NASA FIRMS satellites (VIIRS), newest spot {time} · Smoke score = fire power × how straight upwind × distance fade ÷ wind speed (5+ = possible, 25+ = likely). Our own estimate, not measured: a warning only, it does not change the PM2.5 numbers.',
+  fireNote: 'Fires and burns: NASA FIRMS satellites (VIIRS), latest spot {time} · The app follows where their smoke drifts with the hourly wind speed and direction for the next 24 h (~800 m up, Open-Meteo) and gives the time it should reach you. This is our team\'s estimate, not a measurement: a warning only, it does not change the PM2.5 numbers.',
   fireSaved: '(saved fire data: live data could not load)',
   trend3v: 'about {v} ± {e} µg/m³ on your route',
   accLine: 'How sure: the real value was within ±{e} µg/m³ about {n} in 10 times · up or down was right about {d} in 10 times (tested on 9 days the model never saw)',
@@ -1663,8 +1708,96 @@ function fireRisk(p, m) {
     sx += w * Math.sin(b * RAD); sy += w * Math.cos(b * RAD); hits.push(f);
   }
   const score = sum / u;
-  return {score, lvl: score >= FIRE_HIGH ? 2 : score >= FIRE_SOME ? 1 : 0, n: hits.length, frp, near,
+  const base = {score, lvl: score >= FIRE_HIGH ? 2 : score >= FIRE_SOME ? 1 : 0, n: hits.length, frp, near,
     dir: hits.length ? (Math.atan2(sx, sy) / RAD + 360) % 360 : null, hits, calm, live: fires.live, newest: fires.newest};
+  return withSmoke(p, base);
+}
+
+/* ---- smoke paths: where smoke from burning goes with the hourly wind (team judgment, facts F28) ----
+   Fires and burns (NASA FIRMS, last 24 h) within 400 km are grouped into ~15 km clusters. Smoke from each cluster is
+   moved hour by hour for 24 h with the forecast wind ~800 m up (925 hPa, Open-Meteo, a 5×5 grid around you). The
+   plume is 8 km wide at the start and widens 2.5 km each hour. If it passes over you, that cluster counts:
+     fire power (MW) × e^(−km travelled / 50) × (1 − ½ · distance from the plume centre ÷ plume half-width) ÷ wind (m/s, ≥ 1)
+   and the earliest hour it reaches you is the arrival time. Same levels as the smoke score: 5+ possible, 25+ likely.
+   Until the wind forecast has loaded (or if it fails) the simpler upwind-cone score above is used. */
+const SMOKE_H = 24, SMOKE_KM = 400, smokeCache = new Map(), smokePending = new Map();
+const smokeKey = p => `${Math.round(p.lat * 10)},${Math.round(p.lon * 10)},${Math.floor(Date.now() / 1800e3)}`;
+async function windGrid(p) {
+  const la = [], lo = [];
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { la.push((p.lat + i * 1.5).toFixed(2)); lo.push((p.lon + j * 1.5).toFixed(2)); }
+  const d = await getJSON(`${OM}?latitude=${la}&longitude=${lo}&hourly=wind_speed_925hPa,wind_direction_925hPa,wind_speed_10m,wind_direction_10m&forecast_hours=${SMOKE_H + 1}&timeformat=unixtime&timezone=GMT`, 15000);
+  return (Array.isArray(d) ? d : [d]).map(x => {
+    const H = x.hourly, up = H.wind_speed_925hPa?.some(v => v != null);
+    const sp = up ? H.wind_speed_925hPa : H.wind_speed_10m, dr = up ? H.wind_direction_925hPa : H.wind_direction_10m;
+    // wind blows FROM dr: the air moves the other way (u east, v north, km/h)
+    return {lat: x.latitude, lon: x.longitude, t0: H.time[0] * 1000, u: sp.map((s, k) => -s * Math.sin(dr[k] * RAD)), v: sp.map((s, k) => -s * Math.cos(dr[k] * RAD))};
+  });
+}
+function windAt(grid, p, T) {
+  let su = 0, sv = 0, sw = 0;
+  for (const g of grid) {
+    const k = clamp(Math.round((T - g.t0) / 3600e3), 0, g.u.length - 1), d = dist(p, g) / 1000;
+    if (g.u[k] == null || g.v[k] == null) continue;
+    const w = 1 / (d * d + 2500); su += w * g.u[k]; sv += w * g.v[k]; sw += w;
+  }
+  return sw ? {u: su / sw, v: sv / sw} : {u: 0, v: 0};
+}
+async function smokePaths(p) {
+  await loadFires();
+  const grid = await windGrid(p), now = Date.now(), cells = new Map();
+  for (const f of fires.list || []) {
+    if (Math.abs(f.lat - p.lat) > 4 || Math.abs(f.lon - p.lon) > 4.5) continue;
+    if (dist(p, f) > SMOKE_KM * 1000) continue;
+    const k = Math.round(f.lat / 0.15) * 1e4 + Math.round(f.lon / 0.15);
+    let c = cells.get(k); if (!c) cells.set(k, c = {fires: [], frp: 0, lat: 0, lon: 0});
+    c.fires.push(f); c.frp += f.frp; c.lat += f.lat * f.frp; c.lon += f.lon * f.frp;
+  }
+  const clusters = [...cells.values()].map(c => ({...c, lat: c.lat / c.frp, lon: c.lon / c.frp})).sort((a, b) => b.frp - a.frp).slice(0, 80);
+  let score = 0; const hits = [];
+  for (const c of clusters) {
+    let pos = {lat: c.lat, lon: c.lon}, km = 0, spd = 0, hit = null; const path = [pos];
+    for (let h = 0; h < SMOKE_H; h++) {
+      const w = windAt(grid, pos, now + h * 3600e3), step = Math.hypot(w.u, w.v);
+      const next = {lat: pos.lat + w.v / 111.2, lon: pos.lon + w.u / (111.2 * Math.cos(pos.lat * RAD))};
+      const pr = projSeg(p, pos, next), d = pr.d / 1000, hw = 8 + 2.5 * (h + pr.u);
+      path.push(next); spd += step;
+      if (!hit && d < hw) hit = {h: h + pr.u, d, hw, km: km + pr.u * step, spd: spd / (h + 1)};
+      km += step; pos = next;
+      if (hit && h > hit.h + 2) break; // a little past you, for the map
+    }
+    if (!hit) continue;
+    const s = c.frp * Math.exp(-hit.km / FIRE_FADE_KM) * (1 - 0.5 * hit.d / hit.hw) / Math.max(hit.spd / 3.6, 1);
+    score += s;
+    hits.push({lat: c.lat, lon: c.lon, fires: c.fires, frp: c.frp, n: c.fires.length, s, eta: now + hit.h * 3600e3,
+      km: dist(p, c) / 1000, dir: bearing(p, c), path});
+  }
+  hits.sort((a, b) => b.s - a.s);
+  const n = hits.reduce((a, h) => a + h.n, 0);
+  return {ok: true, score, lvl: score >= FIRE_HIGH ? 2 : score >= FIRE_SOME ? 1 : 0, hits, n,
+    around: clusters.reduce((a, c) => a + c.fires.length, 0), at: now};
+}
+function smokeReady(p) { // compute (once per ~30 min and ~10 km) and refresh the screens when done
+  const k = smokeKey(p);
+  if (smokeCache.has(k)) return Promise.resolve(smokeCache.get(k));
+  if (!smokePending.has(k)) smokePending.set(k, smokePaths(p).catch(() => ({ok: false}))
+    .then(r => { smokeCache.set(k, r); smokePending.delete(k); refreshFireUI(); return r; }));
+  return smokePending.get(k);
+}
+function withSmoke(p, base) {
+  const sm = smokeCache.get(smokeKey(p));
+  if (!sm) { if (fires.list) smokeReady(p); return base; }
+  if (!sm.ok) return base;
+  const top = sm.hits[0], hitsFires = sm.hits.flatMap(h => h.fires);
+  return {...base, score: sm.score, lvl: sm.lvl, n: sm.n, frp: sm.hits.reduce((a, h) => a + h.frp, 0),
+    near: sm.hits.length ? Math.min(...sm.hits.map(h => h.km)) : Infinity, dir: top ? top.dir : null, hits: hitsFires, calm: false,
+    eta: sm.hits.length ? Math.min(...sm.hits.map(h => h.eta)) : null, around: sm.around, smoke: sm};
+}
+function refreshFireUI() {
+  if (state.trip?.ctx?.mid) state.trip.ctx.fire = fireRisk(state.trip.ctx.mid, state.trip.ctx.model);
+  if (state.fire?.p) state.fire.risk = fireRisk(state.fire.p, state.model);
+  drawFires(); renderFireCtl(); renderHere();
+  if (state.trip) renderOutlook();
+  if (state.view === 'place') renderPlace();
 }
 
 
@@ -1987,28 +2120,104 @@ function renderWind() {
 const ll = p => [p.lat, p.lon];
 const icon = (html) => L.divIcon({className: '', html, iconSize: null});
 
-// Fire spots: upwind ones (counted in the smoke score) big and red, the others small and faint.
+// Fire spots from NASA FIRMS (VIIRS satellites, last 24 h), shown only when the fire switch is on.
+// Zoomed out: a heatmap of fire density weighted by fire power. Zoomed in: one dot per fire (tap for details).
+// Both sit in their own pane under routes and PM2.5 station markers, half see-through, in purple-to-yellow so they
+// are not mistaken for the PM2.5 colour bands.
 map.createPane('fires').style.zIndex = 390; // under routes and station markers
 const fireCanvas = L.canvas({pane: 'fires', padding: 0.3}), fireLayer = L.layerGroup().addTo(map);
 const dayTime = d => new Intl.DateTimeFormat(state.lang === 'th' ? 'th-TH' : 'en-GB', {timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}).format(d);
+const HEAT_MAX_ZOOM = 10;
+const fireMap = {on: (() => { try { return localStorage.getItem('maet.fireMap') === '1'; } catch { return false; } })()};
+const HEAT_RAMP = (() => { // alpha 0–255 -> colour
+  const c = document.createElement('canvas'); c.width = 256; c.height = 1;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 0);
+  [[0, 'rgba(91,33,182,0)'], [0.2, '#5b21b6'], [0.45, '#be123c'], [0.7, '#f97316'], [1, '#fde047']].forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 1); return g.getImageData(0, 0, 256, 1).data;
+})();
+const FireHeat = L.Layer.extend({
+  onAdd(m) {
+    this._c = L.DomUtil.create('canvas', 'fire-heat leaflet-zoom-hide');
+    m.getPane('fires').appendChild(this._c);
+    m.on('moveend resize', this._draw, this); this._draw();
+  },
+  onRemove(m) { this._c.remove(); m.off('moveend resize', this._draw, this); },
+  _draw() {
+    const m = this._map, c = this._c, sz = m.getSize();
+    L.DomUtil.setPosition(c, m.containerPointToLayerPoint([0, 0]));
+    c.width = sz.x; c.height = sz.y;
+    const g = c.getContext('2d', {willReadFrequently: true});
+    if (!fires.list) return;
+    // each fire spreads over ~12 km, at least 8 px and at most 70 px across the screen
+    const mpp = 40075016 * Math.cos(m.getCenter().lat * RAD) / 2 ** (m.getZoom() + 8), r = Math.round(clamp(12000 / mpp, 8, 70));
+    if (this._r !== r) {
+      const b = this._blob = document.createElement('canvas'); b.width = b.height = 2 * r;
+      const bg = b.getContext('2d'), gr = bg.createRadialGradient(r, r, 0, r, r, r);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 2 * r, 2 * r); this._r = r;
+    }
+    for (const f of fires.list) {
+      const p = m.latLngToContainerPoint([f.lat, f.lon]);
+      if (p.x < -r || p.y < -r || p.x > sz.x + r || p.y > sz.y + r) continue;
+      g.globalAlpha = clamp(0.1 + Math.log1p(f.frp) / 8, 0.1, 0.8); // stronger fires count more
+      g.drawImage(this._blob, p.x - r, p.y - r);
+    }
+    const img = g.getImageData(0, 0, sz.x, sz.y), d = img.data;
+    for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (!a) continue; const j = a * 4; d[i - 3] = HEAT_RAMP[j]; d[i - 2] = HEAT_RAMP[j + 1]; d[i - 1] = HEAT_RAMP[j + 2]; d[i] = Math.min(255, a * 1.4); }
+    g.putImageData(img, 0, 0);
+  },
+});
+const fireHeat = new FireHeat();
+function setFireMap(on) {
+  fireMap.on = on;
+  try { localStorage.setItem('maet.fireMap', on ? '1' : '0'); } catch {}
+  if (on) loadFires().then(drawFires).catch(() => toast(t('fireLoadFail'))); else drawFires();
+  renderFireCtl();
+}
+const FireCtl = L.Control.extend({
+  onAdd() {
+    const d = L.DomUtil.create('div', 'fire-ctl');
+    d.innerHTML = `<button type="button" class="loc-ctl" id="fireBtn">${FLAME}</button><div class="fire-leg" id="fireLeg" hidden></div>`;
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    d.querySelector('#fireBtn').onclick = () => setFireMap(!fireMap.on);
+    return d;
+  },
+});
+function renderFireCtl() {
+  const b = $('#fireBtn'), leg = $('#fireLeg'); if (!b) return;
+  b.classList.toggle('on', fireMap.on);
+  b.classList.toggle('warn', (state.fire?.risk?.lvl || 0) >= 1); // smoke may be coming: a small dot, even when the layer is off
+  b.title = b.ariaLabel = t(fireMap.on ? 'fireMapOff' : 'fireMapOn');
+  leg.hidden = !fireMap.on;
+  if (fireMap.on) leg.innerHTML = `<b>${esc(t('fireLegend'))}</b><i></i><span><em>${esc(t('fireLess'))}</em><em>${esc(t('fireMore'))}</em></span>${esc(map.getZoom() > HEAT_MAX_ZOOM ? t('fireLegDots') : t('fireLegHeat'))}`;
+}
+map.on('zoomend', () => { if (fireMap.on) { drawFires(); renderFireCtl(); } });
+map.on('moveend', () => { if (fireMap.on && map.getZoom() > HEAT_MAX_ZOOM) drawFires(); });
 function drawFires() {
   fireLayer.clearLayers();
-  const F = state.fire; if (!F?.p || !fires.list) return;
-  const hit = new Set(F.risk?.hits || []);
+  const heat = fireMap.on && fires.list && map.getZoom() <= HEAT_MAX_ZOOM;
+  if (heat && !map.hasLayer(fireHeat)) fireHeat.addTo(map); else if (!heat && map.hasLayer(fireHeat)) map.removeLayer(fireHeat);
+  if (heat) fireHeat._draw();
+  for (const h of (fireMap.on && state.fire?.risk?.smoke?.hits) || []) { // smoke path, dashed, from the fire group to past you
+    L.polyline(h.path.map(ll), {renderer: fireCanvas, color: '#6d28d9', weight: 2.5, opacity: 0.7, dashArray: '6 6'})
+      .bindPopup(esc(t('smokePathPop', {n: h.n, time: hhmm(new Date(h.eta))}))).addTo(fireLayer);
+  }
+  if (!fireMap.on || !fires.list || heat) return;
+  const F = state.fire, hit = new Set(F?.risk?.hits || []), vb = map.getBounds().pad(0.2);
   for (const f of fires.list) {
-    if (Math.abs(f.lat - F.p.lat) > 3 || Math.abs(f.lon - F.p.lon) > 3 || dist(F.p, f) > FIRE_KM * 1000) continue;
+    if (!vb.contains([f.lat, f.lon])) continue;
     const on = hit.has(f);
     L.circleMarker([f.lat, f.lon], on
       ? {renderer: fireCanvas, radius: clamp(3 + Math.sqrt(f.frp), 4, 10), color: '#fff', weight: 1.5, fillColor: '#dc2626', fillOpacity: 0.9}
-      : {renderer: fireCanvas, radius: 3, stroke: false, fillColor: '#f97316', fillOpacity: 0.4})
+      : {renderer: fireCanvas, radius: clamp(2.5 + Math.sqrt(f.frp) * 0.7, 4, 8), color: '#fff', weight: 1, fillColor: '#ea580c', fillOpacity: 0.8})
       .bindPopup(() => `<b>${esc(t('firePop'))}</b><br>${esc(t('fireFrp', {v: f1(f.frp), time: dayTime(new Date(f.t))}))}<br>` +
-        `${esc(t('fireAway', {km: Math.round(dist(F.p, f) / 1000), dir: dirName(bearing(F.p, f))}))}` +
+        (F?.p ? `${esc(t('fireAway', {km: Math.round(dist(F.p, f) / 1000), dir: dirName(bearing(F.p, f))}))}` : '') +
         (on ? `<br><b style="color:#b91c1c">${esc(t('fireUpwind'))}</b>` : '') + `<br><span style="color:#68797e">NASA FIRMS</span>`)
       .addTo(fireLayer);
   }
 }
 function showFires() {
   const F = state.fire; if (!F?.risk?.n) return;
+  if (!fireMap.on) setFireMap(true);
   setSheet('min');
   fit([F.p, ...F.risk.hits]);
 }
@@ -2156,7 +2365,7 @@ function renderHere() {
 // Fire spots on the map and "Show on map" follow the trip midpoint, or else this point.
 function updateFire(p) {
   if (state.trip) return;
-  state.fire = {p, risk: fireRisk(p, state.model)}; drawFires();
+  state.fire = {p, risk: fireRisk(p, state.model)}; drawFires(); renderFireCtl();
 }
 
 /* ================= UI: routes ================= */
@@ -2242,8 +2451,15 @@ function windText(m) {
   return m.windKmh < 2 ? t('calm') : t('windLine', {dir: dirName(m.windFrom), v: Math.round(m.windKmh)});
 }
 const FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.6-1.6 5.1-1.6 7.6 0 1.4 1 2.5 2.4 2.5 1.6 0 2.4-1.4 2.2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.2 10.5 7.6 12 2z"/></svg>';
+const fireCtl = new FireCtl({position: 'topright'}).addTo(map); // after FLAME, which the button uses
+renderFireCtl(); if (fireMap.on) setFireMap(true); // keep the viewer's last choice
 function fireText(fr) {
   const v = {n: fr.n, km: Math.round(fr.near), dir: fr.dir != null ? dirName(fr.dir) : ''};
+  if (fr.smoke) { // smoke-path result: where it comes from and when it should arrive
+    if (!fr.n) return fr.around ? t('smokeAway', {n: fr.around}) : t('fireNone');
+    const eta = fr.eta - Date.now() < 45 * 60e3 ? t('smokeNow') : t('smokeAt', {time: hhmm(new Date(fr.eta))});
+    return t(fr.lvl === 2 ? 'smokeHigh' : fr.lvl === 1 ? 'smokeSome' : 'smokeLow', {...v, eta});
+  }
   if (!fr.n) return t('fireNone');
   if (!fr.lvl) return t('fireLow', v);
   if (fr.calm) return t('fireCalm', v);
@@ -2338,7 +2554,7 @@ async function route() {
     if (seq !== routeSeq || state.view !== 'dir') return;
     state.routes = res.routes; state.sel = 0; state.trip = res; state.open.clear();
     if (res.ctx.model.ok) { state.model = res.ctx.model; renderWind(); }
-    state.fire = {p: res.ctx.mid, risk: res.ctx.fire}; drawFires();
+    state.fire = {p: res.ctx.mid, risk: res.ctx.fire}; drawFires(); renderFireCtl();
     showMsg('');
     renderStatus(); renderRoutes(); drawStations(); drawRoutes();
     fitRoutes();
@@ -3628,7 +3844,7 @@ $('#ttSave').onclick = async () => {
 $('#ttClear').onclick = () => { state.ttKey = ''; localStorage.removeItem('maet.tt'); tt.clear(); renderTT(); if (state.to && state.routes.length) route(); };
 
 /* ================= Web Push: alerts while maet is closed =================
-   The server (Supabase function push-send, every 5 min) gets only: the push address, location rounded to ~1 km,
+   The server (Supabase function push-send, every 2 min) gets only: the push address, location rounded to ~1 km,
    days and times, warning levels and which alerts are on. It sends {k: kind, pm, f: fire}. The service worker
    (sw.js) writes the personal sentence from push-texts.json, which this page makes from the profile and keeps in the
    browser's Cache Storage, so health info never leaves the phone. */
@@ -3647,6 +3863,7 @@ async function pushRpc(fn, args) {
 async function writePushTexts() { // the alert text for every dust level, made from this phone's profile
   const pr = state.profile, REP = [10, 20, 30, 50, 90], tx = {lang: state.lang, dirs: I[state.lang].dirs, test: state.lang === 'th' ? 'ทดสอบ · ' : 'Test · ', kinds: {}};
   for (const k of ['morning', 'spike', 'evening']) tx.kinds[k] = REP.map(pm => { const m = personalMsg(k, pm, pr, {vText: '{v}'}); return {title: m.title, body: m.body}; });
+  tx.kinds.near = [personalMsg('near', null, pr, {fire: {lvl: 2, n: '{n}', near: '{km}', dirText: '{dir}', tText: '{time}'}})].map(m => ({title: m.title, body: m.body}));
   tx.kinds.fire = [1, 2].map(lvl => { const m = personalMsg('fire', null, pr, {fire: {lvl, n: '{n}', near: '{km}', dirText: '{dir}'}}); return {title: m.title, body: m.body}; });
   const c = await caches.open('maet-push');
   await c.put(new URL('push-texts.json', location.href).href, new Response(JSON.stringify(tx), {headers: {'Content-Type': 'application/json'}}));
@@ -3696,7 +3913,7 @@ async function pushTest() {
 function openPushed(d) {
   if (!d || !d.k) return;
   const rec = saveAlert({at: d.t || Date.now(), kind: d.k, pm: d.pm ?? null, thr: d.k === 'evening' ? eveThr() : thr(),
-    extra: d.f ? {fire: {lvl: d.f.lvl, n: d.f.n, near: d.f.near, dir: d.f.dir, calm: d.f.calm}} : {}});
+    extra: d.f ? {fire: {lvl: d.f.lvl, n: d.f.n, near: d.f.near, dir: d.f.dir, calm: d.f.calm, t: d.f.t}} : {}});
   openAlert(rec.id);
 }
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.push) openPushed(e.data.push); });
@@ -3724,13 +3941,26 @@ const COM_TIP = {walk: 'aWalk', motorbike: 'aRider', bus: 'aBus', train: 'aTrain
 const JOB_TIP = {student: 'aStudent', office: 'aOffice', outdoor: 'aOutdoor', rider: 'aRider', home: 'aHome'};
 // Advice items {k, p}, most important first (team judgment, facts F26). The alert says the first few in one sentence;
 // the detail page shows all of them with the long text (d… keys, or the About-you t… tips for health).
-const INFO = new Set(['aGood', 'aEveOk', 'aBestTime', 'aRoute', 'aFire', 'aFireHi']); // facts, not things to do
+const INFO = new Set(['aGood', 'aEveOk', 'aBestTime', 'aRoute', 'aFire', 'aFireHi', 'aSmokeEta', 'aNearSeen']); // facts, not things to do
 function adviceFor(pm, kind, pr = state.profile, extra = {}) {
   const lv = pm == null ? 0 : lvIdx(pm), over = pm != null && pm > thr(pr), allergy = (pr.cond || []).includes('allergy');
   const fire = extra.fire && extra.fire.lvl >= 1 ? extra.fire : null;
   const dusty = over || lv >= 3 || kind === 'fire' || fire?.lvl === 2 || extra.risk?.band === 'high';
   const out = [], add = (k, p) => { if (!out.some(x => x.k === k)) out.push(p ? {k, p} : {k}); };
-  const fireItem = () => { if (fire) add(fire.lvl === 2 ? 'aFireHi' : 'aFire', {dir: fire.dirText ?? (fire.dir != null ? dirName(fire.dir) : ''), n: fire.n, km: typeof fire.near === 'number' ? Math.round(fire.near) : fire.near}); };
+  const fireItem = () => {
+    if (!fire) return;
+    const fp = {dir: fire.dirText ?? (fire.dir != null ? dirName(fire.dir) : ''), n: fire.n, km: typeof fire.near === 'number' ? Math.round(fire.near) : fire.near};
+    if (fire.eta) add('aSmokeEta', {...fp, time: hhmm(new Date(fire.eta))}); // smoke path known: when it should arrive
+    else add(fire.lvl === 2 ? 'aFireHi' : 'aFire', fp);
+  };
+  if (kind === 'near') { // a fire within 10 km (any wind): where and when it was seen, shut smoke out, mask, 199
+    if (fire) add('aNearSeen', {dir: fire.dirText ?? (fire.dir != null ? dirName(fire.dir) : ''), n: fire.n,
+      km: typeof fire.near === 'number' ? Math.round(fire.near) : fire.near, time: fire.tText ?? (fire.t ? hhmm(new Date(fire.t)) : '')});
+    add('aWindows'); add(comList(pr).includes('motorbike') || pr.job === 'rider' ? 'aRider' : 'aN95'); add('aNear199');
+    const h = (pr.cond || []).find(c => H_TIP[c]); if (h) add(H_TIP[h]);
+    if (allergy) add('aAllergy');
+    return out;
+  }
   if (kind === 'fire') { // smoke coming: shut it out, mask, health, then less time outside
     fireItem(); add('aWindows');
     add(comList(pr).includes('motorbike') || pr.job === 'rider' ? 'aRider' : 'aN95');
@@ -3765,11 +3995,21 @@ function adviceFor(pm, kind, pr = state.profile, extra = {}) {
 }
 const itemText = x => t(x.k, x.p || {});
 const itemDetail = x => t((x.k[0] === 'h' ? 't' : 'd') + x.k.slice(1), x.p || {});
-async function fireAt(p) { // smoke score at p, with the wind there
+// Fires within 10 km of p seen in the last 6 h (any wind): the newest detection, count, nearest (team judgment, F29).
+const NEAR_KM = 10, NEAR_AGE = 6 * 3600e3;
+async function nearFires(p) {
+  await loadFires(true);
+  const now = Date.now(), near = (fires.list || []).filter(f => now - f.t <= NEAR_AGE && dist(p, f) <= NEAR_KM * 1000);
+  if (!near.length) return null;
+  const c = near.reduce((a, f) => dist(p, f) < dist(p, a) ? f : a);
+  return {lvl: 2, n: near.length, near: dist(p, c) / 1000, dir: bearing(p, c), t: Math.max(...near.map(f => f.t))};
+}
+async function fireAt(p) { // smoke at p: smoke paths with the hourly wind (or the upwind score if that fails)
   const [w] = await Promise.allSettled([loadWeather(p), loadFires()]);
   if (w.status !== 'fulfilled' || !fires.list) return null;
+  await smokeReady(p);
   const fr = fireRisk(p, buildModel(w.value, localPM(p)));
-  return fr && {lvl: fr.lvl, n: fr.n, near: fr.near, dir: fr.dir, calm: fr.calm, score: Math.round(fr.score * 10) / 10};
+  return fr && {lvl: fr.lvl, n: fr.n, near: fr.near, dir: fr.dir, calm: fr.calm, score: Math.round(fr.score * 10) / 10, eta: fr.eta || null};
 }
 // Dust on a route if you leave at T0: average and worst point (segValue already includes traffic and the trend model).
 function routeAt(r, T0, ctx) {
@@ -3784,12 +4024,12 @@ function nextLeave(pr = state.profile) { // the user's leave time today, if it i
 function sentenceOf(kind, items) { // "วันนี้ควรใส่ N95 ให้แนบหน้า ใส่หน้ากากตอนเดินไปสถานี และพกยาภูมิแพ้"
   const en = state.lang === 'en';
   const acts = items.filter(x => !INFO.has(x.k)).slice(0, 3).map(itemText).map(a => en && !/^N95/.test(a) ? a[0].toLowerCase() + a.slice(1) : a);
-  const info = items.find(x => x.k === 'aFire' || x.k === 'aFireHi') || items.find(x => INFO.has(x.k));
+  const info = items.find(x => ['aNearSeen', 'aSmokeEta', 'aFire', 'aFireHi'].includes(x.k)) || items.find(x => INFO.has(x.k));
   let out = '';
   if (acts.length) {
     const and = t('andWord'), last = acts[acts.length - 1];
     const list = acts.length < 2 ? last : en ? `${acts.slice(0, -1).join(', ')} ${and} ${last}` : `${acts.slice(0, -1).join(' ')} ${and}${last}`;
-    out = t(kind === 'evening' ? 'leadEve' : kind === 'spike' ? 'leadSpike' : 'leadMorning') + list + (en ? '.' : '');
+    out = t(kind === 'evening' ? 'leadEve' : kind === 'spike' || kind === 'near' ? 'leadSpike' : 'leadMorning') + list + (en ? '.' : '');
   }
   if (info) out += (out ? ' ' : '') + itemText(info);
   return out;
@@ -3802,10 +4042,11 @@ function personalRisk(pm, pr = state.profile, durSec = null) {
   return {sc, band: riskBand(sc), min: Math.round(sec / 60), trip: durSec != null};
 }
 function personalMsg(kind, pm, pr = state.profile, extra = {}) {
-  if (kind !== 'evening' && kind !== 'fire' && !extra.risk) extra = {...extra, risk: personalRisk(extra.riskPm ?? pm, pr)};
+  if (!['evening', 'fire', 'near'].includes(kind) && !extra.risk) extra = {...extra, risk: personalRisk(extra.riskPm ?? pm, pr)};
   const lv = pm == null ? 0 : lvIdx(pm), v = extra.vText ?? (pm == null ? '–' : Math.round(pm)), lvl = (I[state.lang].lvShort || I.th.lvShort)[lv], e = LV_EMOJI[lv];
   let title;
-  if (kind === 'fire') title = t(extra.fire?.lvl === 2 ? 'fTitleHi' : 'fTitle');
+  if (kind === 'near') title = t('nTitleNear', {km: typeof extra.fire?.near === 'number' ? Math.max(1, Math.round(extra.fire.near)) : extra.fire?.near ?? ''});
+  else if (kind === 'fire') title = t(extra.fire?.lvl === 2 ? 'fTitleHi' : 'fTitle');
   else if (kind === 'spike') title = t('sTitle', {e, v, lvl});
   else if (kind === 'evening') title = pm > thr(pr) || lv >= 3 ? t('eTitle', {v, lvl}) : t('eTitleOk');
   else if (extra.dest) title = t('mTitleTrip', {e, v, lvl, dest: extra.dest});
@@ -3833,11 +4074,12 @@ function openAlert(x) {
   $('#alWhen').textContent = ['maet', when].filter(Boolean).join(' · ');
   const why = [];
   if (rec.kind === 'fire' && fr) why.push(`<span>${esc(t('alWhyFire', {n: fr.n, km: Math.round(fr.near)}))}</span>`);
+  if (rec.kind === 'near' && fr) why.push(`<span>${esc(t('alWhyNear', {n: fr.n, km: Math.max(1, Math.round(fr.near)), dir: fr.dir != null ? dirName(fr.dir) : ''}))}</span><small>${esc(t('alNearNote'))}</small>`);
   if (v != null) why.push(`<span>${esc(t(rec.pm > rec.thr ? 'alWhyOver' : 'alWhyUnder', {v, thr: rec.thr}))}</span><small>${esc(where)}${rec.extra?.leave ? ' · ' + esc(t('alLeave', {time: rec.extra.leave})) : ''}</small>`);
   if (rk) why.push(`<span class="al-risk"><i class="rk ${rk.band}">${rk.sc}</i>${esc(t('alRisk', {band: t({low: 'riskLow', mid: 'riskMid', high: 'riskHigh'}[rk.band]), sc: rk.sc, s: sensitivity(pr).toFixed(1), min: rk.min, mask: pr.mask === 'n95' ? t('alRiskMask') : ''}))}</span>` +
     `<small>${esc(rk.trip ? t('alRiskTrip', {dest: rec.extra?.dest || ''}) : t('alRiskJob'))}</small>`);
   $('#alBody').innerHTML =
-    (v != null ? `<div class="al-hero" style="--c:${LV[lv].c}"><span class="al-num">${v}</span><div><div class="al-unit">PM2.5 µg/m³</div><b>${esc(lvName(lv))}</b></div></div>` :
+    (v != null && rec.kind !== 'near' ? `<div class="al-hero" style="--c:${LV[lv].c}"><span class="al-num">${v}</span><div><div class="al-unit">PM2.5 µg/m³</div><b>${esc(lvName(lv))}</b></div></div>` :
       `<div class="al-hero" style="--c:#FF6A00"><span class="al-num">${FLAME}</span><div><b>${esc(t('alFire'))}</b></div></div>`) +
     `<h2 id="alH">${esc(msg.title)}</h2><div class="al-why">${why.map(x => `<p>${x}</p>`).join('')}</div>` +
     `<p class="ob-lbl">${esc(t('alDo'))}</p><div class="st-group">` +
@@ -3883,11 +4125,16 @@ async function runCheck(manual, kind = 'morning') {
           const b = later.reduce((x, y) => y.e < x.e ? y : x, {t: T0, e: e0});
           if (e0 && b.t !== T0 && (e0 - b.e) / e0 >= 0.05) extra.best = {time: hhmm(new Date(b.t)), p: pct((e0 - b.e) / e0)};
         } else if (bt && !bt.isNow && bt.save >= 0.05) extra.best = {time: hhmm(new Date(bt.t)), p: pct(bt.save)};
-        if (ctx.fire?.lvl >= 1) extra.fire = {lvl: ctx.fire.lvl, n: ctx.fire.n, near: ctx.fire.near, dir: ctx.fire.dir, calm: ctx.fire.calm};
+        if (ctx.fire?.lvl >= 1) extra.fire = {lvl: ctx.fire.lvl, n: ctx.fire.n, near: ctx.fire.near, dir: ctx.fire.dir, calm: ctx.fire.calm, eta: ctx.fire.eta || null};
       }
     }
-    const p = trip?.from || state.gps || (pm == null || kind === 'fire' ? await locate().catch(() => null) : null);
-    if (pm == null) {
+    const p = trip?.from || state.gps || (pm == null || kind === 'fire' || kind === 'near' ? await locate().catch(() => null) : null);
+    if (kind === 'near') { // only fires seen after the last near-fire alert
+      const nf = p ? await nearFires(p).catch(() => null) : null;
+      if (!nf || nf.t <= (state.notify.lastNearT || 0)) { if (manual) toast(t('nearNone')); return; }
+      state.notify.lastNearT = nf.t; persist(); extra.fire = nf;
+    }
+    if (pm == null && kind !== 'near') {
       if (!p) { if (manual) toast(t('noLoc')); return; }
       pm = await pmHere(p);
       if (pm != null && kind !== 'evening') extra.risk = personalRisk(pm, pr);
@@ -3896,7 +4143,8 @@ async function runCheck(manual, kind = 'morning') {
       const fr = p ? await fireAt(p).catch(() => null) : null;
       if (fr?.lvl >= 1) extra.fire = fr;
     }
-    if (kind === 'fire') {
+    if (kind === 'near') { /* checked above */ }
+    else if (kind === 'fire') {
       if (!extra.fire) { if (manual) toast(t('fNone')); return; }
       state.notify.lastF = todayKey(); persist();
     } else {
@@ -3919,7 +4167,7 @@ async function runCheck(manual, kind = 'morning') {
     catch (err) { toast(`${title} — ${sentence} (${err.message}) · ${t('alTap')}`, open); }
   } catch { if (manual) toast(t('routeFail')); }
 }
-if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; window.maetPushTexts = () => writePushTexts(); window.maetPushed = d => openPushed(d); } // ?demo: try alerts from the console
+if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; window.maetPushTexts = () => writePushTexts(); window.maetPushed = d => openPushed(d); window.maetSmoke = p => smokePaths(p); window.maetNear = p => nearFires(p); } // ?demo: try alerts from the console
 const toMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const fromMin = x => { x = ((x % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 setInterval(() => { // fires while the page is open (not needed when Web Push is on: the server sends them)
@@ -3930,6 +4178,7 @@ setInterval(() => { // fires while the page is open (not needed when Web Push is
   const inWin = (from, len) => { const d = ((mins - from) % 1440 + 1440) % 1440; return d < len; };
   if (n.on && hasPlace && workday && inWin(toMin(n.time), 30) && n.last !== today) { n.last = today; persist(); runCheck(false, 'morning'); return; }
   if (n.evening && hasPlace && workday && inWin(toMin(pr.back), 60) && n.lastE !== today) { n.lastE = today; persist(); runCheck(false, 'evening'); return; }
+  if (n.fire && hasPlace && Date.now() - (n.nearAt || 0) > 2 * 60e3) { n.nearAt = Date.now(); runCheck(false, 'near'); return; } // any hour, every 2 min
   if (n.fire && hasPlace && n.lastF !== today && mins >= 6 * 60 && mins <= 21 * 60 && Date.now() - (n.fireAt || 0) > 60 * 60e3) {
     n.fireAt = Date.now(); runCheck(false, 'fire'); return;
   }
