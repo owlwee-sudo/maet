@@ -4375,7 +4375,7 @@ function openSearch(target) {
   q.placeholder = t(searchPhKey(target));
   q.value = ''; $('#qClear').hidden = true;
   setView('search'); emptySuggest();
-  if (document.activeElement !== q) q.focus();
+  if (document.activeElement !== q) q.focus({preventScroll: true});
 }
 function closeSearch() {
   clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
@@ -4473,6 +4473,26 @@ const panel = $('#panel'), scrollEl = $('#scroll');
 // Soft edge under the search bar, only once the list has scrolled (at the top, nothing is hidden under it).
 scrollEl.addEventListener('scroll', () => panel.classList.toggle('scrolled', scrollEl.scrollTop > 1), {passive: true});
 const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max'], fav: ['fit', 'max']};
+// iPhone keyboard: Safari does not shrink innerHeight when the keyboard opens; it shrinks and moves the visual
+// viewport instead, so a bottom-pinned full-height sheet ends up under the keyboard and its top (the search box)
+// is pushed off the screen. While an input in the sheet has focus, fit the sheet into the visible area above it.
+const kb = {open: false};
+function fitKeyboard() {
+  const vv = window.visualViewport; if (!vv || !isPhone()) return;
+  const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && panel.contains(el);
+  const below = window.innerHeight - (vv.offsetTop + vv.height); // keyboard (plus any page pan) under the visible area
+  const open = !!typing && below > 80;
+  if (open) {
+    panel.classList.remove('anim');
+    panel.style.transform = `translateY(${-Math.round(below)}px)`;
+    panel.style.height = Math.round(vv.height - 8) + 'px';
+  }
+  const was = kb.open; kb.open = open;
+  if (was && !open) { panel.style.transform = ''; setSheet(sheet.d, false); }
+}
+window.visualViewport?.addEventListener('resize', fitKeyboard);
+window.visualViewport?.addEventListener('scroll', fitKeyboard);
+document.addEventListener('focusout', () => setTimeout(fitKeyboard, 50));
 const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid', fav: 'fit'};
 function setView(v) {
   if (v !== state.view) maetLog.add('screen', v);
@@ -4886,6 +4906,7 @@ function setSheet(d, anim = true) {
   if (!ds.includes(d)) d = ds.includes('mid') ? 'mid' : ds[0];
   sheet.d = d; sheet.h = detentPx(d);
   panel.classList.toggle('anim', anim); panel.style.height = sheet.h + 'px';
+  if (kb.open) fitKeyboard(); // keyboard up: keep the sheet above it
   // Below full height, a swipe on the list moves the sheet; at full height the list scrolls.
   scrollEl.style.touchAction = d === 'max' ? 'pan-y' : 'none';
 }
