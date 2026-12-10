@@ -222,6 +222,36 @@ button{cursor:pointer}
   background:rgba(0,122,255,.12);color:var(--blue);font-weight:600;font-size:15.5px;cursor:pointer}
 .add-place svg{width:18px;height:18px}
 .del-place{display:block;width:100%;margin-top:14px;border:0;border-radius:999px;padding:11px;background:rgba(255,59,48,.1);color:var(--red);font-weight:600;font-size:15px;cursor:pointer}
+/* personal pins: the places this person goes often */
+.fav-head{display:flex;align-items:baseline;justify-content:space-between}
+.fav-head button{border:0;background:none;padding:6px 4px;margin:-6px 0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer}
+.favs{display:flex;gap:4px;overflow-x:auto;margin:0 -6px;padding:2px 2px 4px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav{position:relative;flex:none;width:72px;border:0;background:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fav i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--kc);color:#fff}
+.fav i svg{width:24px;height:24px}
+.fav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav.add i{background:rgba(0,122,255,.12);color:var(--blue)}
+.favs.edit .fav:not(.add) i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)}
+.favpin{position:relative;width:0;height:0;cursor:pointer}
+.favpin i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:var(--kc);color:#fff;display:grid;place-items:center;box-shadow:0 2px 7px rgba(0,0,0,.3)}
+.favpin i svg{width:16px;height:16px}
+.favpin b{position:absolute;top:18px;left:0;transform:translateX(-50%);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.35;color:#1c1c1e;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
+#favD{margin:max(env(safe-area-inset-top),9vh) auto auto;width:min(360px,calc(100vw - 24px));max-width:none;border:0;border-radius:24px;padding:18px 16px 12px;background:#f2f2f7;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#favD::backdrop{background:rgba(0,0,0,.2);backdrop-filter:none;-webkit-backdrop-filter:none}
+#favD h2{margin:0 0 12px;font-size:18px;text-align:center}
+#favName{box-sizing:border-box;width:100%;height:46px;border:0;border-radius:12px;background:#fff;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.fav-pick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;margin-top:12px}
+.fav-pick button{width:36px;height:36px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink2);cursor:pointer}
+.fav-pick button svg{width:18px;height:18px}
+.fav-pick button.on{background:var(--kc);color:#fff}
+.fav-colors button{width:30px;height:30px;background:var(--kc)}
+.fav-colors button.on{box-shadow:0 0 0 2px #f2f2f7,0 0 0 4px var(--kc)}
+.fav-note{margin:12px 2px 0;font-size:12px;color:var(--muted);text-align:center}
+.fav-save,.fav-del,.fav-cancel{display:block;width:100%;border:0;border-radius:999px;padding:12px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.fav-save{margin-top:12px;background:var(--blue);color:#fff}
+.fav-del{margin-top:8px;background:rgba(255,59,48,.1);color:var(--red)}
+.fav-cancel{margin-top:2px;background:none;color:var(--blue)}
 .suggest li.s-add .s-ic{background:rgba(52,199,89,.16);color:var(--green)}
 .af{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .af-note{padding:10px 12px;border-radius:14px;background:rgba(0,122,255,.09);color:var(--ink2);font-size:13.5px;line-height:1.45}
@@ -511,11 +541,30 @@ input.tgl:checked::after{transform:translateX(20px)}
 @media (min-width:721px){ #settings{inset:auto 0 16px 0;border-radius:22px;height:min(80vh,720px)} }
 
 /* ---------- onboarding (first run): job, days, health -> personal alerts ---------- */
-#onb,#alD{position:fixed;inset:0;margin:auto;width:min(480px,100%);max-width:100%;height:100%;max-height:100dvh;border:0;padding:0;border-radius:0;
+#onb,#alD,#consentD,#docD{position:fixed;inset:0;margin:auto;width:min(480px,100%);max-width:100%;height:100%;max-height:100dvh;border:0;padding:0;border-radius:0;
   background:#f2f2f7;color:var(--ink);display:none;flex-direction:column;overflow:hidden}
-#onb[open],#alD[open]{display:flex;animation:stUp .4s cubic-bezier(.2,.9,.25,1)}
-#onb::backdrop,#alD::backdrop{background:rgba(0,0,0,.35)}
-@media (min-width:521px){ #onb,#alD{height:min(90vh,740px);border-radius:24px} }
+#onb[open],#alD[open],#consentD[open],#docD[open]{display:flex;animation:stUp .4s cubic-bezier(.2,.9,.25,1)}
+#onb::backdrop,#alD::backdrop,#consentD::backdrop,#docD::backdrop{background:rgba(0,0,0,.35)}
+@media (min-width:521px){ #onb,#alD,#consentD,#docD{height:min(90vh,740px);border-radius:24px} }
+.cs-lang{display:flex;gap:2px;margin-left:auto;padding:2px;border-radius:10px;background:rgba(118,118,128,.14)}
+.cs-lang button{border:0;background:none;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.cs-lang button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#consentD .ob-hero{margin:8px 0 6px}
+.cs-agree{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:12px;background:#fff;font-size:15px;line-height:1.45;cursor:pointer}
+.cs-agree input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--accent)}
+.cs-foot{flex-direction:column;gap:8px}
+.cs-foot .ob-next{flex:none}
+.cs-second{border:0;border-radius:14px;padding:13px;background:rgba(0,122,255,.12);color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.cs-second:disabled{opacity:.4}
+.cs-hint{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted);text-align:center}
+.doc h3{margin:18px 0 6px;font-size:16px}
+.doc p,.doc li{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.doc p{margin:6px 0}
+.doc ul{margin:6px 0;padding-left:20px}
+#docBody:focus{outline:none}
+.fb-share span small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
+.fb-peek summary{padding:12px 16px;font-size:16px;cursor:pointer}
+.fb-peek pre{margin:0;padding:0 16px 12px;max-height:220px;overflow:auto;font:11px/1.45 ui-monospace,Menlo,monospace;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .ob-top{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
 .ob-prog{flex:1;height:5px;border-radius:5px;background:rgba(120,120,128,.2);overflow:hidden}
 .ob-prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .3s}
@@ -639,6 +688,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
   #panel[data-view=home] .v-home{display:flex;flex-direction:column}
   .v-home #recents{order:1}
   .v-home #season,.v-home .hint,.v-home .legend,.v-home .about{order:2}
+  .v-home #pinHint{order:0}
   /* about 44px to touch, even where a control looks smaller */
   .xbtn{width:34px;height:34px}
   .icon-btn{width:40px;height:40px}
@@ -683,9 +733,10 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
     <section class="v v-home">
       <div class="status"></div>
       <div class="here" id="here" hidden></div>
+      <div id="favs"></div>
+      <p class="hint" id="pinHint"></p>
       <div class="season" id="season" hidden></div>
       <div id="recents"></div>
-      <p class="hint" id="pinHint"></p>
       <div class="legend">
         <h4 data-t="legendTitle"></h4>
         <div class="lg" id="legend"></div>
@@ -774,6 +825,11 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <div class="st-group" hidden><button type="button" class="st-row st-action" id="pushTest" data-t="pushTest"></button></div>
 
         <div class="st-group">
+          <button type="button" class="st-row" data-doc="privacy"><span data-t="privacyRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-doc="terms"><span data-t="termsRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+        </div>
+
+        <div class="st-group">
           <button type="button" class="st-row" data-go="lang"><span data-t="langRow"></span><span class="st-val" id="vLang"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="traffic"><span data-t="ttTitle"></span><span class="st-val" id="vTT"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
         </div>
@@ -785,6 +841,10 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
       <div class="st-body">
         <div class="st-group"><textarea id="fbText" class="st-area" maxlength="2000" rows="6" data-t-ph="fbPh" data-t-aria="fbRow"></textarea></div>
         <div class="st-group"><div class="st-row"><input id="fbContact" class="st-input" maxlength="200" autocomplete="off" data-t-ph="fbContactPh"></div></div>
+        <div class="st-group">
+          <label class="st-row fb-share"><span><span data-t="fbShare"></span><small data-t="fbShareSub"></small></span><input type="checkbox" class="tgl" id="fbAbout"></label>
+        </div>
+        <div class="st-group"><details class="fb-peek" id="fbPeek"><summary data-t="fbPeek"></summary><pre id="fbPeekBody"></pre></details></div>
         <p class="st-foot" data-t="fbNote"></p>
         <div class="st-group"><button type="button" class="st-row st-action" id="fbSend" data-t="fbSend"></button></div>
         <p class="st-foot" id="fbStatus" role="status"></p>
@@ -876,8 +936,84 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
   <div class="ob-foot"><button type="button" class="ob-next" id="alOk" data-t="alOk"></button></div>
 </dialog>
 
+<dialog id="consentD" aria-labelledby="csH">
+  <div class="ob-top"><div class="cs-lang" id="csLang"><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">English</button></div></div>
+  <div class="ob-body">
+    <div class="ob-hero" id="csArt"></div>
+    <h2 id="csH" data-t="csTitle"></h2>
+    <p class="ob-lead" data-t="csLead"></p>
+    <div class="st-group">
+      <button type="button" class="st-row" data-doc="terms"><span data-t="termsRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+      <button type="button" class="st-row" data-doc="privacy"><span data-t="privacyRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+    </div>
+    <label class="cs-agree"><input type="checkbox" id="csAgree"><span data-t="csAgree"></span></label>
+    <p class="ob-note" data-t="csNote"></p>
+  </div>
+  <div class="ob-foot cs-foot">
+    <button type="button" class="ob-next" id="csGo" disabled></button>
+    <button type="button" class="cs-second" id="csSignIn" data-t="owlweeIn" disabled></button>
+    <p class="cs-hint" id="csHint" data-t="csHint"></p>
+  </div>
+</dialog>
+
+<dialog id="docD" aria-labelledby="docH">
+  <div class="ob-top"><span class="al-when" data-t="docUpdated"></span><button type="button" class="ob-skip" id="docClose" data-t="done"></button></div>
+  <div class="ob-body doc" id="docBody" tabindex="-1"></div>
+</dialog>
+
+<dialog id="favD" aria-labelledby="favT">
+  <h2 id="favT"></h2>
+  <input id="favName" maxlength="40" autocomplete="off" enterkeyhint="done">
+  <div class="fav-pick" id="favIconRow"></div>
+  <div class="fav-pick fav-colors" id="favColorRow"></div>
+  <p class="fav-note" data-t="favNote"></p>
+  <button type="button" class="fav-save" id="favSave" data-t="favSave"></button>
+  <button type="button" class="fav-del" id="favDel" data-t="favRemove"></button>
+  <button type="button" class="fav-cancel" id="favCancel" data-t="cancel"></button>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* App log: errors, failed requests and screen changes. Kept on this phone and sent only with feedback.
+   Starts before the libraries so their load errors are caught. Location, search words, emails and keys are cut out. */
+window.maetLog = (() => {
+  let list = [];
+  try { const a = JSON.parse(localStorage.getItem('maet.log') || '[]'); if (Array.isArray(a)) list = a.slice(-60); } catch {}
+  const clean = s => String(s)
+    .replace(/(https?:\/\/[^\s?#'"()]+)[?#][^\s'"()]*/g, '$1?…')              // query strings: search words, places, keys, codes
+    .replace(/[\w.%+-]+@[\w-]+\.[\w.-]+/g, '<email>')
+    .replace(/[A-Za-z0-9_-]{30,}(\.[A-Za-z0-9_-]+)*/g, '<id>')                  // tokens, account ids, push addresses
+    .replace(/-?\d{1,3}\.\d{3,}/g, '<num>')                                     // coordinates
+    .slice(0, 240);
+  function add(kind, msg) {
+    try {
+      const m = clean(msg), last = list[list.length - 1];
+      if (last && last.k === kind && last.m === m) last.n = (last.n || 1) + 1;
+      else list.push({t: new Date().toISOString().slice(0, 19) + 'Z', k: kind, m});
+      list = list.slice(-60);
+      localStorage.setItem('maet.log', JSON.stringify(list));
+    } catch {}
+  }
+  addEventListener('error', e => {
+    if (e.message) add('error', `${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`);
+    else if (e.target && (e.target.src || e.target.href) && e.target.tagName !== 'IMG') add('load', e.target.src || e.target.href);
+  }, true);
+  addEventListener('unhandledrejection', e => add('promise', e.reason?.name ? `${e.reason.name}: ${e.reason.message}` : e.reason));
+  for (const kind of ['error', 'warn']) {
+    const old = console[kind].bind(console);
+    console[kind] = (...a) => { add(kind, a.map(x => x instanceof Error ? `${x.name}: ${x.message}` : typeof x === 'string' ? x : typeof x).join(' ')); old(...a); };
+  }
+  const real = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : input?.url || String(input);
+    return real(input, init).then(r => { if (!r.ok) add('net', `${r.status} ${url}`); return r; },
+      e => { if (e.name !== 'AbortError') add('net', `${e.name} ${url}`); throw e; });
+  };
+  add('start', location.pathname);
+  return {add, get: () => list.slice()};
+})();
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
@@ -1190,7 +1326,14 @@ th: {
   ssAria: 'กราฟ PM2.5 เฉลี่ยรายสัปดาห์ของกรุงเทพฯ ตลอดปี',
   monthsShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
   searchPh: 'ค้นหาสถานที่', fromPh: 'ค้นหาจุดเริ่มต้น', cancel: 'ยกเลิก', recents: 'ล่าสุด',
-  pinHint: 'กดค้างบนแผนที่เพื่อปักหมุด', pinHintMouse: 'คลิกขวาบนแผนที่เพื่อปักหมุด',
+  pinHint: 'กดค้างบนแผนที่เพื่อปักหมุดของคุณ', pinHintMouse: 'คลิกบนแผนที่ 3 ครั้งเพื่อปักหมุดของคุณ',
+  favs: 'หมุดของฉัน', favEdit: 'แก้ไข', favAdd: 'เพิ่ม', favNew: 'ปักหมุดใหม่', favEditT: 'แก้ไขหมุด', favBtn: 'เก็บเป็นหมุดของฉัน', favNamePh: 'ตั้งชื่อ เช่น บ้าน โรงเรียน',
+  favSave: 'บันทึก', favRemove: 'ลบหมุด', favNote: 'หมุดเก็บไว้ในเครื่องนี้เท่านั้น', favSaved: 'ปักหมุดแล้ว', favRemoved: 'ลบหมุดแล้ว · แตะเพื่อเลิกทำ',
+  favDefault: 'หมุดของฉัน', favFull: 'ปักได้สูงสุด 20 หมุด', favSearchPh: 'ค้นหาที่ที่จะปักหมุด', favColor: 'สี',
+  favIconNames: ['หมุด', 'บ้าน', 'โรงเรียน', 'ที่ทำงาน', 'ร้านอาหาร', 'สวน', 'ที่โปรด', 'ดาว'],
+  csTitle: 'ก่อนเริ่มใช้ maet', csLead: 'อ่านสองข้อนี้ แล้วติ๊กยอมรับเพื่อใช้งาน', termsRow: 'ข้อกำหนดการใช้งาน', privacyRow: 'นโยบายความเป็นส่วนตัว',
+  csAgree: 'ฉันอ่านและยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว', csNote: 'maet ไม่ใช่คำแนะนำทางการแพทย์ · ถ้าอายุไม่ถึง 20 ปี ให้อ่านกับผู้ปกครอง',
+  csGuest: 'ใช้ต่อโดยไม่เข้าสู่ระบบ', csContinue: 'ยอมรับและใช้ต่อ', csHint: 'ไม่บังคับเข้าสู่ระบบ · เข้าสู่ระบบเพื่อซิงค์การตั้งค่าข้ามเครื่อง', docUpdated: 'ปรับปรุงล่าสุด 10 ธันวาคม 2569',
   droppedPin: 'หมุดที่ปักไว้', away: 'ห่าง {d}', dirBtn: 'เส้นทางเดิน', directions: 'เส้นทาง',
   fromLbl: 'จาก', toLbl: 'ถึง', swap: 'สลับจุดเริ่มต้นกับปลายทาง',
   airHere: 'PM2.5 แถวนี้', noAirHere: 'ไม่มีสถานีวัดฝุ่นในระยะ 10 กม. จากจุดนี้',
@@ -1207,7 +1350,8 @@ th: {
   noWeather: 'โหลดข้อมูลลมและพยากรณ์ไม่ได้ คะแนนใช้ค่าสถานีและถนนอย่างเดียว',
   ttTitle: 'จราจรสด (TomTom)', ttNote: 'สมัครฟรีที่ developer.tomtom.com แล้ววางคีย์ที่นี่ คีย์เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub ถ้าไม่มีคีย์ แอปจะประมาณจากช่วงเวลา',
   fbRow: 'ส่งความคิดเห็น', fbPh: 'ชอบอะไร อะไรใช้ไม่ได้ อยากให้เพิ่มอะไร', fbContactPh: 'ช่องทางติดต่อกลับ (ไม่ใส่ก็ได้)', fbSend: 'ส่ง', fbSending: 'กำลังส่ง…', fbThanks: 'ได้รับแล้ว ขอบคุณ!', fbShort: 'พิมพ์อย่างน้อย 3 ตัวอักษร', fbFail: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (ข้อความยังอยู่)',
-  fbNote: 'ไม่ต้องลงชื่อเข้าใช้ เราได้รับเฉพาะข้อความ ช่องทางติดต่อ (ถ้าใส่) และภาษาที่ใช้ ไม่ต้องใส่ข้อมูลสุขภาพ',
+  fbNote: 'ทุกข้อความจะส่งบันทึกทางเทคนิคไปด้วย (ข้อผิดพลาดของแอป เครื่อง เบราว์เซอร์) เพื่อช่วยแก้ปัญหา ไม่มีตำแหน่งหรือคำค้นหา ไม่ต้องลงชื่อเข้าใช้',
+  fbShare: 'ส่งการตั้งค่าส่วนตัวไปด้วย', fbShareSub: 'ไม่บังคับ: ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ วันและเวลาเดินทาง และการแจ้งเตือน', fbPeek: 'ดูสิ่งที่จะส่ง',
   lyBtn: 'ชั้นข้อมูลแผนที่', lyTitle: 'แสดงบนแผนที่', lyDust: 'ค่าฝุ่น PM2.5', lyRail: 'รถไฟฟ้า', lyWind: 'ลม',lyNote: 'เส้นรถไฟลากระหว่างสถานี จึงเป็นแนวโดยประมาณ (OpenStreetMap) · ลมจาก Open-Meteo',
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
   ttErr: 'ทดสอบคีย์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ttNone: 'ยังไม่มีคีย์ ใช้ค่าประมาณจากช่วงเวลา', ttTesting: 'กำลังทดสอบ…',
@@ -1445,7 +1589,14 @@ en: {
   ssAria: 'Chart of typical weekly PM2.5 in Bangkok through the year',
   monthsShort: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
   searchPh: 'Search for a place', fromPh: 'Search for a start', cancel: 'Cancel', recents: 'Recents',
-  pinHint: 'Long-press the map to drop a pin', pinHintMouse: 'Right-click the map to drop a pin',
+  pinHint: 'Hold the map to make your own pin', pinHintMouse: 'Click the map 3 times to make your own pin',
+  favs: 'My pins', favEdit: 'Edit', favAdd: 'Add', favNew: 'New pin', favEditT: 'Edit pin', favBtn: 'Add to my pins', favNamePh: 'Name it, e.g. Home or School',
+  favSave: 'Save', favRemove: 'Remove pin', favNote: 'Pins are saved on this device only.', favSaved: 'Pin saved', favRemoved: 'Pin removed · tap to undo',
+  favDefault: 'My pin', favFull: 'You can keep up to 20 pins.', favSearchPh: 'Search a place to pin', favColor: 'Colour',
+  favIconNames: ['Pin', 'Home', 'School', 'Work', 'Food', 'Park', 'Favourite', 'Star'],
+  csTitle: 'Before you start', csLead: 'Please read these two, then tick the box to use maet.', termsRow: 'Terms of Service', privacyRow: 'Privacy Policy',
+  csAgree: 'I have read and accept the Terms of Service and the Privacy Policy.', csNote: 'maet is not medical advice. If you are under 20, read this with a parent or guardian.',
+  csGuest: 'Continue without signing in', csContinue: 'Accept and continue', csHint: 'Signing in is optional. It syncs your settings across devices.', docUpdated: 'Last updated 10 December 2026',
   droppedPin: 'Dropped Pin', away: '{d} away', dirBtn: 'Walking directions', directions: 'Directions',
   fromLbl: 'From', toLbl: 'To', swap: 'Swap start and destination',
   airHere: 'PM2.5 around here', noAirHere: 'No monitoring station within 10 km of this spot',
@@ -1462,7 +1613,8 @@ en: {
   noWeather: 'Could not load wind and forecast; the score uses stations and roads only',
   ttTitle: 'Live traffic (TomTom)', ttNote: 'Get a free key at developer.tomtom.com and paste it here. It is stored only in this browser, never uploaded to GitHub. Without a key the app estimates traffic from the time of day.',
   fbRow: 'Send feedback', fbPh: 'What do you like? What does not work? What should we add?', fbContactPh: 'How to reach you (optional)', fbSend: 'Send', fbSending: 'Sending…', fbThanks: 'Got it. Thank you!', fbShort: 'Write at least 3 characters.', fbFail: 'Could not send. Try again (your text is still here).',
-  fbNote: 'No sign-in needed. We only get your message, your contact if you add one, and your app language. Please leave out health details.',
+  fbNote: 'Every message also sends a technical log (app errors, device, browser) so we can fix problems. No location or search words. No sign-in needed.',
+  fbShare: 'Also send my personal settings', fbShareSub: 'Optional: age group, health conditions, mask, job, travel days and times, and alerts.', fbPeek: 'See what will be sent',
   lyBtn: 'Map layers', lyTitle: 'Show on map', lyDust: 'PM2.5 stations', lyRail: 'Trains', lyWind: 'Wind',lyNote: 'Train lines are drawn station to station, so they are approximate (OpenStreetMap). Wind: Open-Meteo.',
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
   ttErr: 'Could not test the key. Check the internet and try again', ttNone: 'No key yet — using the time-of-day estimate', ttTesting: 'Testing…',
@@ -2131,7 +2283,9 @@ async function computeTrip(A, B, force) {
 }
 
 /* ================= map ================= */
-const map = L.map('map', {zoomControl: false, maxZoom: 19}).setView([BKK.lat, BKK.lon], 13);
+// Leaflet only turns "hold" into a right-click for iPhone Safari; a home-screen app on iPhone needs it switched on too.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const map = L.map('map', {zoomControl: false, maxZoom: 19, ...(IOS ? {tapHold: true} : {})}).setView([BKK.lat, BKK.lon], 13);
 map.attributionControl.setPrefix(false); // only the map data credits, to keep the line short
 const osmFallback = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
@@ -2587,13 +2741,35 @@ function drawStations() {
       .addTo(stationLayer);
   }
 }
+/* ---- personal pins (this device only; never sent anywhere) ---- */
+const FAV_ICONS = [['pin', '#007AFF'], ['house', '#0E9F8E'], ['school', '#9A7349'], ['case', '#6B7280'], ['food', '#E2700B'], ['tree', '#248A3D'], ['heart', '#DB2777'], ['star', '#8250DF']];
+const FAV_COLORS = ['#007AFF', '#0E9F8E', '#248A3D', '#E2700B', '#E5352B', '#DB2777', '#8250DF', '#9A7349', '#6B7280'];
+function favs() {
+  try {
+    const a = JSON.parse(localStorage.getItem('maet.pins') || '[]');
+    return !Array.isArray(a) ? [] : a.filter(x => x && typeof x.name === 'string' && x.name && isFinite(x.lat) && isFinite(x.lon)).slice(0, 20)
+      .map(x => ({...x, icon: FAV_ICONS.some(i => i[0] === x.icon) ? x.icon : 'pin', color: FAV_COLORS.includes(x.color) ? x.color : FAV_COLORS[0]}));
+  } catch { return []; }
+}
+// a saved pin as a place for the card / trip
+const favPlace = ({fid, icon: _i, color: _c, orig: _o, ...f}) => ({...f, type: 'place', fav: fid});
+function findFav(p) {
+  const list = favs();
+  if (p.fav) return list.find(f => f.fid === p.fav);
+  return list.find(f => p.id && f.id ? f.id === p.id : dist(f, p) < (p.pin ? 8 : 20) && (p.pin || f.orig === p.name || f.name === p.name));
+}
 function drawPins() {
   pinLayer.clearLayers();
   if (state.gps && !nav.on) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
   if (state.view === 'dir' && state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
   const dest = state.view === 'place' ? state.place : ['dir', 'nav'].includes(state.view) && !state.to?.me ? state.to : null;
-  if (dest) L.marker(ll(dest), {zIndexOffset: 700, interactive: false, icon: icon(
+  if (dest && !dest.fav) L.marker(ll(dest), {zIndexOffset: 700, interactive: false, icon: icon(
     '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#FF3B30" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
+  if (!nav.on) for (const f of favs()) {
+    L.marker(ll(f), {zIndexOffset: f.fid === dest?.fav ? 720 : 650, title: f.name, keyboard: false,
+      icon: icon(`<div class="favpin" style="--kc:${f.color}"><i>${svgOf(f.icon)}</i><b>${esc(f.name)}</b></div>`)})
+      .on('click', () => { if (state.view !== 'add') showPlace(favPlace(f)); }).addTo(pinLayer);
+  }
 }
 function runs(r) { // consecutive segments with the same colour level
   const out = [];
@@ -2670,7 +2846,7 @@ function applyLang() {
   $$('input[name=lang]').forEach(x => x.checked = x.value === state.lang);
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   $('#pinHint').textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pinHintMouse' : 'pinHint');
-  if (state.view === 'search') { $('#q').placeholder = t(search.target === 'from' ? 'fromPh' : search.target === 'to' ? 'toPh' : 'searchPh'); renderChips(); }
+  if (state.view === 'search') { $('#q').placeholder = t(searchPhKey(search.target)); renderChips(); }
   if (state.view === 'add') renderAdd();
   openLayers(false); drawRail();
   $('#layersBtn').setAttribute('aria-label', t('lyBtn')); $('#layersBtn').title = t('lyBtn');
@@ -3000,6 +3176,7 @@ const GLYPH = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  heart: '<path d="M12 20.5S3.5 15.5 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.3-8.5 11.3-8.5 11.3z"/>',
 };
 // group colours keep a white glyph at 3:1 contrast or more
 const KC = {transit: '#007AFF', health: '#E5352B', food: '#E2700B', shop: '#DB2777', learn: '#9A7349',
@@ -3285,6 +3462,7 @@ function showSuggest(items, o = {}) {
     if (it.row === 'more') return `<li data-i="${i}" class="s-more"><span class="s-ic">${IC.search}</span><div><div class="s-name">${esc(t('searchMore', {q: it.q}))}</div><div class="s-sub">${esc(t('searchMoreSub'))}</div></div></li>`;
     if (it.row === 'add') return `<li data-i="${i}" class="s-add"><span class="s-ic">${IC.plus}</span><div><div class="s-name">${esc(t('addRow'))}</div><div class="s-sub">${esc(t('addRowSub'))}</div></div></li>`;
     if (it.row === 'me') return `<li data-i="${i}"><span class="s-ic me">${IC.me}</span><div><div class="s-name">${esc(it.name)}</div></div></li>`;
+    if (it.row === 'fav') return `<li data-i="${i}"><span class="s-ic kic" style="--kc:${it.f.color}">${svgOf(it.f.icon)}</span><div><div class="s-name">${esc(it.name)}</div>${it.f.sub ? `<div class="s-sub">${esc(it.f.sub)}</div>` : ''}</div></li>`;
     if (o.recent) {
       const sub = slugOf(it) || it.near ? meta(it, ref) : it.sub ? `<div class="s-sub">${esc(it.sub)}</div>` : '';
       return (i === firstRecent ? `<li class="s-head">${esc(t('recents'))}</li>` : '') +
@@ -3305,10 +3483,11 @@ function showSuggest(items, o = {}) {
   });
   markActive(); fbFill(ul);
 }
-function emptySuggest() { // before typing: "My location" (when editing the trip) and recent places
+function emptySuggest() { // before typing: "My location" (when editing the trip), my pins, and recent places
   if (sug.cat) sug.cat = null;
   renderChips(); clearPins();
   const items = search.target === 'dest' ? [] : [{row: 'me', me: true, name: t('myLoc')}];
+  if (search.target !== 'fav') items.push(...favs().map(f => ({row: 'fav', f, name: f.name, lat: f.lat, lon: f.lon})));
   const list = recents();
   if (!items.length && !list.length) { hideSuggest(); sug.q = ''; return; }
   showSuggest([...items, ...list], {recent: true});
@@ -3432,10 +3611,11 @@ function clearPins() { resultLayer.clearLayers(); }
 function hlPin(i) { $$('.rpin').forEach(el => el.classList.toggle('hl', +el.dataset.i === i)); }
 
 // ---------- open / close / pick ----------
+function searchPhKey(target) { return {from: 'fromPh', to: 'toPh', fav: 'favSearchPh'}[target] || 'searchPh'; }
 function openSearch(target) {
   search.target = target;
   if (state.view !== 'search') search.prev = state.view;
-  q.placeholder = t(target === 'from' ? 'fromPh' : target === 'to' ? 'toPh' : 'searchPh');
+  q.placeholder = t(searchPhKey(target));
   q.value = ''; $('#qClear').hidden = true;
   setView('search'); emptySuggest();
   if (document.activeElement !== q) q.focus();
@@ -3461,6 +3641,9 @@ async function pick(it) {
   clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
   q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
   const tg = search.target;
+  if (tg === 'fav') { // the "+" in my pins: show the spot, then name it
+    const place = toPlace(it); showPlace(place); openFav(place); return;
+  }
   if (it.me) {
     if (tg === 'from') state.from = {type: 'gps'};
     else {
@@ -3469,8 +3652,8 @@ async function pick(it) {
     }
     setView('dir'); route(); return;
   }
-  const place = toPlace(it);
-  addRecent(place);
+  const place = it.row === 'fav' ? favPlace(it.f) : toPlace(it);
+  if (!place.fav) addRecent(place);
   if (tg === 'dest') { showPlace(place); return; }
   if (tg === 'from') state.from = place; else { state.to = place; state.place = place; }
   setView('dir'); route();
@@ -3533,6 +3716,7 @@ const panel = $('#panel'), scrollEl = $('#scroll');
 const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max']};
 const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid'};
 function setView(v) {
+  if (v !== state.view) maetLog.add('screen', v);
   state.view = v; panel.dataset.view = v;
   if (v !== 'add') addLayer.clearLayers();
   document.body.classList.toggle('nav', v === 'nav');
@@ -3550,7 +3734,7 @@ function renderView() {
   else if (v === 'nav') renderNav(true);
   else if (v === 'add') renderAdd();
   else $('#vh').innerHTML = '';
-  if (v === 'home') { renderHere(); renderRecents(); renderSeason(); }
+  if (v === 'home') { renderHere(); renderFavs(); renderRecents(); renderSeason(); }
 }
 function goHome() {
   routeSeq++;
@@ -3584,9 +3768,12 @@ function renderPlace() {
       (fr?.lvl ? `<div class="o-fire${fr.lvl === 2 ? ' hi' : ''}">${FLAME}<div>${esc(fireText(fr))}</div></div>` : '') +
       `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p>${tipsHTML(v > thr() ? Math.max(i, 2) : i)}</div>`;
   }
+  const mine = findFav(p);
   $('#place').innerHTML = placePhoto(p) + `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>` +
-    (p.pin ? `<button class="add-place" id="pinAdd" type="button">${IC.plus}${esc(t('addAsPlace'))}</button>` : '') + placeInfo(p) + air;
+    `<button class="add-place" id="favBtn" type="button">${svgOf(mine?.icon || 'pin')}${esc(t(mine ? 'favEditT' : 'favBtn'))}</button>` +
+    (p.pin && !mine ? `<button class="add-place" id="pinAdd" type="button">${IC.plus}${esc(t('addAsPlace'))}</button>` : '') + placeInfo(p) + air;
   fbFill($('#place'));
+  $('#favBtn').onclick = () => openFav(state.place);
   if ($('#pinAdd')) $('#pinAdd').onclick = () => openAdd({lat: p.lat, lon: p.lon, target: 'dest'});
   if (p.info?.user && p.id && loadAuth()) loadMine().then(ids => {
     if (state.place !== p || state.view !== 'place' || !ids.has(p.id) || $('#delBtn')) return;
@@ -3774,21 +3961,123 @@ async function swapTrip() {
   route();
 }
 
-/* ---- dropped pin: long-press (or right-click) the map ---- */
+/* ---- dropped pin: hold the map (phone) or click it 3 times (computer) to make your own pin; right-click only looks ---- */
 const PHOTON_REV = 'https://photon.komoot.io/reverse';
-map.on('contextmenu', e => { if (!nav.on) dropPin({lat: e.latlng.lat, lon: e.latlng.lng}); });
+map.on('contextmenu', e => {
+  if (nav.on) return;
+  const type = e.originalEvent.pointerType, touch = type ? type !== 'mouse' : matchMedia('(pointer: coarse)').matches;
+  dropPin({lat: e.latlng.lat, lon: e.latlng.lng}, touch && state.view !== 'add');
+});
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  // A double-click still zooms, after a short wait to see whether a third click follows.
+  let zoomT = 0;
+  map.doubleClickZoom.disable();
+  map.on('dblclick', e => { clearTimeout(zoomT); zoomT = setTimeout(() => map.setZoomAround(e.containerPoint, map.getZoom() + (e.originalEvent.shiftKey ? -1 : 1)), 320); });
+  map.on('click', e => {
+    if (e.originalEvent.detail !== 3 || nav.on || state.view === 'add') return;
+    clearTimeout(zoomT); dropPin({lat: e.latlng.lat, lon: e.latlng.lng}, true);
+  });
+}
 map.on('moveend', () => { if (state.view === 'home' && !state.gps) renderSeason(); }); // season card only near Bangkok
-async function dropPin(p) {
+async function dropPin(p, mine) {
   const place = {type: 'place', name: t('droppedPin'), sub: `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`, lat: p.lat, lon: p.lon, pin: true};
   showPlace(place);
+  if (mine) openFav(state.place);
   try {
     const d = await getJSON(`${PHOTON_REV}?lat=${p.lat.toFixed(5)}&lon=${p.lon.toFixed(5)}&lang=${state.lang === 'en' ? 'en' : 'default'}`, 10000);
     const f = d.features?.[0]?.properties;
-    if (!f || state.place !== place) return;
+    if (!f) return;
     place.sub = [f.name, f.street, f.district, f.city || f.county].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || place.sub;
-    if (state.view === 'place') renderPlace();
+    if (place.favId) { saveFavs(favs().map(x => x.fid === place.favId ? {...x, sub: place.sub} : x)); return; } // saved before the address arrived
+    if (state.place === place && state.view === 'place') renderPlace();
   } catch {}
 }
+
+/* ---- my pins: the row on the home sheet and the small editor ---- */
+let favEdit = false;
+function renderFavs() {
+  const list = favs(); if (!list.length) favEdit = false;
+  $('#favs').innerHTML = `<div class="sec-title fav-head"><span>${esc(t('favs'))}</span>${list.length ? `<button type="button" id="favEditBtn">${esc(t(favEdit ? 'done' : 'favEdit'))}</button>` : ''}</div>` +
+    `<div class="favs${favEdit ? ' edit' : ''}">${list.map((f, i) => `<button type="button" class="fav" data-i="${i}" style="--kc:${f.color}"><i>${svgOf(f.icon)}</i><span>${esc(f.name)}</span></button>`).join('')}` +
+    `<button type="button" class="fav add" id="favAdd"><i>${IC.plus}</i><span>${esc(t('favAdd'))}</span></button></div>`;
+}
+function saveFavs(list) {
+  try { localStorage.setItem('maet.pins', JSON.stringify(list)); } catch {}
+  renderFavs(); drawPins();
+}
+$('#favs').addEventListener('click', e => {
+  if (sheet.justDragged) return;
+  if (e.target.closest('#favEditBtn')) { favEdit = !favEdit; renderFavs(); return; }
+  if (e.target.closest('#favAdd')) { openSearch('fav'); return; }
+  const b = e.target.closest('.fav'), f = b && favs()[+b.dataset.i];
+  if (!f) return;
+  const p = favPlace(f);
+  if (favEdit) { openFav(p); return; }
+  // one tap: straight to the walking routes there
+  routeSeq++;
+  state.place = p; state.to = p; state.routes = []; state.trip = null; state.from = {type: 'gps'};
+  setView('dir'); route();
+});
+
+const favD = $('#favD'), fe = {};
+function openFav(p) {
+  const f = findFav(p), kind = {school: 'school', university: 'school', restaurant: 'food', cafe: 'food', park: 'tree'}[p.kind];
+  Object.assign(fe, {p, f, icon: f?.icon || kind || 'pin'});
+  fe.color = f?.color || FAV_ICONS.find(i => i[0] === fe.icon)[1];
+  fe.picked = !!f;
+  $('#favName').value = f ? f.name : p.pin ? '' : String(p.name || '').slice(0, 40);
+  $('#favName').placeholder = t('favNamePh');
+  $('#favT').textContent = t(f ? 'favEditT' : 'favNew');
+  $('#favDel').hidden = !f;
+  renderFavPick();
+  if (!favD.open) favD.showModal();
+  // on a computer, start typing at once; on a phone, don't push the keyboard up unasked
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#favName').focus(); else document.activeElement?.blur();
+}
+function renderFavPick() {
+  const names = I[state.lang].favIconNames;
+  $('#favIconRow').innerHTML = FAV_ICONS.map(([g], i) => `<button type="button" data-icon="${g}" class="${fe.icon === g ? 'on' : ''}" style="--kc:${fe.color}" aria-label="${esc(names[i])}" aria-pressed="${fe.icon === g}">${svgOf(g)}</button>`).join('');
+  $('#favColorRow').innerHTML = FAV_COLORS.map((c, i) => `<button type="button" data-color="${c}" class="${fe.color === c ? 'on' : ''}" style="--kc:${c}" aria-label="${esc(t('favColor'))} ${i + 1}" aria-pressed="${fe.color === c}"></button>`).join('');
+}
+$('#favIconRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-icon]'); if (!b) return;
+  fe.icon = b.dataset.icon;
+  if (!fe.picked) fe.color = FAV_ICONS.find(i => i[0] === fe.icon)[1];
+  renderFavPick();
+});
+$('#favColorRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-color]'); if (!b) return;
+  fe.color = b.dataset.color; fe.picked = true; renderFavPick();
+});
+function saveFav() {
+  const list = favs(), src = fe.p;
+  if (!fe.f && list.length >= 20) { favD.close(); toast(t('favFull')); return; }
+  const name = $('#favName').value.trim().slice(0, 40) || (fe.icon === 'pin' ? t('favDefault') : I[state.lang].favIconNames[FAV_ICONS.findIndex(i => i[0] === fe.icon)]);
+  let rec = fe.f;
+  if (!rec) {
+    rec = {fid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: +(+src.lat).toFixed(6), lon: +(+src.lon).toFixed(6), sub: src.sub || '', orig: src.pin ? '' : src.name};
+    for (const k of ['id', 'kind', 'key', 'val', 'area', 'near', 'info']) if (src[k]) rec[k] = src[k];
+    if (src.pin) src.favId = rec.fid;
+  }
+  rec = {...rec, name, icon: fe.icon, color: fe.color};
+  saveFavs(fe.f ? list.map(x => x.fid === rec.fid ? rec : x) : [...list, rec]);
+  favD.close();
+  if (state.view === 'place' && state.place === src) { state.place = favPlace(rec); renderPlace(); drawPins(); }
+  toast(t('favSaved'));
+}
+function removeFav() {
+  const f = fe.f; if (!f) return;
+  saveFavs(favs().filter(x => x.fid !== f.fid));
+  favD.close();
+  if (state.view === 'place' && state.place && (state.place.fav === f.fid || state.place === fe.p)) {
+    const {fav: _gone, ...rest} = state.place; state.place = rest; renderPlace(); drawPins();
+  }
+  toast(t('favRemoved'), () => { saveFavs([...favs(), f]); if (state.view === 'place') renderPlace(); });
+}
+$('#favSave').onclick = saveFav;
+$('#favDel').onclick = removeFav;
+$('#favCancel').onclick = () => favD.close();
+$('#favName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveFav(); } });
 
 /* ---- location button: find me, or (while walking) follow me again ---- */
 async function onLocBtn() {
@@ -3854,8 +4143,16 @@ function dragEnd() {
   else if (drag.v > 0.4) { let j = 0; hs.forEach((x, k) => { if (x < h - 4) j = k; }); i = j; }          // flick down
   setSheet(ds[i]);
 }
-panel.addEventListener('touchstart', e => { if (e.touches.length === 1) dragStart(e.touches[0].clientY, !!e.target.closest('#grab, #sheetTop')); }, {passive: true});
-panel.addEventListener('touchmove', e => { if (drag.on) dragMove(e.touches[0].clientY, e); }, {passive: false});
+let sideways = null; // a sideways swipe on a row of pins or filters scrolls the row, not the sheet
+panel.addEventListener('touchstart', e => {
+  const t0 = e.touches[0];
+  sideways = e.target.closest('.favs, .fchips') ? {x: t0.clientX, y: t0.clientY} : null;
+  if (e.touches.length === 1) dragStart(t0.clientY, !!e.target.closest('#grab, #sheetTop'));
+}, {passive: true});
+panel.addEventListener('touchmove', e => {
+  if (sideways && drag.on && !drag.moved && Math.abs(e.touches[0].clientX - sideways.x) > Math.abs(e.touches[0].clientY - sideways.y)) drag.on = false;
+  if (drag.on) dragMove(e.touches[0].clientY, e);
+}, {passive: false});
 panel.addEventListener('touchend', dragEnd);
 panel.addEventListener('touchcancel', dragEnd);
 $('#grab').addEventListener('mousedown', e => dragStart(e.clientY, true));
@@ -4818,7 +5115,33 @@ const SB_URL = 'https://etjrrshffpkjsxppbhpj.supabase.co';
 const SB_KEY = 'sb_publishable_aUZZESVRasOTkjpwGG02kw_vdnf-E2Q';
 const OWLWEE_AUTH = 'https://owlwee.co/account/authorize/';
 const AUTH_EXCHANGE = `${SB_URL}/functions/v1/auth-owlwee`;
-/* feedback: no sign-in; the database only lets the app add a message (send_feedback), never read them */
+/* feedback: no sign-in; the database only lets the app add a message (send_feedback), never read them.
+   Every message carries the technical log. Personal settings go only when the switch is on for that message. */
+async function diagnostics() {
+  const perm = async name => { try { return (await navigator.permissions.query({name})).state; } catch { return 'unknown'; } };
+  const d = {
+    app: TERMS_V, browser: navigator.userAgent.slice(0, 300), screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}`,
+    installed: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, online: navigator.onLine,
+    location: await perm('geolocation'), notifications: window.Notification?.permission || 'unsupported',
+    offlineWorker: !!navigator.serviceWorker?.controller, signedIn: !!loadAuth(), stations: liveStations().length,
+    log: maetLog.get(),
+  };
+  while (d.log.length && new Blob([JSON.stringify(d)]).size > 30000) d.log.shift(); // the database takes at most 40 kB
+  return d;
+}
+function aboutMe() { // settings only: no places, no pins, no trip
+  const pr = state.profile, n = state.notify;
+  return {age: pr.age, health: pr.cond || [], mask: pr.mask, job: pr.job, travel: comList(pr), days: pr.days || [], leave: pr.leave, back: pr.back,
+    warningMode: state.thrMode, warnAt: thr(), voice: state.voice,
+    alerts: {morning: !!n.on, time: n.time, evening: !!n.evening, spike: !!n.spike, fire: !!n.fire, onlyHigh: !!n.onlyHigh}};
+}
+async function renderPeek() {
+  if (!$('#fbPeek').open) return;
+  const d = await diagnostics();
+  $('#fbPeekBody').textContent = JSON.stringify($('#fbAbout').checked ? {...d, mySettings: aboutMe()} : d, null, 1);
+}
+$('#fbPeek').addEventListener('toggle', renderPeek);
+$('#fbAbout').onchange = renderPeek;
 $('#fbText').oninput = () => { $('#fbStatus').textContent = ''; };
 $('#fbSend').onclick = async () => {
   const btn = $('#fbSend'), st = $('#fbStatus'), msg = $('#fbText').value.trim();
@@ -4826,9 +5149,10 @@ $('#fbSend').onclick = async () => {
   btn.disabled = true; st.textContent = t('fbSending');
   try {
     const r = await fetch(`${SB_URL}/rest/v1/rpc/send_feedback`, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'},
-      body: JSON.stringify({p_message: msg, p_contact: $('#fbContact').value.trim(), p_lang: state.lang})});
+      body: JSON.stringify({p_message: msg, p_contact: $('#fbContact').value.trim(), p_lang: state.lang,
+        p_diagnostics: await diagnostics(), p_about: $('#fbAbout').checked ? aboutMe() : null})});
     if (!r.ok) throw new Error(r.status);
-    $('#fbText').value = ''; $('#fbContact').value = '';
+    $('#fbText').value = ''; $('#fbContact').value = ''; $('#fbAbout').checked = false; renderPeek();
     st.textContent = t('fbThanks');
   } catch { st.textContent = t('fbFail'); }
   btn.disabled = false;
@@ -5026,12 +5350,121 @@ async function handleOwlweeCallback() {
 if ($('#owlweeSignIn')) $('#owlweeSignIn').onclick = startOwlweeLogin;
 if ($('#owlweeSignOut')) $('#owlweeSignOut').onclick = signOutOwlwee;
 
+/* ================= consent: Terms + Privacy before using maet; signing in stays optional ================= */
+// Change TERMS_V when the texts change in a way people should accept again.
+const TERMS_V = '2026-12-10';
+const consentD = $('#consentD'), docD = $('#docD');
+let agreed = false, consentDone = null;
+function consented() { try { return agreed || JSON.parse(localStorage.getItem('maet.consent') || 'null')?.v === TERMS_V; } catch { return agreed; } }
+function renderConsent() {
+  const ok = $('#csAgree').checked, signed = !!loadAuth();
+  $$('#csLang button').forEach(b => b.classList.toggle('on', b.dataset.lang === state.lang));
+  $('#csGo').textContent = t(signed ? 'csContinue' : 'csGuest');
+  $('#csGo').disabled = !ok;
+  $('#csSignIn').disabled = !ok;
+  $('#csSignIn').hidden = $('#csHint').hidden = signed;
+}
+function askConsent() {
+  return new Promise(done => {
+    consentDone = done;
+    $('#csArt').innerHTML = art('wind', 72);
+    renderConsent();
+    consentD.showModal();
+  });
+}
+function accept() {
+  agreed = true;
+  try { localStorage.setItem('maet.consent', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); } catch {}
+}
+$('#csAgree').onchange = renderConsent;
+$('#csGo').onclick = () => { if (!$('#csAgree').checked) return; accept(); consentD.close(); consentDone?.(); };
+$('#csSignIn').onclick = () => { if (!$('#csAgree').checked) return; accept(); startOwlweeLogin(); };
+consentD.addEventListener('cancel', e => e.preventDefault());
+consentD.addEventListener('close', () => { if (!consented()) consentD.showModal(); }); // Esc cannot skip it
+$('#csLang').onclick = e => {
+  const lang = e.target.closest('[data-lang]')?.dataset.lang; if (!lang) return;
+  state.lang = lang; saveLocal(); applyLang(); renderSettings(); renderConsent(); // saved on this phone only until they accept
+};
+
+const DOCS = {
+  th: {
+    terms: `<p>เมื่อใช้ maet แปลว่าคุณยอมรับข้อกำหนดเหล่านี้</p>
+<h3>maet คืออะไร</h3><p>โครงงานนักเรียนของทีม Anemo ใช้ฟรี แสดงเส้นทางเดินพร้อมสีตามค่า PM2.5 เพื่อช่วยเลือกทางที่ฝุ่นน้อยกว่า</p>
+<h3>ไม่ใช่คำแนะนำทางการแพทย์</h3><p>maet ไม่ใช่คำแนะนำทางการแพทย์ และใช้แทนแพทย์ไม่ได้ ถ้ารู้สึกไม่สบายให้ขอความช่วยเหลือ เหตุฉุกเฉินโทร 1669</p>
+<h3>ตัวเลขเป็นค่าประมาณ</h3><p>ค่าฝุ่นระหว่างสถานี เส้นทาง ลม และข้อมูลไฟ อาจช้า ขาดหาย หรือผิดได้ อย่าใช้ตัดสินเรื่องความปลอดภัยเพียงอย่างเดียว</p>
+<h3>เดินอย่างปลอดภัย</h3><p>ทำตามกฎจราจรและมองรอบตัว เส้นทางที่แสดงอาจไม่ปลอดภัยหรือผ่านไม่ได้</p>
+<h3>สิ่งที่คุณเพิ่ม</h3><p>สถานที่ที่คุณเพิ่มทุกคนจะเห็น เพิ่มเฉพาะที่ที่มีจริง ห้ามใส่ข้อมูลส่วนตัวของใคร คำหยาบ หรือข้อมูลเท็จ เราอาจลบรายการได้</p>
+<h3>ใช้อย่างเป็นธรรม</h3><p>ห้ามสแปม โจมตี หรือทำให้ระบบทำงานหนักเกินไป</p>
+<h3>อายุ</h3><p>ถ้าอายุไม่ถึง 20 ปี ให้อ่านข้อกำหนดนี้กับผู้ปกครอง</p>
+<h3>ไม่มีการรับประกัน</h3><p>maet ให้ใช้ตามสภาพที่เป็น อาจเปลี่ยนหรือหยุดให้บริการได้ เท่าที่กฎหมายอนุญาต เราไม่รับผิดชอบความเสียหายจากการใช้งาน</p>
+<h3>การเปลี่ยนแปลงและการติดต่อ</h3><p>ถ้าข้อกำหนดเปลี่ยน เราจะขอให้ยอมรับใหม่ ติดต่อเราได้ที่ การตั้งค่า → ส่งความคิดเห็น</p>
+<p>ข้อมูล: PM2.5 จาก Air4Thai (กรมควบคุมมลพิษ) · แผนที่ © ผู้ร่วมจัดทำ OpenStreetMap · จุดไฟจาก NASA FIRMS · สภาพอากาศจาก Open-Meteo</p>`,
+    privacy: `<p><b>สรุปสั้น ๆ:</b> ไม่มีโฆษณา ไม่ติดตามคุณ สิ่งที่คุณตั้งค่าส่วนใหญ่อยู่ในเครื่องของคุณ maet ทำโดยทีม Anemo ซึ่งเป็นทีมนักเรียน</p>
+<h3>เก็บไว้ในเครื่องของคุณ</h3><ul><li>การตั้งค่า ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ และเวลาในแต่ละวัน</li><li>หมุดของคุณและที่ค้นหาล่าสุด</li><li>บันทึกข้อผิดพลาดของแอปแบบสั้น ๆ</li></ul>
+<h3>ส่งไปยังบริการอื่นเพื่อให้แอปทำงาน</h3><ul>
+<li><b>เส้นทาง:</b> จุดเริ่มและปลายทางส่งไปที่เซิร์ฟเวอร์คำนวณเส้นทางของ OpenStreetMap (routing.openstreetmap.de)</li>
+<li><b>ค้นหา:</b> คำที่พิมพ์และบริเวณคร่าว ๆ ส่งไปที่ฐานข้อมูลของเรา และบริการค้นหาของ OpenStreetMap (Photon, Nominatim)</li>
+<li><b>จุดที่ปักบนแผนที่:</b> ตำแหน่งส่งไปที่ Photon เพื่อหาที่อยู่</li>
+<li><b>ลมและพยากรณ์:</b> พิกัดส่งไปที่ Open-Meteo</li>
+<li><b>แผนที่และรูป:</b> โหลดจาก OpenFreeMap, OpenStreetMap, Wikimedia และ Facebook ซึ่งจะเห็นที่อยู่อินเทอร์เน็ต (IP) และสิ่งที่คุณโหลด</li>
+<li><b>การจราจร:</b> เฉพาะเมื่อคุณใส่คีย์ TomTom เอง จุดบนเส้นทางจะส่งไปที่ TomTom</li>
+<li>ตัวแอปอยู่บน Cloudflare ส่วนโค้ดและฟอนต์โหลดจาก unpkg และ Google Fonts</li></ul>
+<h3>ถ้าเปิดการแจ้งเตือน</h3><p>เซิร์ฟเวอร์ของเราเก็บที่อยู่สำหรับส่งแจ้งเตือนของเครื่อง ตำแหน่งแบบปัดเศษ (ประมาณ 1 กม.) วันและเวลา ระดับเตือน และชนิดการเตือนที่เปิดไว้ ไม่ส่งโรคประจำตัว ข้อมูลจะถูกลบเมื่อคุณปิดการแจ้งเตือน หรือไม่เปิด maet เกิน 60 วัน</p>
+<h3>ถ้าเข้าสู่ระบบ (ไม่บังคับ)</h3><p>เราได้อีเมลและรหัสบัญชี owlwee ของคุณ และเก็บภาษา ระดับเตือน และการตั้งค่าแจ้งเตือนเพื่อซิงค์ข้ามเครื่อง ข้อมูลสุขภาพ ตารางเวลา และเส้นทางที่บันทึกไว้ จะเก็บเฉพาะเมื่อคุณเปิดสวิตช์ในหัวข้อ “เกี่ยวกับคุณ” หมุดและที่ค้นหาล่าสุดไม่ถูกซิงค์</p>
+<h3>ถ้าเพิ่มสถานที่</h3><p>ทุกคนจะเห็นสถานที่นั้น (ชื่อ ประเภท ตำแหน่ง และรายละเอียดที่คุณกรอก) แต่จะไม่เปิดเผยว่าใครเป็นคนเพิ่ม</p>
+<h3>ถ้าส่งความคิดเห็น</h3><p>เราได้ข้อความ ช่องทางติดต่อ (ถ้าใส่) ภาษา และบันทึกทางเทคนิค ได้แก่ ข้อผิดพลาดของแอป ชนิดเครื่องและเบราว์เซอร์ ขนาดหน้าจอ และสิทธิ์ที่เปิดอยู่ เราตัดพิกัด คำค้นหา อีเมล และรหัสเข้าระบบออกจากบันทึกก่อนส่ง การตั้งค่าของคุณ (รวมข้อมูลสุขภาพ) จะส่งเฉพาะเมื่อคุณเปิดสวิตช์สำหรับข้อความนั้น</p>
+<h3>เก็บที่ไหน นานแค่ไหน</h3><p>ฐานข้อมูลของเราอยู่บน Supabase เซิร์ฟเวอร์ในประเทศญี่ปุ่น ข้อมูลบัญชีและความคิดเห็นจะอยู่จนกว่าเราจะลบ เราไม่ขายข้อมูลของคุณ</p>
+<h3>สิ่งที่คุณเลือกได้</h3><ul><li>ไม่ให้สิทธิ์ตำแหน่งก็ได้ ยังค้นหาและเลือกจุดเริ่มต้นเองได้</li><li>ปิดการแจ้งเตือนหรือออกจากระบบได้ในการตั้งค่า</li><li>ล้างข้อมูลเว็บไซต์นี้ในเบราว์เซอร์เพื่อลบข้อมูลในเครื่อง</li><li>ถ้าอยากดู แก้ไข หรือลบข้อมูลที่เรามี ใช้ การตั้งค่า → ส่งความคิดเห็น แล้วบอกวิธีติดต่อกลับ</li></ul>`,
+  },
+  en: {
+    terms: `<p>By using maet you agree to these terms.</p>
+<h3>What maet is</h3><p>A free student project by Team Anemo. It colours walking routes by PM2.5 to help you choose a less dusty way.</p>
+<h3>Not medical advice</h3><p>maet is not medical advice and does not replace a doctor. If you feel unwell, get help. In an emergency in Thailand, call 1669.</p>
+<h3>Numbers are estimates</h3><p>Dust values between stations, routes, wind and fire data can be late, missing or wrong. Do not rely on them alone for safety decisions.</p>
+<h3>Walk safely</h3><p>Follow traffic rules and look around you. A route shown here may not be safe or open.</p>
+<h3>What you add</h3><p>Places you add are public. Add only real places. Do not add anyone's private information, rude words or false details. We may remove entries.</p>
+<h3>Fair use</h3><p>Do not spam, attack or overload the service.</p>
+<h3>Age</h3><p>If you are under 20, read these terms with a parent or guardian.</p>
+<h3>No warranty</h3><p>maet is provided as is. It may change or stop. As far as the law allows, we are not responsible for loss from using it.</p>
+<h3>Changes and contact</h3><p>If these terms change, we will ask you to accept them again. Contact us with Settings → Send feedback.</p>
+<p>Data: PM2.5 from Air4Thai (Pollution Control Department) · map © OpenStreetMap contributors · fire spots from NASA FIRMS · weather from Open-Meteo.</p>`,
+    privacy: `<p><b>In short:</b> no ads and no tracking. Most of what you set stays on your phone. maet is made by Team Anemo, a student team.</p>
+<h3>Stays on your phone</h3><ul><li>Your settings, age group, health conditions, mask, job and daily times</li><li>Your pins and recent places</li><li>A short log of app errors</li></ul>
+<h3>Sent to services so maet can work</h3><ul>
+<li><b>Routes:</b> your start and destination go to the OpenStreetMap routing server (routing.openstreetmap.de).</li>
+<li><b>Search:</b> what you type and your rough area go to our database and to OpenStreetMap search services (Photon, Nominatim).</li>
+<li><b>Spots you pin:</b> the position goes to Photon to find its address.</li>
+<li><b>Wind and forecasts:</b> coordinates go to Open-Meteo.</li>
+<li><b>Map and photos:</b> they load from OpenFreeMap, OpenStreetMap, Wikimedia and Facebook, which see your internet address and what you load.</li>
+<li><b>Traffic:</b> only if you add your own TomTom key, points on your route go to TomTom.</li>
+<li>The app is hosted by Cloudflare, and its code and fonts load from unpkg and Google Fonts.</li></ul>
+<h3>If you turn on alerts</h3><p>Our server keeps your phone's notification address, your location rounded to about 1 km, your days and times, your warning level and which alerts are on. Your health conditions are not sent. This is deleted when you turn alerts off, or after 60 days without opening maet.</p>
+<h3>If you sign in (optional)</h3><p>We get your owlwee account email and ID, and keep your language, warning level and alert settings so they sync across devices. Health information, your schedule and your saved trip are kept only if you switch that on under “About you”. Pins and recent places are never synced.</p>
+<h3>If you add a place</h3><p>Everyone can see the place (name, type, position and any details you enter). Who added it is not shown.</p>
+<h3>If you send feedback</h3><p>We get your message, your contact if you add one, your app language, and a technical log: app errors, device and browser type, screen size and which permissions are on. We cut coordinates, search words, emails and sign-in codes out of the log first. Your settings (including health information) are sent only if you switch that on for that message.</p>
+<h3>Where it is kept, and how long</h3><p>Our database runs on Supabase, on servers in Japan. Account data and feedback stay until we delete them. We do not sell your data.</p>
+<h3>Your choices</h3><ul><li>You can refuse location: you can still search and choose a start point.</li><li>Turn alerts off, or sign out, in Settings.</li><li>Clear this site's data in your browser to erase what is on your phone.</li><li>To see, correct or delete what we hold about you, use Settings → Send feedback and tell us how to reach you.</li></ul>`,
+  },
+};
+function openDoc(name) {
+  $('#docBody').innerHTML = `<h2 id="docH">${esc(t(name === 'privacy' ? 'privacyRow' : 'termsRow'))}</h2>${DOCS[state.lang][name]}`;
+  if (!docD.open) docD.showModal();
+  $('#docBody').scrollTop = 0; $('#docBody').focus({preventScroll: true});
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (b) openDoc(b.dataset.doc); });
+$('#docClose').onclick = () => docD.close();
+// maet.owlwee.co/#privacy and /#terms open the texts directly
+const docFromHash = () => { const n = location.hash.slice(1); if (n === 'privacy' || n === 'terms') openDoc(n); };
+addEventListener('hashchange', docFromHash);
+
 /* ================= start ================= */
 $$('input[name=lang]').forEach(x => x.addEventListener('change', () => { state.lang = x.value; persist(); applyLang(); renderSettings(); }));
 applyLang();
 setView('home');
 refreshAll(false);
-handleOwlweeCallback().then(async () => {
+const agreement = !DEMO && !consented() ? askConsent() : Promise.resolve();
+docFromHash();
+agreement.then(handleOwlweeCallback).then(async () => {
   if (loadAuth()) await syncFromCloud();
   resumeAdd();
   const pushed = new URLSearchParams(location.search).get('push');
