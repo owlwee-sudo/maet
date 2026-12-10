@@ -11,11 +11,13 @@ async function textFor(d) {
   try { const r = await caches.match(new URL('push-texts.json', self.registration.scope).href); if (r) tx = await r.json(); } catch {}
   const pm = typeof d.pm === 'number' ? d.pm : null;
   let tpl = null;
-  if (tx && d.k === 'fire') tpl = tx.kinds.fire[d.f && d.f.lvl === 2 ? 1 : 0];
+  if (tx && d.k === 'near') tpl = tx.kinds.near && tx.kinds.near[0];
+  else if (tx && d.k === 'fire') tpl = tx.kinds.fire[d.f && d.f.lvl === 2 ? 1 : 0];
   else if (tx && tx.kinds[d.k] && pm != null) tpl = tx.kinds[d.k][lvIdx(pm)];
-  if (!tpl) return {title: `maet · PM2.5 ${pm == null ? '–' : Math.round(pm)}`, body: 'แตะเพื่อดูรายละเอียด / Tap for details'};
+  if (!tpl) return {title: d.k === 'near' ? '🔥 maet' : `maet · PM2.5 ${pm == null ? '–' : Math.round(pm)}`, body: 'แตะเพื่อดูรายละเอียด / Tap for details'};
   const f = d.f || {}, dir = f.dir != null && tx.dirs ? tx.dirs[Math.round(f.dir / 45) % 8] : '';
-  const fill = s => s.replace(/\{v\}/g, pm == null ? '–' : Math.round(pm)).replace(/\{n\}/g, f.n ?? '').replace(/\{km\}/g, f.near ?? '').replace(/\{dir\}/g, dir);
+  const time = f.t ? new Date(f.t).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}) : '';
+  const fill = s => s.replace(/\{v\}/g, pm == null ? '–' : Math.round(pm)).replace(/\{n\}/g, f.n ?? '').replace(/\{km\}/g, f.near ?? '').replace(/\{dir\}/g, dir).replace(/\{time\}/g, time);
   return {title: (d.test ? tx.test : '') + fill(tpl.title), body: fill(tpl.body)};
 }
 self.addEventListener('push', e => {

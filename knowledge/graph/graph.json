@@ -17274,6 +17274,22 @@
    "value": "Least-dust route is recommended when it saves at least 3% ÷ sensitivity (F16) of the dust (3% for most people, 1.5% at the 2.0 cap). Morning alert with a saved trip uses dust forecast for the user's leave time on the recommended route and a personal risk score (F24) with that walk's time; without a trip, time outside per day by job: outdoor/rider 6 h, student 1.5 h, office 45 min, home 30 min, other 1 h. A high personal risk adds mask and 'keep time outside short' advice. Fire alert: smoke score (F22) at home reaches 'smoke possible' or above, checked hourly 06:00-21:00, at most once a day; also mentioned in the morning alert. Rules are the team's design, not medical advice",
    "confidence": "team_judgment",
    "source_ids": []
+  },
+  {
+   "id": "F28",
+   "topic": "app",
+   "fact": "maet smoke paths from fires and burning (wind trajectory)",
+   "value": "NASA FIRMS VIIRS hot spots (fires and open burning, last 24 h) within 400 km are grouped into ~15 km clusters. Each cluster's smoke is moved hour by hour for 24 h with the Open-Meteo forecast wind at 925 hPa (~800 m; 10 m wind if missing), interpolated from a 5x5 grid (1.5 deg spacing) around the user. The plume is 8 km wide at the start and widens 2.5 km per hour. If it passes over the user, the cluster adds fire power (MW) x e^(-km travelled / 50) x (1 - 0.5 x distance from plume centre / plume half-width) / wind speed (m/s, at least 1); the earliest hour is the arrival time. Same levels as F22 (5+ possible, 25+ likely). Warning only; does not change PM2.5 values. The server push (push-send) still uses the F22 upwind score",
+   "confidence": "team_judgment",
+   "source_ids": []
+  },
+  {
+   "id": "F29",
+   "topic": "app",
+   "fact": "maet 'fire near you' alert",
+   "value": "Any NASA FIRMS VIIRS hot spot within 10 km of the user's home seen in the last 6 h, in any wind direction, triggers an alert when it is newer than the last near-fire alert (checked every 2 min on the server with Web Push and every 2 min in the open app, any hour; the fires feed is cached 5 min, so about 7 min after NASA publishes a satellite pass). The alert gives distance, direction and detection time and advises closing windows, a well-fitted N95 and calling 199 if fire is seen spreading. Satellites pass a few times a day and data arrives hours later, so this is not a fire emergency service. Rules are the team's design",
+   "confidence": "team_judgment",
+   "source_ids": []
   }
  ]
 }

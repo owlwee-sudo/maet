@@ -86,7 +86,7 @@ together on disk (done on 9 Dec after the copy: searches take about 0.2–0.3 s,
 - Function `push-send` (verify_jwt off):
   - `GET ?key` returns the public VAPID key.
   - `POST {test: endpoint}` sends one test alert (at most once a minute).
-  - `POST` with `x-collector-secret` (pg_cron) checks every row and sends what is due: morning, evening (dusty days), dust spike, and fire smoke (F22, hourly 06:00–21:00). It uses `latest_pm25` and the `fires` function.
+  - `POST` with `x-collector-secret` (pg_cron, every 2 min) checks every row and sends what is due: morning, evening (dusty days), dust spike, fire smoke (F22, hourly 06:00–21:00) and a fire within 10 km (F29, any hour). `fires` caches NASA's files for 5 min. It uses `latest_pm25` and the `fires` function.
 - VAPID keys are made by `push-send` on its first run and kept in `private.push_vapid` (`push_vapid_get/set`, service role only).
 - The push carries only `{k: kind, pm, f: fire}`. `sw.js` writes the personal sentence from `push-texts.json`, which the page builds from the profile and keeps in Cache Storage.
 - iPhone: Web Push works only after "Add to Home Screen" (`manifest.webmanifest`).
@@ -101,7 +101,7 @@ together on disk (done on 9 Dec after the copy: searches take about 0.2–0.3 s,
 | `prune-pm25` | 03:00 UTC daily | deletes readings older than 1 year |
 | `places-prewarm` | every 10 min | keeps the places table and search indexes in memory so the first search is fast |
 | `prune-walk-samples` | 03:30 UTC daily | deletes raw GPS samples of walks finished over 7 days ago (the route stays in `walks.route`); `pm25_health` rows over 90 days |
-| `push-send-5min` | every 5 min | runs `push-send`: sends the Web Push alerts that are due |
+| `push-send-2min` | every 2 min | runs `push-send`: sends the Web Push alerts that are due (a fire near you within ~7 min of NASA publishing it) |
 | `prune-push-subs` | 03:40 UTC daily | deletes push subscriptions not updated for 60 days |
 
 Migrations are in `migrations/`, in the order they were applied; file names match the versions recorded in the database.
