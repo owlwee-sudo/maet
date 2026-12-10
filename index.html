@@ -54,6 +54,15 @@ button{cursor:pointer}
    Only a mask on the list: a blur layer here (backdrop-filter) showed as a pale box with a hard edge in some browsers. */
 #panel.scrolled .scroll{-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
 
+/* Lighter graphics (older phones, see setLite): no glass blur, which weak phones redo every frame the map or wind moves.
+   Panels become almost solid instead, so text stays easy to read. */
+.lite *,.lite *::before,.lite *::after,.lite ::backdrop{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html.lite{--panel:rgba(248,249,251,.97)}
+.lite .brandmark,.lite .wind-ctl,.lite .mb-capsule,.lite .leaflet-control-zoom.leaflet-bar,.lite .leaflet-popup-content-wrapper,
+.lite .bubble:not(.sel),.lite dialog,.lite .fire-leg{background:rgba(255,255,255,.97)}
+.lite .toast,.lite .navban:not(.arrived){background:rgba(28,28,30,.96)}
+.lite #panel.scrolled .scroll{-webkit-mask-image:none;mask-image:none}
+
 /* ---------- views: home, search, place, dir (directions), nav ---------- */
 .v{display:none}
 #panel[data-view=home] .v-home,#panel[data-view=search] .v-search,#panel[data-view=place] .v-place,
@@ -842,6 +851,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <div class="st-group">
           <button type="button" class="st-row" data-go="lang"><span data-t="langRow"></span><span class="st-val" id="vLang"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-go="traffic"><span data-t="ttTitle"></span><span class="st-val" id="vTT"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <label class="st-row fb-share"><span><span data-t="liteRow"></span><small data-t="liteSub"></small></span><input type="checkbox" class="tgl" id="liteOn"></label>
         </div>
         <p class="st-foot" id="meNote"></p>
       </div>
@@ -1357,6 +1367,8 @@ th: {
   ttBadRoute: 'คีย์ TomTom ใช้ไม่ได้ ใช้ค่าประมาณจากช่วงเวลาแทน',
   accCap: 'บัญชี owlwee', owlweeIn: 'ลงชื่อเข้าใช้ด้วย owlwee', owlweeAcc: 'บัญชี owlwee',
   langRow: 'ภาษา',
+  liteRow: 'กราฟิกแบบเบา', liteSub: 'สำหรับมือถือรุ่นเก่า: ไม่มีเอฟเฟกต์เบลอ ลมเคลื่อนไหวน้อยลง เครื่องจะลื่นและไม่ร้อน',
+  liteAuto: 'เปิดกราฟิกแบบเบาให้แล้ว เพื่อให้เครื่องลื่นและไม่ร้อน (ปิดได้ในการตั้งค่า)',
   owlweeManage: 'จัดการบัญชีที่ owlwee.co', owlweeOut: 'ออกจากระบบ',
   owlweeSync: 'ซิงค์แล้ว', owlweeSyncing: 'กำลังซิงค์…',
   owlweeSignedIn: 'ลงชื่อเข้าใช้ด้วย owlwee แล้ว', owlweeSignedOut: 'ออกจากระบบแล้ว',
@@ -1620,6 +1632,8 @@ en: {
   ttBadRoute: 'TomTom key not valid — using the time-of-day estimate',
   accCap: 'owlwee account', owlweeIn: 'Sign in with owlwee', owlweeAcc: 'owlwee account',
   langRow: 'Language',
+  liteRow: 'Lighter graphics', liteSub: 'For older phones: no glass blur and a calmer wind layer, so the phone stays quick and cool.',
+  liteAuto: 'Lighter graphics are on to keep this phone quick and cool (change it in Settings).',
   owlweeManage: 'Manage account on owlwee.co', owlweeOut: 'Sign out',
   owlweeSync: 'Synced', owlweeSyncing: 'Syncing…',
   owlweeSignedIn: 'Signed in with owlwee', owlweeSignedOut: 'Signed out',
@@ -2353,14 +2367,51 @@ function applyGoogleMapPalette(style) {
   }
   return style;
 }
+/* ---------- lighter graphics for older or cheaper phones ----------
+   Glass blur over a moving map, and a busy wind layer, make weak phones slow and hot. "Lighter graphics" turns the
+   blur off (solid panels instead), draws the base map and the wind at lower resolution, uses fewer and slower wind
+   trails, and stops them when nobody has touched the screen for 20 s. On a touch screen it switches on by itself
+   when the phone has few cores or little memory, or when frames come too slowly; Settings can turn it on or off. */
+const LITE_KEY = 'maet.lite'; // 'on' or 'off' once chosen in Settings; unset = automatic
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const perf = {lite: false, choice: null, touchedAt: performance.now()};
+try { perf.choice = localStorage.getItem(LITE_KEY); } catch {}
+perf.lite = perf.choice ? perf.choice === 'on' : TOUCH && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
+document.documentElement.classList.toggle('lite', perf.lite);
+let glMap = null; // the MapLibre base map, once it is up
+const glRatio = () => Math.min(devicePixelRatio || 1, perf.lite ? 1.5 : 2); // sharp enough; full phone density costs a lot
+function setLite(on, chosen) {
+  if (chosen) { perf.choice = on ? 'on' : 'off'; try { localStorage.setItem(LITE_KEY, perf.choice); } catch {} }
+  const box = $('#liteOn'); if (box) box.checked = on;
+  if (perf.lite === on) return;
+  perf.lite = on;
+  document.documentElement.classList.toggle('lite', on);
+  try { glMap?.setPixelRatio?.(glRatio()); } catch {}
+  if (layers.wind) windStart();
+}
+for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => { perf.touchedAt = performance.now(); }, {passive: true, capture: true});
+// Automatic: on a touch screen with nothing chosen, watch how smoothly the page draws for 5 s once it has loaded.
+if (TOUCH && !perf.choice && !perf.lite) setTimeout(() => {
+  let n = 0, slow = 0, sum = 0, last = 0;
+  const end = performance.now() + 5000;
+  const tick = ts => {
+    if (last && ts - last < 1000) { n++; sum += ts - last; if (ts - last > 40) slow++; } // a gap over 1 s is a hidden tab, not a slow phone
+    last = ts;
+    if (ts < end) { requestAnimationFrame(tick); return; }
+    if (n > 20 && (slow / n > 0.25 || sum / n > 30) && !perf.choice) { setLite(true); toast(t('liteAuto')); }
+  };
+  requestAnimationFrame(tick);
+}, 8000);
 (async () => {
   try {
     if (typeof L.maplibreGL !== 'function') { osmFallback(); return; }
     const style = await getJSON('https://tiles.openfreemap.org/styles/liberty', 15000);
-    L.maplibreGL({
+    const gl = L.maplibreGL({
       style: applyGoogleMapPalette(style),
       attributionControl: false,
+      pixelRatio: glRatio(),
     }).addTo(map);
+    glMap = gl.getMaplibreMap?.() || null;
     // added by hand: with attributionControl off, the plugin drops an `attribution` option.
     map.attributionControl.addAttribution('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>');
   } catch {
@@ -2473,7 +2524,10 @@ map.on('zoomend', drawRail);
 // trails are only for looks; the overall flow is the measured wind.
 map.createPane('wind').style.zIndex = 370; // under the train lines
 const windCv = L.DomUtil.create('canvas', 'wind-cv leaflet-zoom-animated', map.getPane('wind'));
-const WIND_TAIL = 40, WIND_BANDS = 8; // points per trail (about two thirds of a second), brightness steps along it
+const WIND_BANDS = 8; // brightness steps along a trail
+// Frames a second: 60 on computers; 30 on phones (still smooth, far cooler); 24 with lighter graphics.
+// A trail keeps about two thirds of a second of points, so it looks the same length at any rate.
+const windFps = () => perf.lite ? 24 : TOUCH ? 30 : 60;
 const WIND_COLS = [[6, '20,160,225'], [14, '0,110,255'], [24, '88,86,214'], [Infinity, '175,82,222']]; // up to km/h → colour
 const WIND_INK = WIND_COLS.map(([, rgb]) => Array.from({length: WIND_BANDS}, (_, b) => `rgba(${rgb},${(0.06 + 0.84 * ((b + 1) / WIND_BANDS) ** 1.5).toFixed(3)})`));
 const windF = {grid: null, at: 0, parts: [], raf: 0, last: 0, t: 0, timer: 0, w: 0, h: 0, dpr: 0, zooming: false};
@@ -2513,12 +2567,14 @@ function windSpawn(p, v) { // a new trail at a random spot in the view
 }
 function windStep(ts) {
   windF.raf = requestAnimationFrame(windStep);
-  if (ts - windF.last < 15) return; // at most about 60 frames a second
+  if (ts - windF.last < 1000 / windFps() - 3) return;
+  // Nothing to see, so draw nothing: the sheet covers the map, a dialog is open, or (lighter graphics) no touch for 20 s.
+  if (document.body.classList.contains('sheet-tall') || document.querySelector('dialog[open]') || perf.lite && ts - perf.touchedAt > 20000) return;
   const dt = Math.min((ts - windF.last) / 1000, 0.05), c = windCv.getContext('2d'), {w, h} = windF;
   windF.last = ts; windF.t += dt;
   // While Leaflet animates a zoom, the canvas is scaled along with the map, so keep drawing in the old view.
   if (!windF.zooming) { windF.v = windView(); L.DomUtil.setPosition(windCv, map.containerPointToLayerPoint([0, 0])); }
-  const v = windF.v, t = windF.t, B = WIND_BANDS, T = WIND_TAIL;
+  const v = windF.v, t = windF.t, B = WIND_BANDS, T = Math.round(0.66 * windFps()), fadeIn = Math.max(4, T * 0.35);
   const paths = WIND_COLS.map(() => Array.from({length: B}, () => new Path2D()));
   for (const p of windF.parts) {
     const tr = p.tr, n = tr.length;
@@ -2532,10 +2588,10 @@ function windStep(ts) {
         const px = clamp(30 + p.kmh * 8, 30, 260) * p.k * dt / v.s; // stronger wind, faster trail
         tr.push(hx + Math.cos(a) * px, hy - Math.sin(a) * px);
       }
-      if (tr.length > 2 * T) { tr.shift(); tr.shift(); }
+      while (tr.length > 2 * T) { tr.shift(); tr.shift(); }
     } else if (n > 2) { tr.shift(); tr.shift(); } // old trail: the tail catches up with the head, then it is gone
     else { windSpawn(p, v); continue; }
-    const m = tr.length / 2 - 1, gone = Math.max(0, p.age - p.life), born = p.age >> 1;
+    const m = tr.length / 2 - 1, gone = Math.max(0, p.age - p.life), born = Math.floor(p.age * B / fadeIn);
     const set = paths[WIND_COLS.findIndex(([k]) => p.kmh < k)];
     for (let i = 0; i < m; i++) {
       const j = m - 1 - i + gone; // how many frames old this piece of the trail is
@@ -2563,7 +2619,7 @@ function windArrows() { // still arrows for people who turn motion off
 }
 function windStart() { // lay the canvas over the view and start (or stop) the trails; they are kept across moves
   cancelAnimationFrame(windF.raf); windF.raf = 0;
-  const size = map.getSize(), dpr = Math.min(devicePixelRatio || 1, 2), c = windCv.getContext('2d');
+  const size = map.getSize(), dpr = Math.min(devicePixelRatio || 1, perf.lite ? 1 : TOUCH ? 1.5 : 2), c = windCv.getContext('2d'); // soft trails need no full sharpness
   if (size.x !== windF.w || size.y !== windF.h || dpr !== windF.dpr) {
     Object.assign(windF, {w: size.x, h: size.y, dpr});
     windCv.width = size.x * dpr; windCv.height = size.y * dpr;
@@ -2577,7 +2633,7 @@ function windStart() { // lay the canvas over the view and start (or stop) the t
     if (layers.wind && windF.grid) windArrows();
     return;
   }
-  const v = windF.v = windView(), want = Math.round(clamp(size.x * size.y / 2600, 110, 560));
+  const area = size.x * size.y, want = Math.round(perf.lite ? clamp(area / 5200, 50, 260) : clamp(area / 2600, 110, 560)), v = windF.v = windView();
   while (windF.parts.length < want) { const p = windSpawn({}, v); p.age = Math.random() * 60; windF.parts.push(p); }
   windF.parts.length = want;
   windF.last = performance.now() - 16; // so the next frame draws (the old trails stay on screen until then)
@@ -4564,6 +4620,8 @@ function renderSaved() { $('#savedTrip').textContent = state.notify.trip ? tripN
 $('#useTrip').onclick = () => { const tr = currentTrip(); if (!tr) { toast(t('needTrip')); return; } state.notify.trip = tr; persist(); renderSaved(); };
 $('#notifTime').addEventListener('change', e => { state.notify.time = e.target.value || '06:30'; state.notify.last = ''; persist(); });
 $('#onlyHigh').addEventListener('change', e => { state.notify.onlyHigh = e.target.checked; persist(); });
+$('#liteOn').checked = perf.lite;
+$('#liteOn').addEventListener('change', e => setLite(e.target.checked, true));
 $('#notifOn').addEventListener('change', async e => {
   if (e.target.checked) {
     try { await askPermission(); } catch (err) { e.target.checked = false; toast(err.message); return; }
