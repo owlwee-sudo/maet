@@ -20,6 +20,7 @@ URL: https://etjrrshffpkjsxppbhpj.supabase.co · publishable key: `sb_publishabl
 | `places` | ~384,000 named places for search (OpenStreetMap, Overture Maps, Wikidata; Bangkok area) + team nicknames in `aliases` | everyone reads; loaders write |
 | `transit_lines`, `transit_stations` | 10 rail lines (BTS, MRT, ARL, SRT red lines) with colours and their stations; gives stations their "BTS / MRT" label | everyone reads |
 | `place_owners` | who added each user-added place (`places.src = 'user'`, id `u:...`) | each user reads only their own; written only by `add_place` |
+| `feedback` | messages from Settings → Send feedback: text, optional contact, language, a technical log (`diagnostics`, every message) and app settings (`about_user`, only if the person switched it on; can include health information) | nobody with the publishable key; the app adds rows with `send_feedback()`; read in the dashboard |
 | `places_load`, `places_copy`, `places_copy_src` | bookkeeping for the OpenStreetMap loader and the one-time copy from the old project | nobody (database only) |
 
 ## Walking: start, count steps, calories
