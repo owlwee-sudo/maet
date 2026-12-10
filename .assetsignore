@@ -1,4 +1,4 @@
-# Only the app (index.html, sw.js, manifest, icons, roads-bkk.json, rail-bkk.json, fires.json) is published.
+# Only the app (index.html, sw.js, manifest, icons, roads-bkk.json, rail-bkk.json, transit-bkk.json, fires.json) is published.
 # Everything below stays out of the Cloudflare upload.
 .git
 .claude
