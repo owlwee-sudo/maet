@@ -50,6 +50,9 @@ button{cursor:pointer}
 .grab span{display:block;margin:0 auto;width:36px;height:5px;border-radius:99px;background:rgba(60,60,67,.24)}
 .sheet-top{flex:none;padding:14px 16px 8px}
 .scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 16px 18px;overscroll-behavior:contain;scrollbar-width:thin}
+/* When the list is scrolled, it fades out softly as it slides under the search bar (like the scroll edge in Apple apps).
+   Only a mask on the list: a blur layer here (backdrop-filter) showed as a pale box with a hard edge in some browsers. */
+#panel.scrolled .scroll{-webkit-mask-image:linear-gradient(transparent,#000 34px);mask-image:linear-gradient(transparent,#000 34px)}
 
 /* ---------- views: home, search, place, dir (directions), nav ---------- */
 .v{display:none}
@@ -1348,7 +1351,7 @@ th: {
   fbRow: 'ส่งความคิดเห็น', fbPh: 'ชอบอะไร อะไรใช้ไม่ได้ อยากให้เพิ่มอะไร', fbContactPh: 'ช่องทางติดต่อกลับ (ไม่ใส่ก็ได้)', fbSend: 'ส่ง', fbSending: 'กำลังส่ง…', fbThanks: 'ได้รับแล้ว ขอบคุณ!', fbShort: 'พิมพ์อย่างน้อย 3 ตัวอักษร', fbFail: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (ข้อความยังอยู่)',
   fbNote: 'ทุกข้อความจะส่งบันทึกทางเทคนิคไปด้วย (ข้อผิดพลาดของแอป เครื่อง เบราว์เซอร์) เพื่อช่วยแก้ปัญหา ไม่มีตำแหน่งหรือคำค้นหา ไม่ต้องลงชื่อเข้าใช้',
   fbShare: 'ส่งการตั้งค่าส่วนตัวไปด้วย', fbShareSub: 'ไม่บังคับ: ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ วันและเวลาเดินทาง และการแจ้งเตือน', fbPeek: 'ดูสิ่งที่จะส่ง',
-  lyBtn: 'ชั้นข้อมูลแผนที่', lyTitle: 'แสดงบนแผนที่', lyDust: 'ค่าฝุ่น PM2.5', lyRail: 'รถไฟฟ้า', lyWind: 'ลม',lyNote: 'เส้นรถไฟลากระหว่างสถานี จึงเป็นแนวโดยประมาณ (OpenStreetMap) · ลมจาก Open-Meteo',
+  lyBtn: 'ชั้นข้อมูลแผนที่', lyTitle: 'แสดงบนแผนที่', lyDust: 'ค่าฝุ่น PM2.5', lyRail: 'รถไฟฟ้า', lyWind: 'ลม',lyNote: 'เส้นรถไฟตามแนวรางใน OpenStreetMap · ลมจาก Open-Meteo',
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
   ttErr: 'ทดสอบคีย์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ttNone: 'ยังไม่มีคีย์ ใช้ค่าประมาณจากช่วงเวลา', ttTesting: 'กำลังทดสอบ…',
   ttBadRoute: 'คีย์ TomTom ใช้ไม่ได้ ใช้ค่าประมาณจากช่วงเวลาแทน',
@@ -1611,7 +1614,7 @@ en: {
   fbRow: 'Send feedback', fbPh: 'What do you like? What does not work? What should we add?', fbContactPh: 'How to reach you (optional)', fbSend: 'Send', fbSending: 'Sending…', fbThanks: 'Got it. Thank you!', fbShort: 'Write at least 3 characters.', fbFail: 'Could not send. Try again (your text is still here).',
   fbNote: 'Every message also sends a technical log (app errors, device, browser) so we can fix problems. No location or search words. No sign-in needed.',
   fbShare: 'Also send my personal settings', fbShareSub: 'Optional: age group, health conditions, mask, job, travel days and times, and alerts.', fbPeek: 'See what will be sent',
-  lyBtn: 'Map layers', lyTitle: 'Show on map', lyDust: 'PM2.5 stations', lyRail: 'Trains', lyWind: 'Wind',lyNote: 'Train lines are drawn station to station, so they are approximate (OpenStreetMap). Wind: Open-Meteo.',
+  lyBtn: 'Map layers', lyTitle: 'Show on map', lyDust: 'PM2.5 stations', lyRail: 'Trains', lyWind: 'Wind',lyNote: 'Train lines follow the tracks in OpenStreetMap. Wind: Open-Meteo.',
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
   ttErr: 'Could not test the key. Check the internet and try again', ttNone: 'No key yet — using the time-of-day estimate', ttTesting: 'Testing…',
   ttBadRoute: 'TomTom key not valid — using the time-of-day estimate',
@@ -2430,29 +2433,17 @@ const LAYERS_KEY = 'maet.layers';
 const layers = {dust: true, rail: true, wind: true};
 try { Object.assign(layers, JSON.parse(localStorage.getItem(LAYERS_KEY) || '{}')); } catch {}
 
-// Train lines: rail-bkk.json (made by tools/rail_snapshot.py). Drawn station to station, then smoothed.
+// Train lines: rail-bkk.json (made by tools/rail_snapshot.py). Each line follows its track in OpenStreetMap.
 map.createPane('rail').style.zIndex = 380;      // above the base map, under fires, routes and dust numbers
 map.createPane('railStops').style.zIndex = 395;
 const railLines = L.layerGroup(), railStops = L.layerGroup();
 const railSvg = L.svg({pane: 'rail', padding: 0.5}), stopSvg = L.svg({pane: 'railStops', padding: 0.5});
 let railData = null, railLoading = null;
-function smooth(pts, n = 6) { // Catmull-Rom curve through the stations
-  const out = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    for (let k = 0; k < n; k++) {
-      const u = k / n;
-      out.push([0, 1].map(j => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * u * u * u)));
-    }
-  }
-  out.push([pts[pts.length - 1][0], pts[pts.length - 1][1]]);
-  return out;
-}
 function drawRail() {
   railLines.clearLayers(); railStops.clearLayers();
   if (!railData || !layers.rail) return;
   const z = map.getZoom(), w = z >= 14 ? 5 : z >= 12 ? 3.5 : 2.5;
-  const paths = railData.lines.flatMap(l => l.parts.map(part => [l.colour, smooth(part)]));
+  const paths = railData.lines.flatMap(l => (l.track || l.parts).map(part => [l.colour, part])); // an old file has no track: station to station
   for (const [, path] of paths) L.polyline(path, {renderer: railSvg, color: '#fff', weight: w + 3, opacity: 0.9, interactive: false}).addTo(railLines);
   for (const [colour, path] of paths) L.polyline(path, {renderer: railSvg, color: colour, weight: w, interactive: false}).addTo(railLines);
   if (z < 12) return;
@@ -2471,88 +2462,139 @@ function applyRail() {
   if (!layers.rail) { railLines.remove(); railStops.remove(); return; }
   railLines.addTo(map); railStops.addTo(map);
   if (railData) drawRail();
-  else railLoading ||= getJSON('rail-bkk.json').then(d => { railData = d; drawRail(); }).catch(() => { railLoading = null; });
+  // "?v=track": a browser that kept the older file (stations only, no track) fetches the new one
+  else railLoading ||= getJSON('rail-bkk.json?v=track').then(d => { railData = d; drawRail(); }).catch(() => { railLoading = null; });
 }
 map.on('zoomend', drawRail);
 
-// Wind: moving streaks that follow the wind 10 m above ground (Open-Meteo), on a 4 × 4 grid around the view.
+// Wind: flowing trails that follow the wind 10 m above ground (Open-Meteo), on a 6 × 6 grid around the view.
+// Trails are kept in world pixels (zoom 0), so they keep flowing while the map is dragged, pinched or zoomed.
+// Colour and speed show how strong the wind is. The gentle sway and the small speed differences between
+// trails are only for looks; the overall flow is the measured wind.
 map.createPane('wind').style.zIndex = 370; // under the train lines
-const windCv = L.DomUtil.create('canvas', 'wind-cv', map.getPane('wind'));
-const windF = {grid: null, at: 0, parts: [], raf: 0, last: 0, timer: 0, w: 0, h: 0, view: null};
+const windCv = L.DomUtil.create('canvas', 'wind-cv leaflet-zoom-animated', map.getPane('wind'));
+const WIND_TAIL = 40, WIND_BANDS = 8; // points per trail (about two thirds of a second), brightness steps along it
+const WIND_COLS = [[6, '20,160,225'], [14, '0,110,255'], [24, '88,86,214'], [Infinity, '175,82,222']]; // up to km/h → colour
+const WIND_INK = WIND_COLS.map(([, rgb]) => Array.from({length: WIND_BANDS}, (_, b) => `rgba(${rgb},${(0.06 + 0.84 * ((b + 1) / WIND_BANDS) ** 1.5).toFixed(3)})`));
+const windF = {grid: null, at: 0, parts: [], raf: 0, last: 0, t: 0, timer: 0, w: 0, h: 0, dpr: 0, zooming: false};
 async function loadWindGrid() {
   const v = map.getBounds(), g = windF.grid;
   if (g && Date.now() - windF.at < 10 * 60e3 && v.getSouth() >= g.s && v.getNorth() <= g.n && v.getWest() >= g.w && v.getEast() <= g.e &&
     g.n - g.s < 4 * (v.getNorth() - v.getSouth())) return;
-  const b = v.pad(0.3), n = 4, lats = [], lons = [];
+  const b = v.pad(0.3), n = 6, lats = [], lons = [];
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     lats.push((b.getSouth() + (b.getNorth() - b.getSouth()) * i / (n - 1)).toFixed(3));
     lons.push((b.getWest() + (b.getEast() - b.getWest()) * j / (n - 1)).toFixed(3));
   }
   const d = await getJSON(`${OM}?latitude=${lats}&longitude=${lons}&current=wind_speed_10m,wind_direction_10m`);
-  windF.grid = {s: +lats[0], n: +lats[n * n - 1], w: +lons[0], e: +lons[n - 1], size: n,
+  const s = +lats[0], no = +lats[n * n - 1], w = +lons[0], e = +lons[n - 1], sw = map.project([s, w], 0), ne = map.project([no, e], 0);
+  windF.grid = {s, n: no, w, e, size: n, x0: sw.x, x1: ne.x, y0: sw.y, y1: ne.y,
     uv: d.map(x => { const kmh = x.current.wind_speed_10m, to = (x.current.wind_direction_10m + 180) * RAD; return [kmh * Math.sin(to), kmh * Math.cos(to)]; })};
   windF.at = Date.now();
 }
-function windAt(lat, lon) { // [east, north] km/h, blended from the four grid points around the spot
+function windAtW(x, y) { // [east, north] km/h at a world point, blended from the four grid points around it
   const g = windF.grid, n = g.size;
-  const fi = clamp((lat - g.s) / (g.n - g.s || 1) * (n - 1), 0, n - 1), fj = clamp((lon - g.w) / (g.e - g.w || 1) * (n - 1), 0, n - 1);
+  const fi = clamp((g.y0 - y) / (g.y0 - g.y1 || 1) * (n - 1), 0, n - 1), fj = clamp((x - g.x0) / (g.x1 - g.x0 || 1) * (n - 1), 0, n - 1);
   const i = Math.min(n - 2, Math.floor(fi)), j = Math.min(n - 2, Math.floor(fj)), a = fi - i, c = fj - j, q = i * n + j;
   return [0, 1].map(k => g.uv[q][k] * (1 - a) * (1 - c) + g.uv[q + 1][k] * (1 - a) * c + g.uv[q + n][k] * a * (1 - c) + g.uv[q + n + 1][k] * a * c);
 }
 function windHere() { // wind at the middle of the map
   if (!windF.grid) return null;
-  const c = map.getCenter(), [u, v] = windAt(c.lat, c.lng);
+  const c = map.project(map.getCenter(), 0), [u, v] = windAtW(c.x, c.y);
   return {windKmh: Math.hypot(u, v), windFrom: (Math.atan2(-u, -v) / RAD + 360) % 360};
 }
-const windOnScreen = (x, y) => windAt(windF.view.n - y / windF.h * (windF.view.n - windF.view.s), windF.view.w + x / windF.w * (windF.view.e - windF.view.w));
-const newStreak = () => ({x: Math.random() * windF.w, y: Math.random() * windF.h, age: 0, life: 30 + Math.random() * 60});
+// Screen pixel = world point × s − tl. Read live, so it is right in the middle of a drag or a pinch.
+const windView = () => ({s: 2 ** map.getZoom(), tl: map.getPixelBounds().min});
+function windSpawn(p, v) { // a new trail at a random spot in the view
+  p.tr = [(Math.random() * windF.w + v.tl.x) / v.s, (Math.random() * windF.h + v.tl.y) / v.s]; // x, y, x, y … newest last
+  p.age = 0; p.life = 90 + Math.random() * 150; p.kmh = 0;
+  p.k = 0.8 + Math.random() * 0.4; // each trail a little faster or slower, so they do not move in lockstep
+  return p;
+}
 function windStep(ts) {
   windF.raf = requestAnimationFrame(windStep);
-  if (ts - windF.last < 33) return; // 30 frames a second is enough
-  windF.last = ts;
-  const c = windCv.getContext('2d'), {w, h} = windF;
-  c.globalCompositeOperation = 'destination-in'; c.fillStyle = 'rgba(0,0,0,.9)'; c.fillRect(0, 0, w, h); // fade the old tails
-  c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(10,108,255,.6)'; c.lineWidth = 1.7; c.lineCap = 'round';
-  c.beginPath();
+  if (ts - windF.last < 15) return; // at most about 60 frames a second
+  const dt = Math.min((ts - windF.last) / 1000, 0.05), c = windCv.getContext('2d'), {w, h} = windF;
+  windF.last = ts; windF.t += dt;
+  // While Leaflet animates a zoom, the canvas is scaled along with the map, so keep drawing in the old view.
+  if (!windF.zooming) { windF.v = windView(); L.DomUtil.setPosition(windCv, map.containerPointToLayerPoint([0, 0])); }
+  const v = windF.v, t = windF.t, B = WIND_BANDS, T = WIND_TAIL;
+  const paths = WIND_COLS.map(() => Array.from({length: B}, () => new Path2D()));
   for (const p of windF.parts) {
-    const [u, v] = windOnScreen(p.x, p.y), kmh = Math.hypot(u, v), k = kmh ? clamp(kmh * 0.18, 0.5, 5) / kmh : 0;
-    const x = p.x + u * k, y = p.y - v * k;
-    c.moveTo(p.x, p.y); c.lineTo(x, y);
-    p.x = x; p.y = y;
-    if (++p.age > p.life || x < 0 || y < 0 || x > w || y > h) Object.assign(p, newStreak());
+    const tr = p.tr, n = tr.length;
+    if (p.age++ < p.life) { // move the head of the trail
+      const hx = tr[n - 2], hy = tr[n - 1], sx = hx * v.s - v.tl.x, sy = hy * v.s - v.tl.y;
+      if (sx < -30 || sy < -30 || sx > w + 30 || sy > h + 30) { windSpawn(p, v); continue; }
+      const [u, vn] = windAtW(hx, hy);
+      p.kmh = Math.hypot(u, vn);
+      if (p.kmh > 0.3) {
+        const a = Math.atan2(vn, u) + 0.3 * Math.sin(sx / 85 + t * 0.6) * Math.cos(sy / 105 - t * 0.45); // gentle sway, up to ±17°
+        const px = clamp(30 + p.kmh * 8, 30, 260) * p.k * dt / v.s; // stronger wind, faster trail
+        tr.push(hx + Math.cos(a) * px, hy - Math.sin(a) * px);
+      }
+      if (tr.length > 2 * T) { tr.shift(); tr.shift(); }
+    } else if (n > 2) { tr.shift(); tr.shift(); } // old trail: the tail catches up with the head, then it is gone
+    else { windSpawn(p, v); continue; }
+    const m = tr.length / 2 - 1, gone = Math.max(0, p.age - p.life), born = p.age >> 1;
+    const set = paths[WIND_COLS.findIndex(([k]) => p.kmh < k)];
+    for (let i = 0; i < m; i++) {
+      const j = m - 1 - i + gone; // how many frames old this piece of the trail is
+      if (j >= T - 1) continue;
+      const b = Math.min(B - 1 - Math.floor(j * B / (T - 1)), born); // older is fainter; a new trail fades in
+      set[b].moveTo(tr[2 * i] * v.s - v.tl.x, tr[2 * i + 1] * v.s - v.tl.y);
+      set[b].lineTo(tr[2 * i + 2] * v.s - v.tl.x, tr[2 * i + 3] * v.s - v.tl.y);
+    }
   }
-  c.stroke();
+  c.clearRect(0, 0, w, h);
+  c.lineCap = 'round';
+  paths.forEach((set, ci) => set.forEach((path, b) => {
+    c.strokeStyle = WIND_INK[ci][b]; c.lineWidth = 0.4 + 2.2 * (b + 1) / B; c.stroke(path); // thin tail, thicker head
+  }));
 }
 function windArrows() { // still arrows for people who turn motion off
-  const c = windCv.getContext('2d');
-  c.strokeStyle = 'rgba(10,108,255,.65)'; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+  const c = windCv.getContext('2d'), v = windView();
+  c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
   for (let y = 60; y < windF.h; y += 110) for (let x = 55; x < windF.w; x += 110) {
-    const [u, v] = windOnScreen(x, y);
-    c.save(); c.translate(x, y); c.rotate(Math.atan2(-v, u));
+    const [u, vn] = windAtW((x + v.tl.x) / v.s, (y + v.tl.y) / v.s), kmh = Math.hypot(u, vn);
+    c.strokeStyle = `rgba(${WIND_COLS.find(([k]) => kmh < k)[1]},.75)`;
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(-vn, u));
     c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.moveTo(4, -6); c.lineTo(11, 0); c.lineTo(4, 6); c.stroke(); c.restore();
   }
 }
-function windReset() { // after the map moves: lay the canvas over the view again and start over
-  cancelAnimationFrame(windF.raf);
-  const size = map.getSize(), dpr = Math.min(devicePixelRatio || 1, 2), b = map.getBounds();
-  windF.w = size.x; windF.h = size.y;
-  windF.view = {n: b.getNorth(), s: b.getSouth(), w: b.getWest(), e: b.getEast()};
-  windCv.width = size.x * dpr; windCv.height = size.y * dpr; // also clears it
-  windCv.style.width = `${size.x}px`; windCv.style.height = `${size.y}px`;
+function windStart() { // lay the canvas over the view and start (or stop) the trails; they are kept across moves
+  cancelAnimationFrame(windF.raf); windF.raf = 0;
+  const size = map.getSize(), dpr = Math.min(devicePixelRatio || 1, 2), c = windCv.getContext('2d');
+  if (size.x !== windF.w || size.y !== windF.h || dpr !== windF.dpr) {
+    Object.assign(windF, {w: size.x, h: size.y, dpr});
+    windCv.width = size.x * dpr; windCv.height = size.y * dpr;
+    windCv.style.width = `${size.x}px`; windCv.style.height = `${size.y}px`;
+  }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
   L.DomUtil.setPosition(windCv, map.containerPointToLayerPoint([0, 0]));
-  windCv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!layers.wind || !windF.grid) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { windArrows(); return; }
-  windF.parts = Array.from({length: Math.round(clamp(size.x * size.y / 2200, 120, 650))}, () => ({...newStreak(), age: Math.random() * 40}));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!layers.wind || !windF.grid || still) { // nothing moves: clear, and draw still arrows if motion is off
+    c.clearRect(0, 0, size.x, size.y);
+    if (layers.wind && windF.grid) windArrows();
+    return;
+  }
+  const v = windF.v = windView(), want = Math.round(clamp(size.x * size.y / 2600, 110, 560));
+  while (windF.parts.length < want) { const p = windSpawn({}, v); p.age = Math.random() * 60; windF.parts.push(p); }
+  windF.parts.length = want;
+  windF.last = performance.now() - 16; // so the next frame draws (the old trails stay on screen until then)
   windF.raf = requestAnimationFrame(windStep);
 }
 async function applyWind() {
   windCv.hidden = !layers.wind;
-  windReset();
-  if (layers.wind) { try { await loadWindGrid(); } catch {} windReset(); }
+  windStart();
+  if (layers.wind) { try { await loadWindGrid(); } catch {} windStart(); }
   renderWind(); renderLayerSub();
 }
-map.on('zoomstart', () => { cancelAnimationFrame(windF.raf); windCv.width = windCv.width; });
+map.on('zoomanim', e => { // zoom buttons, wheel, double tap: scale the trails with the map, as Leaflet does with its own layers
+  windF.zooming = true;
+  L.DomUtil.setTransform(windCv, map._latLngBoundsToNewLayerBounds(map.getBounds(), e.zoom, e.center).min, map.getZoomScale(e.zoom));
+});
+map.on('zoomend', () => { windF.zooming = false; if (!windF.raf) windStart(); });
+map.on('resize', () => { if (layers.wind) windStart(); });
 map.on('moveend', () => { clearTimeout(windF.timer); if (layers.wind) windF.timer = setTimeout(applyWind, 250); });
 
 // The layers button and its card.
@@ -3712,6 +3754,8 @@ function renderRecents() {
 
 /* ================= views: home → search → place card → directions → turn-by-turn ================= */
 const panel = $('#panel'), scrollEl = $('#scroll');
+// Soft edge under the search bar, only once the list has scrolled (at the top, nothing is hidden under it).
+scrollEl.addEventListener('scroll', () => panel.classList.toggle('scrolled', scrollEl.scrollTop > 1), {passive: true});
 const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max'], fav: ['fit', 'max']};
 const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid', fav: 'fit'};
 function setView(v) {
