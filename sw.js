@@ -20,13 +20,16 @@ async function textFor(d) {
   const fill = s => s.replace(/\{v\}/g, pm == null ? '–' : Math.round(pm)).replace(/\{n\}/g, f.n ?? '').replace(/\{km\}/g, f.near ?? '').replace(/\{dir\}/g, dir).replace(/\{time\}/g, time);
   return {title: (d.test ? tx.test : '') + fill(tpl.title), body: fill(tpl.body)};
 }
+const showPush = d => textFor(d).then(({title, body}) => self.registration.showNotification(title, {
+  body, tag: 'maet-' + (d.k || 'alert'), renotify: true, icon: 'apple-touch-icon.png', data: {push: d},
+}));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch {}
-  e.waitUntil(textFor(d).then(({title, body}) => self.registration.showNotification(title, {
-    body, tag: 'maet-' + (d.k || 'alert'), renotify: true, icon: 'apple-touch-icon.png', data: {push: d},
-  })));
+  e.waitUntil(showPush(d));
 });
+// ?demo page: show a made-up alert through exactly the same path as a real push (it is marked "ทดสอบ · ").
+self.addEventListener('message', e => { if (e.data && e.data.demoPush) e.waitUntil(showPush({...e.data.demoPush, test: true})); });
 
 // Tapping an alert opens maet on that alert's detail page.
 self.addEventListener('notificationclick', e => {
