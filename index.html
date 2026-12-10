@@ -95,6 +95,25 @@ html.lite{--panel:rgba(248,249,251,.97)}
 .go-dir{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;border:0;border-radius:999px;padding:12px;
   background:var(--blue);color:#fff;font-weight:600;font-size:16px}
 .go-dir svg{width:19px;height:19px}
+/* place card: one tap for directions by walking, bike, bus/train/boat, motorbike or car */
+.go-modes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.go-modes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:7px 2px 6px;border-radius:14px;
+  background:var(--card);border:1px solid var(--card-border);color:var(--kc);font-size:11px;font-weight:600;line-height:1.2;text-align:center}
+.go-modes button span{color:var(--ink2)}
+.go-modes svg{width:20px;height:20px}
+.go-modes button.on{background:var(--accent-soft);border-color:rgba(0,122,255,.35)}
+.go-modes button.on span{color:var(--blue)}
+/* home: Plan a trip */
+.plan-trip{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px;border-radius:18px;cursor:pointer;
+  background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.plan-trip:hover{background:rgba(255,255,255,.82)}
+.plan-trip:focus-visible{outline:3px solid rgba(0,122,255,.35)}
+.pt-ic{width:36px;height:36px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.pt-ic svg{width:20px;height:20px}
+.pt-t{flex:1;min-width:0}
+.pt-t b{display:block;font-size:15px}
+.pt-t small{display:block;color:var(--muted);font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-chev{width:13px;height:13px;color:rgba(60,60,67,.35);flex:none}
 .pc-air{margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);font-size:13px;color:var(--ink2);line-height:1.45}
 .pc-air .r-pm{margin-top:0}
 .tripcard{position:relative;margin-top:2px;padding:2px 50px 2px 12px;border-radius:16px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04)}
@@ -334,6 +353,27 @@ html.lite{--panel:rgba(248,249,251,.97)}
 .r-cmp{margin-top:8px;font-size:13px;color:var(--ink2)}
 .r-cmp.good{color:var(--green);font-weight:600}
 .note{margin:10px 2px 0;font-size:12px;color:var(--muted);line-height:1.5}
+/* ways of travelling, and trips with several legs (bike → train → walk) */
+.modes{margin:10px -16px 0}
+.tag.best{background:var(--blue);color:#fff}
+.legs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin-top:7px}
+.lgc{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:7px;background:rgba(118,118,128,.13);font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lgc svg{width:14px;height:14px;flex:none}
+.lgc.ln{background:var(--lc);color:#fff}
+.lgs{width:11px;height:11px;color:rgba(60,60,67,.45);flex:none}
+.tl{margin:4px 0 8px}
+.tl-row{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.tl-ic{width:30px;height:30px;border-radius:9px;background:var(--lc,#8e8e93);color:#fff;display:grid;place-items:center;flex:none}
+.tl-ic svg{width:17px;height:17px}
+.tl-b{flex:1;min-width:0}
+.tl-t{font-size:13.5px;font-weight:600;line-height:1.3}
+.tl-s{font-size:12px;color:var(--muted);line-height:1.4;margin-top:1px}
+.tl-m{font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px;padding-top:2px}
+.tl-m i{width:9px;height:9px;border-radius:50%;background:var(--c);display:block}
+.xmk{transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:var(--lc);border:2.5px solid #fff;color:#fff;display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.xmk svg{width:13px;height:13px}
+.bubble .bm{display:flex}
+.bubble .bm svg{width:14px;height:14px}
 .skel{height:118px;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.4) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
@@ -743,6 +783,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
     <section class="v v-home">
       <div class="status"></div>
       <div class="here" id="here" hidden></div>
+      <button type="button" class="plan-trip" id="planBtn"></button>
       <div id="favs"></div>
       <p class="hint" id="pinHint"></p>
       <div class="season" id="season" hidden></div>
@@ -778,6 +819,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 
     <section class="v v-dir">
       <div class="tripcard" id="tripcard"></div>
+      <div class="fchips modes" id="modes" role="group" data-t-aria="modesAria"></div>
       <div class="alert" id="alert" hidden></div>
       <div class="outlook" id="outlook" hidden></div>
       <div class="routes" id="routes"></div>
@@ -1035,6 +1077,11 @@ const $$ = s => [...document.querySelectorAll(s)];
 /* ================= config ================= */
 const A4T = 'https://air4thai.com/forweb/';                                   // Air4Thai (Pollution Control Dept)
 const OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'; // FOSSGIS OSRM, foot profile
+const OSRM_ANY = prof => `https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/`;  // foot, bike or car
+// Ways of travelling the trip planner can mix. 'walk' = walking-only routes (walking to and from stops is always allowed).
+const MODES_ALL = ['walk', 'bike', 'moto', 'bus', 'train', 'boat', 'car'];
+const MAX_TRIP_KM = 300;    // with a vehicle
+const WALK_MIX_KM = 6;      // with vehicles on, walking-only routes are worked out up to this far
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const IDW_RADIUS = 10000;   // m: only stations this close count for a point
@@ -1079,6 +1126,12 @@ const state = {
   shareHealth: saved.shareHealth === true, // health info + trip go to the owlwee account only if the user turns this on
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
+// Ways of travelling switched on in Directions. First time: the ones picked in onboarding ("How do you travel?").
+function defaultModes(pr = state.profile) {
+  const map = {walk: 'walk', train: 'train', bus: 'bus', motorbike: 'moto', boat: 'boat', car: 'car'};
+  return [...new Set(['walk', ...comList(pr).map(c => map[c]).filter(Boolean)])];
+}
+state.modes = Array.isArray(saved.modes) && saved.modes.some(m => MODES_ALL.includes(m)) ? saved.modes.filter(m => MODES_ALL.includes(m)) : defaultModes();
 // Turn-by-turn walking state, and the phone bottom sheet (current height step and pixels).
 const nav = {on: false, r: null, cum: null, steps: [], s: 0, i: 0, next: null, follow: true, off: 0, watch: null, sim: null,
   arrived: false, said: new Set(), warned: -1, pos: null, show: null, hd: 0, lastRe: 0, rerouting: false, wake: null, t0: 0};
@@ -1110,7 +1163,7 @@ function personalTips(level, pr = state.profile) { // level = PCD colour index 0
 }
 const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
 function saveLocal() {
-  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth, onboarded: state.onboarded})); } catch {}
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth, onboarded: state.onboarded, modes: state.modes})); } catch {}
 }
 function persist() { saveLocal(); scheduleSync(); if (typeof schedulePush === 'function') schedulePush(); }
 
@@ -1162,7 +1215,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา ค่าฝุ่นของสถานีต้นลมในระยะ 25–150 กม. (ควันจากการเผาจะมาถึงทีหลัง) พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.2 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.3) อยู่ในช่วง ±5 µg/m³ ราว 2 ใน 3 ครั้ง จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เส้นทางเดิน:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา ค่าฝุ่นของสถานีต้นลมในระยะ 25–150 กม. (ควันจากการเผาจะมาถึงทีหลัง) พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.2 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.3) อยู่ในช่วง ±5 µg/m³ ราว 2 ใน 3 ครั้ง จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เดินทางด้วยพาหนะอื่น:</b> เลือกจักรยานเช่า (เช่น Anywheel) มอเตอร์ไซค์/วิน รถเมล์ รถไฟฟ้า เรือ หรือรถยนต์ได้ แอปจะผสมให้ เช่น ปั่นจักรยานไปรถไฟฟ้าแล้วเดินต่อ แล้วเลือกทางที่ได้ทั้งเวลาและฝุ่นดีที่สุด (นาที + ฝุ่นที่ได้รับ ÷ 37.5 × ความไวต่อฝุ่น) ฝุ่นในพาหนะและการหายใจเป็นค่าประมาณของทีม เช่น รถไฟฟ้าและรถยนต์ปิดแอร์ฝุ่นเข้าน้อยกว่า ปั่นจักรยานหายใจแรงกว่าเดิน · สายรถเมล์และเรือ: OpenStreetMap · เวลารถเมล์ เรือ รถไฟฟ้า เป็นค่าเฉลี่ย ไม่ใช่ตารางเดินรถจริง</p><p><b>เส้นทาง:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>รถเมล์ เรือ:</b> OpenStreetMap · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
   settings: 'ตั้งค่า', close: 'ปิด',
   meTitle: 'เกี่ยวกับคุณ', ageLbl: 'อายุ', ageChild: 'ต่ำกว่า 12 ปี', ageAdult: '12–64 ปี', ageOlder: '65 ปีขึ้นไป',
   condLbl: 'สุขภาพ (เลือกได้หลายข้อ)', cAsthma: 'หอบหืด', cAllergy: 'ภูมิแพ้', cCopd: 'โรคปอดเรื้อรัง', cHeart: 'โรคหัวใจ',
@@ -1296,6 +1349,28 @@ th: {
   dTrafficLive: 'จราจรสดจาก TomTom · ติดขัด {p}%', dTrafficTod: 'จราจรประมาณจากช่วงเวลา: {lvl}',
   todRush: 'ชั่วโมงเร่งด่วน', todNormal: 'ปกติ', todQuiet: 'รถน้อย', dNoRoads: 'ไม่มีข้อมูลถนนนอกกรุงเทพฯ',
   dTime: 'ฝุ่นเปลี่ยนระหว่างเดิน (พยากรณ์)', dTotal: 'รวม',
+  dTimeTrip: 'ฝุ่นเปลี่ยนระหว่างเดินทาง (พยากรณ์)', dRoadSubTrip: 'ริมถนนใหญ่ {p}% ของทาง',
+  dInside: 'อากาศในพาหนะ', dInsideSub: 'ค่าประมาณของทีม: รถไฟฟ้าและรถยนต์ที่ปิดกระจกเปิดแอร์ มีฝุ่นเข้าน้อยกว่าข้างนอก',
+  dDoseNote: 'ฝุ่นที่ได้รับ = ค่าฝุ่น × เวลา × การหายใจ ปั่นจักรยานหายใจแรงกว่าเดิน นั่งในรถหายใจเบากว่า (ค่าประมาณของทีม)',
+  mdWalk: 'เดิน', mdBike: 'จักรยานเช่า', mdMoto: 'มอเตอร์ไซค์', mdBus: 'รถเมล์', mdTrain: 'รถไฟฟ้า', mdBoat: 'เรือ', mdCar: 'รถยนต์',
+  modesAria: 'เลือกพาหนะ', modeOne: 'ต้องเปิดไว้อย่างน้อย 1 แบบ',
+  routingMix: 'กำลังหาวิธีเดินทางและคำนวณฝุ่น…', tooFarAll: 'ไกลเกิน {km} กม.',
+  farAuto: 'ไกลเกิน {km} กม. สำหรับการเดิน เปิดรถไฟฟ้า รถเมล์ และเรือให้แล้ว',
+  longWalkNote: 'ทางนี้เดินไกล ลองเปิดจักรยานเช่า รถเมล์ หรือรถไฟฟ้าด้านบนเพื่อเปรียบเทียบ',
+  noStopsNote: 'ไม่พบป้ายรถเมล์ ท่าเรือ หรือสถานีรถไฟฟ้าในระยะเดินจากจุดเริ่มต้นหรือปลายทาง',
+  noTransitNote: 'หาทางด้วยรถเมล์ เรือ หรือรถไฟฟ้าที่เลือกไว้ไม่ได้',
+  transitFail: 'โหลดข้อมูลรถเมล์ เรือ และรถไฟฟ้าไม่ได้',
+  mixNote: 'เวลาของรถเมล์ เรือ และรถไฟฟ้าเป็นค่าประมาณจากความเร็วและเวลารอโดยเฉลี่ย ไม่ใช่ตารางเดินรถจริง ข้อมูลสายรถมาจาก OpenStreetMap ตรวจสอบสายก่อนออกเดินทาง',
+  tagBest: 'แนะนำ', xfer1: 'ต่อรถ 1 ครั้ง', xferN: 'ต่อรถ {n} ครั้ง',
+  lgWalk: 'เดิน', lgBike: 'จักรยานเช่า', lgMoto: 'มอเตอร์ไซค์', lgMotoTaxi: 'วินมอเตอร์ไซค์', lgCar: 'รถยนต์ / แท็กซี่', lgBus: 'รถเมล์สาย {ref}', lgBoat: 'เรือสาย {ref}',
+  lgToward: 'ไปทาง {to}', lgRide: 'ขึ้นที่ {from} ลงที่ {to} ({n} {u})', lgWait: 'รอราว {n} นาที',
+  uStops: 'ป้าย', uStations: 'สถานี', uPiers: 'ท่า',
+  lgBikeSub: 'หาและปลดล็อกจักรยานในแอป เช่น Anywheel ราว 3 นาที แล้วจอดคืนในจุดจอด', lgReady: 'รวมเวลาเรียกรถหรือเตรียมตัว {n} นาที', lgChange: 'เดินไปต่อรถ',
+  legDustNote: 'ตัวเลขด้านขวาคือฝุ่นที่คาดว่าจะเจอในแต่ละช่วง รวมอากาศในพาหนะแล้ว (ค่าประมาณของทีม)',
+  stopUnnamed: 'ป้ายรถเมล์', pierUnnamed: 'ท่าเรือ',
+  nBoard: 'ขึ้น {line} ไปทาง {to} ที่ {at}', nAlight: 'ลงที่ {at}', nBike: 'หยิบจักรยานเช่าแล้วปั่นต่อ', nPark: 'จอดจักรยานในจุดจอด', nTaxi: 'ขึ้นวินมอเตอร์ไซค์', nTaxiTo: 'ขึ้นวินมอเตอร์ไซค์ไป {to}',
+  arrivedSubTrip: 'ใช้เวลา {dur} · ฝุ่นเฉลี่ยตามทาง {v} µg/m³', dirBtnAll: 'เส้นทาง',
+  planTrip: 'วางแผนการเดินทาง', quickAria: 'เส้นทางด้วยพาหนะ', qWalk: 'เดิน', qBike: 'จักรยาน', qTransit: 'รถสาธารณะ', qMoto: 'มอเตอร์ไซค์', qCar: 'รถยนต์',
   outTitle: 'อากาศระหว่างทาง', windLine: 'ลมจากทิศ{dir} {v} กม./ชม.', calm: 'ลมสงบ',
   dirs: ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'],
   trend3: 'ใน 3 ชม. ข้างหน้า ฝุ่น{dir} {p}%', up: 'เพิ่มขึ้น', down: 'ลดลง', flat3: 'ใน 3 ชม. ข้างหน้า ฝุ่นค่อนข้างคงที่',
@@ -1427,7 +1502,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, stations 25–150 km upwind (smoke from burning arrives later), the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.2 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.3) and within ±5 µg/m³ about 2 in 3 times, so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Walking routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, stations 25–150 km upwind (smoke from burning arrives later), the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.2 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.3) and within ±5 µg/m³ about 2 in 3 times, so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Other vehicles:</b> switch on bike share (like Anywheel), motorbike or motorbike taxi, bus, train, boat or car and maet mixes them, e.g. a bike to the skytrain then a short walk, and picks the best balance of time and dust (minutes + dust you breathe ÷ 37.5 × your sensitivity). Dust inside vehicles and breathing are estimates made by our team: air-conditioned trains and cars let in less dust, cycling means breathing harder than walking. Bus and boat lines: OpenStreetMap. Bus, boat and train times are averages, not live timetables.</p><p><b>Routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Bus and boat lines:</b> OpenStreetMap · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
   settings: 'Settings', close: 'Close',
   meTitle: 'About you', ageLbl: 'Age', ageChild: 'Under 12', ageAdult: '12–64', ageOlder: '65+',
   condLbl: 'Health (pick any)', cAsthma: 'Asthma', cAllergy: 'Allergies', cCopd: 'Chronic lung disease', cHeart: 'Heart disease',
@@ -1561,6 +1636,28 @@ en: {
   dTrafficLive: 'Live TomTom traffic · {p}% congested', dTrafficTod: 'Traffic estimated from time of day: {lvl}',
   todRush: 'rush hour', todNormal: 'normal', todQuiet: 'light', dNoRoads: 'No road data outside Bangkok',
   dTime: 'Dust change while walking (forecast)', dTotal: 'Combined',
+  dTimeTrip: 'Dust change during the trip (forecast)', dRoadSubTrip: '{p}% of the way beside main roads',
+  dInside: 'Air inside vehicles', dInsideSub: 'Team estimate: trains, and cars with windows shut and air conditioning on, let in less dust than outside',
+  dDoseNote: 'Dust you breathe = dust level × time × breathing: cycling means breathing harder than walking, sitting in a vehicle less (team estimate).',
+  mdWalk: 'Walk', mdBike: 'Bike share', mdMoto: 'Motorbike', mdBus: 'Bus', mdTrain: 'Train', mdBoat: 'Boat', mdCar: 'Car',
+  modesAria: 'Ways of travelling', modeOne: 'Keep at least one switched on',
+  routingMix: 'Finding ways to get there and dust levels…', tooFarAll: 'Further than {km} km',
+  farAuto: 'Further than {km} km is too far to walk, so train, bus and boat are switched on',
+  longWalkNote: 'That is a long walk: switch on bike share, bus or train above to compare.',
+  noStopsNote: 'No bus stop, pier or train station within walking distance of the start or the end.',
+  noTransitNote: 'No trip found with the bus, boat or train lines you picked.',
+  transitFail: 'Could not load the bus, boat and train lines.',
+  mixNote: 'Bus, boat and train times are estimates from average speeds and waits, not live timetables. Lines come from OpenStreetMap: check yours before you go.',
+  tagBest: 'Best', xfer1: '1 change', xferN: '{n} changes',
+  lgWalk: 'Walk', lgBike: 'Shared bike', lgMoto: 'Motorbike', lgMotoTaxi: 'Motorbike taxi', lgCar: 'Car or taxi', lgBus: 'Bus {ref}', lgBoat: 'Boat {ref}',
+  lgToward: 'towards {to}', lgRide: 'board at {from}, get off at {to} ({n} {u})', lgWait: 'about {n} min wait',
+  uStops: 'stops', uStations: 'stations', uPiers: 'piers',
+  lgBikeSub: 'find and unlock a bike in its app (e.g. Anywheel), about 3 min, then park it in a bike zone', lgReady: 'includes {n} min to get going', lgChange: 'walk to change',
+  legDustNote: 'The number on the right is the dust expected on each leg, including the air inside vehicles (team estimate).',
+  stopUnnamed: 'bus stop', pierUnnamed: 'pier',
+  nBoard: 'Take {line} towards {to} at {at}', nAlight: 'Get off at {at}', nBike: 'Get a shared bike and ride', nPark: 'Park the bike in a bike zone', nTaxi: 'Take a motorbike taxi', nTaxiTo: 'Take a motorbike taxi to {to}',
+  arrivedSubTrip: 'Trip {dur} · average dust on the way {v} µg/m³', dirBtnAll: 'Directions',
+  planTrip: 'Plan a trip', quickAria: 'Directions by', qWalk: 'Walk', qBike: 'Bike', qTransit: 'Transit', qMoto: 'Motorbike', qCar: 'Car',
   outTitle: 'Air on the way', windLine: 'Wind from {dir}, {v} km/h', calm: 'Calm',
   dirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   trend3: 'Next 3 hours: dust {dir} {p}%', up: 'up', down: 'down', flat3: 'Next 3 hours: dust about steady',
@@ -2117,10 +2214,24 @@ function renderSeason() {
 }
 
 /* ================= routing ================= */
-async function osrm(pts, alts) {
-  const url = OSRM_FOOT + pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';') +
+// The public router (FOSSGIS) asks for fair use, and a trip with vehicles needs a dozen or more answers. So: at most 2
+// requests at a time from this page, a short gap between them, and one retry after a pause if it is busy (429).
+const router = {busy: 0, q: [], last: 0};
+function routerGet(url, ms) { return new Promise((res, rej) => { router.q.push({url, ms, res, rej, tries: 0}); routerNext(); }); }
+function routerNext() {
+  if (router.busy >= 2 || !router.q.length) return;
+  const gap = router.last + 250 - Date.now();
+  if (gap > 0) { setTimeout(routerNext, gap); return; }
+  const job = router.q.shift(); router.busy++; router.last = Date.now();
+  getJSON(job.url, job.ms).then(job.res, e => {
+    if (job.tries++ < 1 && (e instanceof TypeError || /429/.test(e.message))) setTimeout(() => { router.q.unshift(job); routerNext(); }, 1500);
+    else job.rej(e);
+  }).finally(() => { router.busy--; routerNext(); });
+}
+async function osrm(pts, alts, prof = 'foot') {
+  const url = OSRM_ANY(prof) + pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';') +
     `?overview=full&geometries=geojson&steps=true${alts ? '&alternatives=true' : ''}`;
-  const d = await getJSON(url, 20000);
+  const d = await routerGet(url, 20000);
   if (d.code !== 'Ok' || !d.routes?.length) throw new Error(d.code || 'NoRoute');
   return d.routes.map(r => ({coords: r.geometry.coordinates.map(([lon, lat]) => ({lat, lon})), dist: r.distance, dur: r.duration,
     steps: (r.legs || []).flatMap(leg => (leg.steps || []).map(s => ({type: s.maneuver.type, mod: s.maneuver.modifier || '', exit: s.maneuver.exit,
@@ -2178,10 +2289,10 @@ function cleanRoute(r) {
   const len = lineLen(c), secPerM = r.dist > 0 ? r.dur / r.dist : 0.78;
   return {coords: c, dist: len, dur: len * secPerM, steps: buildSteps(r.steps, c)};
 }
-async function candidates(A, B) {
+async function candidates(A, B, quick = false) { // quick: only the router's own alternatives (1 request, used with vehicles on)
   const D = dist(A, B);
   const jobs = [osrm([A, B], true)];
-  if (D > 600) {
+  if (D > 600 && !quick) {
     const mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
     const dx = (B.lon - A.lon) * RAD * Math.cos(mid.lat * RAD) * R, dy = (B.lat - A.lat) * RAD * R, L = Math.hypot(dx, dy);
     const px = -dy / L, py = dx / L; // unit vector perpendicular to the straight line (east, north)
@@ -2200,42 +2311,77 @@ function overlap(a, b) { // share of route a lying within 25 m of route b
   for (const p of pa) for (const q of pb) { if (Math.abs(p.lat - q.lat) < 0.0004 && dist(p, q) < 25) { hit++; break; } }
   return hit / pa.length;
 }
-// Each piece of route: station PM2.5 (wind-weighted) × (1 + busy-road extra × traffic) × dust change by the time you get there.
+// How each way of travelling changes the dust you take in (team judgment, facts F30; not measured):
+// air = air you are in compared with the street outside (closed windows and air conditioning filter some out),
+// road = how much of the busy-road extra reaches you, breath = how much air you breathe compared with walking.
+const MODE = {
+  walk:  {air: 1,   road: 1,   breath: 1},
+  bike:  {air: 1,   road: 1,   breath: 1.8},
+  moto:  {air: 1,   road: 1.3, breath: 0.7},  // in the traffic lane, right behind exhaust pipes
+  car:   {air: 0.5, road: 1,   breath: 0.5},  // windows closed, air conditioning on recirculate
+  bus:   {air: 0.8, road: 1,   breath: 0.6},  // a mix of air-conditioned and open-window buses
+  train: {air: 0.4, road: 0,   breath: 0.6},  // air-conditioned, above or under the road
+  boat:  {air: 1,   road: 0,   breath: 0.6},  // open air on the water, away from road traffic
+  ready: {air: 1,   road: 1,   breath: 0.8},  // getting a bike or a taxi, parking
+  waitBus:   {air: 1,   road: 1,   breath: 0.6},  // at the roadside bus stop
+  waitTrain: {air: 0.7, road: 0.3, breath: 0.6},  // station platform
+  waitBoat:  {air: 1,   road: 0,   breath: 0.6},  // pier
+};
+// Each piece of the trip: station PM2.5 (wind-weighted) × (1 + busy-road extra × traffic) × dust change by the time you get
+// there × the air inside your vehicle. A walking route is a trip with one walking leg. Waiting (for a bus, a bike, a boat)
+// is a piece with no length, at the stop. Dust you breathe = that value × breathing × minutes.
 function score(r, live, ctx) {
-  const segs = [], secPerM = r.dist ? r.dur / r.dist : 0.78; let cum = 0;
-  for (let i = 1; i < r.coords.length; i++) {
-    const a = r.coords[i - 1], b = r.coords[i], L = dist(a, b); if (!L) continue;
+  if (!r.legs) r.legs = [{mode: 'walk', coords: r.coords, dist: r.dist, dur: r.dur, at0: 0}];
+  const segs = []; let tau = 0;
+  const piece = (a, b, L, at0, m, dt, tmid, li) => {
     const mid = {lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2};
     const inc = roadInc(mid), live1 = inc > 0 && ctx.trafficLive ? ttNear(mid) : null;
-    segs.push({a, b, L, at0: cum, base: live.length ? pmAt(mid, live, ctx.wind) : null, inc, tm: live1 ? live1.mult : null, tc: live1 ? live1.c : null, tau: (cum + L / 2) * secPerM});
-    cum += L;
-  }
+    segs.push({a, b, L, at0, m, dt, li, base: live.length ? pmAt(mid, live, ctx.wind) : null, inc, tm: live1 ? live1.mult : null, tc: live1 ? live1.c : null, tau: tmid});
+  };
+  r.legs.forEach((g, li) => {
+    const c = g.coords, at0 = g.at0 || 0;
+    if (g.pre) { piece(c[0], c[0], 0, at0, g.waitMode || 'ready', g.pre, tau + g.pre / 2, li); tau += g.pre; }
+    const secPerM = g.dist ? g.dur / g.dist : 0.78; let along = 0;
+    for (let i = 1; i < c.length; i++) {
+      const L = dist(c[i - 1], c[i]); if (!L) continue;
+      piece(c[i - 1], c[i], L, at0 + along, g.mode, L * secPerM, tau + (along + L / 2) * secPerM, li);
+      along += L;
+    }
+    tau += g.dur;
+    if (g.post) { const e = c[c.length - 1]; piece(e, e, 0, at0 + along, 'ready', g.post, tau + g.post / 2, li); tau += g.post; }
+  });
   r.segs = segs;
-  const now = Date.now(); let tot = 0, cov = 0, acc = 0, accBase = 0, accRoad = 0, max = -Infinity, roadLen = 0, liveLen = 0, cAcc = 0;
+  const now = Date.now(); let tot = 0, cov = 0, acc = 0, dose = 0, accBase = 0, accRoad = 0, accTime = 0, max = -Infinity, roadLen = 0, moveLen = 0, liveT = 0, cAcc = 0;
+  const legAcc = r.legs.map(() => ({t: 0, v: 0, d: 0}));
   for (const s of segs) {
-    tot += s.L; s.v = segValue(s, now, ctx);
-    if (s.inc >= 0.05) roadLen += s.L;
-    if (s.tm != null) { liveLen += s.L; cAcc += s.tc * s.L; }
+    const k = MODE[s.m] || MODE.walk;
+    tot += s.dt; s.v = segValue(s, now, ctx);
+    if (s.L) { moveLen += s.L; if (s.inc >= 0.05 && k.road > 0) roadLen += s.L; }
+    if (s.tm != null) { liveT += s.dt; cAcc += s.tc * s.dt; }
     if (s.v == null) continue;
-    cov += s.L; acc += s.v * s.L; accBase += s.base * s.L; accRoad += s.base * (1 + s.inc * traffic(s, now + s.tau * 1000)) * s.L;
+    const road = s.base * (1 + s.inc * k.road * traffic(s, now + s.tau * 1000)), timed = road * ctx.model.trend(now + s.tau * 1000);
+    cov += s.dt; acc += s.v * s.dt; dose += s.v * k.breath * s.dt; accBase += s.base * s.dt; accRoad += road * s.dt; accTime += timed * s.dt;
+    const la = legAcc[s.li]; la.t += s.dt; la.v += s.v * s.dt; la.d += s.v * k.breath * s.dt;
     if (s.v > max) max = s.v;
   }
+  r.legs.forEach((g, i) => { const la = legAcc[i]; g.avg = la.t ? la.v / la.t : null; g.exposure = la.t ? la.d / 60 : null; });
   r.coverage = tot ? cov / tot : 0;
   r.avg = cov ? acc / cov : null; r.max = cov ? max : null;
-  r.exposure = r.avg != null ? r.avg * r.dur / 60 : null; // µg/m³ × minutes
-  r.parts = cov ? {base: accBase / cov, road: accRoad / accBase, time: acc / accRoad, roadShare: roadLen / tot,
-    liveTraffic: liveLen > 0, congestion: liveLen ? cAcc / liveLen : null, todKey: todLabel(now)} : null;
+  // Dust you breathe, in µg/m³ × minutes of walking. For a walking route this is the average × the walking time, as before.
+  r.exposure = cov ? dose / cov * tot / 60 : null;
+  r.parts = cov ? {base: accBase / cov, road: accRoad / accBase, time: accTime / accRoad, inside: acc / accTime, roadShare: moveLen ? roadLen / moveLen : 0,
+    liveTraffic: liveT > 0, congestion: liveT ? cAcc / liveT : null, todKey: todLabel(now)} : null;
 }
 function traffic(s, t) { return s.tm != null ? s.tm * todMult(t) / todMult(Date.now()) : todMult(t); }
 function segValue(s, T0, ctx) {
   if (s.base == null) return null;
-  const t = T0 + s.tau * 1000;
-  return s.base * (1 + s.inc * traffic(s, t)) * ctx.model.trend(t);
+  const t = T0 + s.tau * 1000, k = MODE[s.m] || MODE.walk;
+  return s.base * (1 + s.inc * k.road * traffic(s, t)) * ctx.model.trend(t) * k.air;
 }
 function exposureAt(r, T0, ctx) {
-  let acc = 0, cov = 0;
-  for (const s of r.segs) { const v = segValue(s, T0, ctx); if (v == null) continue; acc += v * s.L; cov += s.L; }
-  return cov ? acc / cov * r.dur / 60 : null;
+  let acc = 0, cov = 0, tot = 0;
+  for (const s of r.segs) { tot += s.dt; const v = segValue(s, T0, ctx); if (v == null) continue; acc += v * (MODE[s.m] || MODE.walk).breath * s.dt; cov += s.dt; }
+  return cov ? acc / cov * tot / 60 : null;
 }
 function bestTime(r, ctx) { // best departure in the next 6 hours for this route
   if (r.exposure == null || !ctx.model.ok) return null;
@@ -2280,19 +2426,423 @@ function choose(uniq, live, ctx) {
   });
   return pick.sort((a, b) => (b.isRec - a.isRec) || ((a.exposure ?? Infinity) - (b.exposure ?? Infinity)) || a.dur - b.dur);
 }
-async function computeTrip(A, B, force) {
+// modes: the ways of travelling switched on (MODES_ALL). Only ['walk'] (the default, also used by the morning alert)
+// gives the walking routes exactly as before. With vehicles on, walking routes are still compared when the trip is short.
+async function computeTrip(A, B, force, modes = ['walk']) {
   const D = dist(A, B), mid = {lat: (A.lat + B.lat) / 2, lon: (A.lon + B.lon) / 2};
-  const [c, a, w] = await Promise.allSettled([candidates(A, B), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}, {p: mid, r: 150000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
-  if (c.status === 'rejected') throw c.reason;
+  const want = new Set(modes), vehicles = modes.some(m => m !== 'walk'), T0 = Date.now();
+  const jobs = {
+    walk: want.has('walk') && D <= (vehicles ? WALK_MIX_KM : MAX_WALK_KM) * 1000 ? candidates(A, B, vehicles) : null,
+    bike: want.has('bike') && D <= 40000 ? directPlan('bike', A, B, T0) : null,
+    moto: want.has('moto') ? directPlan('moto', A, B, T0) : null,
+    car: want.has('car') ? directPlan('car', A, B, T0) : null,
+    transit: TRANSIT_MODES.some(m => want.has(m)) ? transitPlans(A, B, want, T0) : null,
+  };
+  const keys = Object.keys(jobs);
+  const settled = await Promise.allSettled([...keys.map(k => jobs[k]), ensureAir([{p: mid, r: D / 2 + IDW_RADIUS + 3000}, {p: mid, r: 150000}], force), loadWeather(mid, force), loadRoads(), loadFires(force)]);
+  const res = Object.fromEntries(keys.map((k, i) => [k, settled[i]])), [a, w] = settled.slice(keys.length);
   if (a.status === 'rejected') state.airError = true;
+  let uniq = [];
+  if (jobs.walk) {
+    if (res.walk.status === 'fulfilled') uniq = prefilter(res.walk.value, B);
+    else if (!vehicles) throw res.walk.reason;
+  }
+  const others = [];
+  for (const k of ['bike', 'moto', 'car']) if (jobs[k] && res[k].status === 'fulfilled') others.push(res[k].value);
+  if (jobs.transit && res.transit.status === 'fulfilled') others.push(...res.transit.value);
+  if (!uniq.length && !others.length) throw (['transit', 'car', 'moto', 'bike', 'walk'].map(k => res[k]?.reason).find(Boolean) || new Error('NoRoute'));
   const model = w.status === 'fulfilled' ? buildModel(w.value, localPM(mid)) : flatModel;
   const wind = model.windFrom != null ? {from: model.windFrom, kmh: model.windKmh} : null;
-  const uniq = prefilter(c.value, B);
-  const tr = state.ttKey ? await loadTraffic(uniq).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};
+  const tr = state.ttKey ? await loadTraffic([...uniq, ...others]).catch(() => ({ok: false, reason: 'error'})) : {ok: false, reason: 'nokey'};
   // Warning only: the fire score does not change the PM2.5 numbers (not calibrated yet).
   const ctx = {model, wind, trafficLive: tr.ok, fire: fireRisk(mid, model), mid};
-  const routes = choose(uniq, a.status === 'fulfilled' ? liveStations() : [], ctx);
-  return {routes, airOk: a.status === 'fulfilled', ctx, traffic: tr, roadsOk: inRoadArea(mid), best: bestTime(routes[0], ctx)};
+  const live = a.status === 'fulfilled' ? liveStations() : [];
+  let routes;
+  if (!others.length) routes = choose(uniq, live, ctx);
+  else {
+    const walks = uniq.length ? choose(uniq, live, ctx).slice(0, 2) : [];
+    walks.forEach(r => { r.kind = 'walk'; });
+    others.forEach(r => score(r, live, ctx));
+    routes = rankPlans([...walks, ...others]);
+  }
+  const notes = {mixed: !!others.length, longWalk: !vehicles && D > WALK_MIX_KM * 1000,
+    transit: jobs.transit ? (res.transit.status === 'rejected' ? 'fail' : res.transit.value.why || '') : ''};
+  return {routes, airOk: a.status === 'fulfilled', ctx, traffic: tr, roadsOk: inRoadArea(mid), best: bestTime(routes[0], ctx), notes};
+}
+
+/* ================= trips with other vehicles: shared bike, motorbike, car, bus, train, boat ================= */
+// A plan is a list of legs. Each leg has a way of travelling (MODE), its line on the map, how long it moves (dur),
+// and time spent before it moves (pre: waiting for the bus, finding a bike) and after (post: parking, leaving the station).
+// Bus and boat lines come from OpenStreetMap (transit-bkk.json, tools/transit_snapshot.py), train lines from rail-bkk.json.
+// There are no live timetables: times below are averages (team judgment from typical Bangkok speeds and waits, facts F30).
+const TRANSIT_MODES = ['bus', 'train', 'boat'];
+const TT = {
+  walk: 1.25, detour: 1.3,                       // m/s between stops; straight line × 1.3 ≈ distance on the street
+  ready: {bike: 180, moto: 120, car: 240},       // find and unlock a shared bike / get the motorbike or a motorbike taxi / get the car or a taxi
+  park: {bike: 60, moto: 60, car: 120},
+  rail: {BTS: [35, 30, 240], MRT: [35, 30, 240], ARL: [50, 40, 360], SRT: [45, 40, 540]}, // km/h between stations, seconds at each station, average wait
+  railIn: 120,                                   // stairs and gates, in and out of a station (half each way)
+  busWait: 480,                                  // average wait at the bus stop
+  boat: [18, 40, 600],                           // express boats: km/h, seconds at each pier, average wait
+  board: 120,                                    // search only: each boarding counts 2 min more, so trips with fewer changes win
+  slowW: 1.3,                                    // search only: a minute of walking or waiting counts 1.3 minutes
+  access: {walk: 1200, bike: 4000, moto: 5000},  // how far from the start or end to look for stops (m, straight line)
+  transfer: 350,                                 // walk up to this far between stops to change
+  kmh: {bike: 14, moto: 25},                     // straight-line estimates before the real route is known
+};
+const busKmh = t => 20 / Math.max(0.8, todMult(t));  // about 14 km/h at rush hour, 20 in the day, 25 at night
+const carSlow = t => 0.7 + 0.6 * todMult(t);        // OSRM car times are for empty roads
+const motoSlow = t => 0.75 + 0.25 * todMult(t);     // motorbikes weave through traffic
+const slowOf = (mode, t) => mode === 'car' ? carSlow(t) : mode === 'moto' ? motoSlow(t) : 1;
+const PROF = {walk: 'foot', bike: 'bike', moto: 'car', car: 'car'};
+const osrmMemo = new Map();
+function osrmOnce(pts, prof) { // the same request is often made twice (motorbike and car, shared stops)
+  const key = prof + pts.map(p => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join(';');
+  if (!osrmMemo.has(key)) {
+    if (osrmMemo.size > 80) osrmMemo.clear();
+    osrmMemo.set(key, osrm(pts, false, prof).catch(e => { osrmMemo.delete(key); throw e; }));
+  }
+  return osrmMemo.get(key);
+}
+// One leg by street (walk, bike, motorbike, car). If the router fails, a straight line with an estimated time.
+async function streetLeg(mode, P, Q, T0, extra = {}) {
+  const D = dist(P, Q);
+  if (D < 25) return null;
+  const pre = extra.pre ?? TT.ready[mode] ?? 0, post = extra.post ?? TT.park[mode] ?? 0;
+  try {
+    const r = cleanRoute((await osrmOnce([P, Q], PROF[mode]))[0]);
+    if (r.coords.length > 1) return {mode, coords: r.coords, dist: r.dist, dur: r.dur * slowOf(mode, T0), steps: r.steps, pre, post, ...extra};
+  } catch {}
+  const v = mode === 'walk' ? TT.walk : (TT.kmh[mode] || 30) / 3.6;
+  return {mode, coords: [P, Q], dist: D, dur: D * TT.detour / v * slowOf(mode, T0), steps: [], pre, post, straight: true, ...extra};
+}
+async function directPlan(mode, A, B, T0) {
+  const g = await streetLeg(mode, A, B, T0);
+  if (!g || g.straight) throw new Error('NoRoute');
+  return makePlan(mode, [g]);
+}
+// Join legs into one plan: one line for the map and turn-by-turn, with each leg's distance from the start.
+function makePlan(kind, legs) {
+  legs = legs.filter(Boolean);
+  const coords = [], starts = [];
+  for (const g of legs) {
+    let c = g.coords;
+    if (coords.length && dist(coords[coords.length - 1], c[0]) < 1) { starts.push(coords.length - 1); c = c.slice(1); }
+    else starts.push(coords.length);
+    for (const p of c) coords.push(p);
+  }
+  const cum = cumDist(coords), steps = [];
+  legs.forEach((g, i) => {
+    g.at0 = cum[starts[i]]; g.dist = lineLen(g.coords);
+    const ride = TRANSIT_MODES.includes(g.mode);
+    if (g.mode === 'bike') steps.push({type: 'bike', at: g.at0, leg: g});
+    if (g.mode === 'moto' && g.taxi) steps.push({type: 'taxi', at: g.at0, leg: g});
+    if (ride) steps.push({type: 'board', at: g.at0, leg: g});
+    for (const s of g.steps || []) steps.push({...s, at: s.at + g.at0});
+    if (ride) steps.push({type: 'alight', at: g.at0 + g.dist, leg: g});
+    if (g.mode === 'bike' && i < legs.length - 1) steps.push({type: 'park', at: g.at0 + g.dist, leg: g});
+  });
+  steps.sort((a, b) => a.at - b.at);
+  return {kind, legs, coords, dist: cum[cum.length - 1] || 0, dur: legs.reduce((s, g) => s + (g.pre || 0) + g.dur + (g.post || 0), 0), steps,
+    changes: Math.max(0, legs.filter(g => TRANSIT_MODES.includes(g.mode)).length - 1)};
+}
+// Best balance of time and dust: minutes + dust you breathe ÷ 37.5 (the Thai standard) × your sensitivity, so a minute of
+// walking at 37.5 µg/m³ counts as two minutes for most people. Team judgment, facts F30.
+function rankPlans(list) {
+  // the same rides with a slower and dustier way to or from the stops is not worth showing
+  list = list.filter(r => !r.rides || !list.some(q => q !== r && q.rides === r.rides && q.dur <= r.dur && (q.exposure ?? 0) <= (r.exposure ?? 0) && (q.dur < r.dur || (q.exposure ?? 0) < (r.exposure ?? 0))));
+  const sens = sensitivity(), withDust = list.every(r => r.exposure != null);
+  const cost = r => r.dur / 60 + (withDust ? sens * r.exposure / 37.5 : 0);
+  list.forEach(r => { r.cost = cost(r); });
+  const fastest = list.reduce((a, b) => b.dur < a.dur ? b : a);
+  const least = list.reduce((a, b) => (b.exposure ?? Infinity) < (a.exposure ?? Infinity) ? b : a);
+  const rec = list.reduce((a, b) => b.cost < a.cost ? b : a);
+  const save = fastest.exposure && least.exposure != null ? (fastest.exposure - least.exposure) / fastest.exposure : 0;
+  list.forEach(r => {
+    r.isFast = r === fastest; r.isRec = r === rec; r.mixed = true;
+    r.isClean = r === least && r.exposure != null && (r === fastest || save >= minSave());
+  });
+  const sorted = [...list].sort((a, b) => (b.isRec - a.isRec) || a.cost - b.cost), keep = [rec, fastest, least];
+  for (const r of sorted) if (!keep.includes(r)) keep.push(r);
+  return [...new Set(keep)].slice(0, 6).sort((a, b) => (b.isRec - a.isRec) || a.cost - b.cost);
+}
+
+/* ---- the bus, boat and train network ---- */
+// Stops are nodes. A line pattern is the stops of one line in travel order; riding is moving along it. You change by
+// walking up to 350 m to another stop. Boats and trains run both ways; a bus line mapped one way only is assumed to come
+// back along the same roads (approximate).
+const net = {p: null, stops: [], pats: [], byStop: [], grid: new Map(), N: 0, near: new Map()};
+const NET_CELL = 0.01;
+function netStop(s) {
+  const i = net.stops.length, k = `${Math.floor(s.lat / NET_CELL)},${Math.floor(s.lon / NET_CELL)}`;
+  net.stops.push(s); net.byStop.push([]);
+  if (!net.grid.has(k)) net.grid.set(k, []);
+  net.grid.get(k).push(i);
+  return i;
+}
+function stopsNear(p, r) {
+  const out = [], i0 = Math.floor(p.lat / NET_CELL), j0 = Math.floor(p.lon / NET_CELL), n = Math.ceil(r / 1050);
+  for (let di = -n; di <= n; di++) for (let dj = -n; dj <= n; dj++)
+    for (const i of net.grid.get(`${i0 + di},${j0 + dj}`) || []) { const d = dist(p, net.stops[i]); if (d <= r) out.push({i, d}); }
+  return out;
+}
+function netPat(p) {
+  if (p.st.length < 2) return;
+  for (let k = 1; k < p.at.length; k++) if (p.at[k] < p.at[k - 1]) p.at[k] = p.at[k - 1];
+  const pi = net.pats.length;
+  p.base = net.N; net.N += p.st.length;
+  p.st.forEach((s, k) => net.byStop[s].push([pi, k]));
+  net.pats.push(p);
+}
+function decodeLine(g, sc) {
+  const out = []; let a = 0, b = 0;
+  for (let i = 0; i < g.length; i += 2) { a += g[i]; b += g[i + 1]; out.push({lat: a / sc, lon: b / sc}); }
+  return out;
+}
+function loadNet() {
+  return net.p ||= (async () => {
+    const tr = await getJSON('transit-bkk.json', 30000);
+    if (!railData) { try { await (railLoading ||= getJSON('rail-bkk.json?v=track').then(d => { railData = d; drawRail(); })); } catch { railLoading = null; } }
+    const sc = tr.scale, ix = tr.stops.map(s => netStop({lat: s[0] / sc, lon: s[1] / sc, th: s[2], en: s[3] || '', kind: null}));
+    const refs = new Map();
+    for (const l of tr.lines) if (l.ref) refs.set(l.m + l.ref, (refs.get(l.m + l.ref) || 0) + 1);
+    for (const l of tr.lines) {
+      const st = l.s.map(x => ix[x[0]]), at = l.s.map(x => x[1]);
+      for (const i of st) net.stops[i].kind ||= l.m;
+      const meta = {mode: l.m, ref: l.ref, th: l.name, en: l.en || l.name, colour: l.colour || (l.m === 'bus' ? '#0A8F86' : '#1668C9'), g: l.g, sc};
+      netPat({...meta, st, at});
+      const flip = n => n && n.includes('→') ? n.split('→').map(x => x.trim()).reverse().join(' → ') : n; // "A → B" the other way is "B → A"
+      if (l.m === 'boat' || (l.ref && refs.get(l.m + l.ref) === 1))
+        netPat({...meta, th: flip(meta.th), en: flip(meta.en), st: [...st].reverse(), at: at.map(x => at[at.length - 1] - x).reverse(), rev: true, atEnd: at[at.length - 1]});
+    }
+    for (const l of railData?.lines || []) {
+      const track = (l.track || []).map(part => part.map(([lat, lon]) => ({lat, lon}))).map(c => ({c, cum: cumDist(c)}));
+      for (const part of l.parts) {
+        const st = part.map(([lat, lon, th, en]) => netStop({lat, lon, th, en: en || '', kind: 'train', sys: l.sys}));
+        // The piece of track these stations are on (either way round) and how far along it each one is. Stations are
+        // matched in order, each after the one before, so a loop line (MRT Blue passes Tha Phra twice) still works.
+        const inOrder = (c, cum) => {
+          let from = 0, bad = 0; const at = [];
+          for (const [lat, lon] of part) { const q = project({lat, lon}, c, cum, from); if (!q) return null; at.push(q.at); bad = Math.max(bad, q.d); from = q.i; }
+          return {c, at, bad};
+        };
+        let best = null;
+        for (const tk of track) for (const c of [tk.c, [...tk.c].reverse()]) {
+          const m = inOrder(c, c === tk.c ? tk.cum : cumDist(c));
+          if (m && (!best || m.bad < best.bad)) best = m;
+        }
+        let c = part.map(([lat, lon]) => ({lat, lon})), at = cumDist(c);
+        if (best && best.bad < 400) ({c, at} = best);
+        const meta = {mode: 'train', sys: l.sys, ref: l.sys, th: `${l.sys} ${l.th}`, en: `${l.sys} ${l.en}`, colour: l.colour, c};
+        netPat({...meta, st, at});
+        netPat({...meta, st: [...st].reverse(), at: at.map(x => at[at.length - 1] - x).reverse(), rev: true, atEnd: at[at.length - 1]});
+      }
+    }
+    const S = net.stops.length;
+    net.S = S; net.nodePat = new Int32Array(net.N); net.nodeK = new Int32Array(net.N);
+    net.pats.forEach((p, pi) => p.st.forEach((_, k) => { net.nodePat[p.base + k] = pi; net.nodeK[p.base + k] = k; }));
+    return net;
+  })().catch(e => { net.p = null; throw e; });
+}
+function geomOf(p) { // the line's shape (reversed for the way back) and where its stops are along it
+  if (p.geo) return p.geo;
+  let c = p.c || (p.g ? decodeLine(p.g, p.sc) : null), off = 0;
+  if (!c) c = (p.rev ? [...p.st].reverse() : p.st).map(i => net.stops[i]);
+  if (p.rev) c = [...c].reverse();
+  const cum = cumDist(c);
+  if (p.rev) off = cum[cum.length - 1] - p.atEnd;
+  return p.geo = {c, cum, off};
+}
+function sliceLine(c, cum, s0, s1) {
+  const out = [pointAt(c, cum, s0)];
+  for (let i = 0; i < c.length; i++) if (cum[i] > s0 && cum[i] < s1) out.push(c[i]);
+  out.push(pointAt(c, cum, s1));
+  return out;
+}
+function waitOf(p) { return p.mode === 'train' ? (TT.rail[p.sys] || TT.rail.BTS)[2] + TT.railIn / 2 : p.mode === 'boat' ? TT.boat[2] : TT.busWait; }
+function rideSecs(p, k0, k1, T0) {
+  const m = p.at[k1] - p.at[k0], n = k1 - k0;
+  if (p.mode === 'train') { const [kmh, dw] = TT.rail[p.sys] || TT.rail.BTS; return m / (kmh / 3.6) + dw * Math.max(0, n - 1); }
+  if (p.mode === 'boat') return m / (TT.boat[0] / 3.6) + TT.boat[1] * Math.max(0, n - 1);
+  return m / (busKmh(T0) / 3.6);
+}
+function accessSecs(m, d, T0) { // straight-line estimate to or from a stop
+  if (m === 'walk') return d * TT.detour / TT.walk;
+  return TT.ready[m] + TT.park[m] + d * TT.detour / (TT.kmh[m] / 3.6) * slowOf(m, T0);
+}
+// Time by street between a place and the stops near it, for each way of getting there (walk, bike, motorbike). Walking
+// times come from the router's table service (one request), so a river or a motorway between you and a stop that looks
+// close is counted right; bike and motorbike use straight-line estimates (to keep requests to the router few), and so does
+// walking if the router does not answer. toP: from the stops to the place (the end of the trip).
+async function accessList(P, modes, kinds, T0, toP) {
+  const out = [];
+  await Promise.all(modes.map(async m => {
+    const all = stopsNear(P, TT.access[m]).filter(x => kinds.has(net.stops[x.i].kind)).sort((a, b) => a.d - b.d), near = [];
+    for (const [k, n] of [['bus', m === 'walk' ? 60 : 36], ['train', 12], ['boat', 12]]) near.push(...all.filter(x => net.stops[x.i].kind === k).slice(0, n));
+    if (!near.length) return;
+    let secs = null;
+    if (m === 'walk') try {
+      const url = OSRM_ANY(PROF[m]).replace('/route/', '/table/') + [P, ...near.map(x => net.stops[x.i])].map(q => `${q.lon.toFixed(6)},${q.lat.toFixed(6)}`).join(';') + (toP ? '?destinations=0' : '?sources=0');
+      const d = await routerGet(url, 15000);
+      if (d.code === 'Ok') secs = toP ? d.durations.slice(1).map(r => r[0]) : d.durations[0].slice(1);
+    } catch {}
+    near.forEach((x, k) => {
+      if (secs && secs[k] == null) return; // no way there by street
+      const s = secs ? secs[k] * slowOf(m, T0) + (m === 'walk' ? 0 : TT.ready[m] + TT.park[m]) : accessSecs(m, x.d, T0);
+      out.push({i: x.i, m, s});
+    });
+  }));
+  return out;
+}
+function transfersOf(i) {
+  if (!net.near.has(i)) net.near.set(i, stopsNear(net.stops[i], TT.transfer).filter(x => x.i !== i));
+  return net.near.get(i);
+}
+class Heap { // smallest cost first
+  constructor() { this.c = []; this.n = []; }
+  get size() { return this.c.length; }
+  push(c, n) {
+    const C = this.c, N = this.n; let i = C.length; C.push(c); N.push(n);
+    while (i > 0) { const p = (i - 1) >> 1; if (C[p] <= c) break; C[i] = C[p]; N[i] = N[p]; i = p; }
+    C[i] = c; N[i] = n;
+  }
+  pop() {
+    const C = this.c, N = this.n, top = [C[0], N[0]], c = C.pop(), n = N.pop();
+    if (C.length) {
+      let i = 0;
+      for (;;) { let l = 2 * i + 1; if (l >= C.length) break; if (l + 1 < C.length && C[l + 1] < C[l]) l++; if (C[l] >= c) break; C[i] = C[l]; N[i] = N[l]; i = l; }
+      C[i] = c; N[i] = n;
+    }
+    return top;
+  }
+}
+// Quickest trip by bus / train / boat (Dijkstra on stops and line patterns). o.modes: vehicles allowed; o.acc: ways to
+// get to and from stops (walk, bike, moto); o.pen: lines to avoid a bit (to find other trips).
+const H = {ACCESS: 0, BOARD: 1, RIDE: 2, XFER: 3, OUT: 4, ALIGHT: 5};
+function transitSearch(o) {
+  const S = net.S, N = S + net.N + 1, TGT = N - 1;
+  const cost = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), how = new Uint8Array(N);
+  const accBy = new Map(), egBy = new Map(), heap = new Heap();
+  const relax = (v, c, u, h) => { if (c < cost[v]) { cost[v] = c; prev[v] = u; how[v] = h; heap.push(c, v); } };
+  const serves = i => net.byStop[i].some(([pi]) => o.modes.has(net.pats[pi].mode));
+  for (const a of o.from) {
+    if (!o.acc.includes(a.m) || !serves(a.i)) continue;
+    const c = a.s * (a.m === 'walk' ? TT.slowW : 1);
+    if (c < cost[a.i]) { cost[a.i] = c; prev[a.i] = -2; how[a.i] = H.ACCESS; accBy.set(a.i, a); heap.push(c, a.i); }
+  }
+  for (const a of o.to) {
+    if (!o.acc.includes(a.m)) continue;
+    const c = a.s * (a.m === 'walk' ? TT.slowW : 1), e = egBy.get(a.i);
+    if (!e || c < e.c) egBy.set(a.i, {...a, c});
+  }
+  if (!heap.size || !egBy.size) return null;
+  while (heap.size) {
+    const [c, u] = heap.pop();
+    if (c > cost[u]) continue;
+    if (u === TGT) break;
+    if (u < S) {
+      const e = egBy.get(u);
+      if (e && (how[u] === H.ALIGHT || (how[u] === H.XFER && how[prev[u]] === H.ALIGHT))) relax(TGT, c + e.c, u, H.OUT); // only after a ride
+      for (const [pi, k] of net.byStop[u]) {
+        const p = net.pats[pi];
+        if (o.modes.has(p.mode) && k < p.st.length - 1) relax(S + p.base + k, c + waitOf(p) * TT.slowW + TT.board, u, H.BOARD);
+      }
+      if (how[u] !== H.XFER) for (const {i, d} of transfersOf(u)) relax(i, c + d * TT.detour / TT.walk * TT.slowW, u, H.XFER);
+    } else {
+      const pi = net.nodePat[u - S], k = net.nodeK[u - S], p = net.pats[pi];
+      if (k < p.st.length - 1) relax(u + 1, c + rideSecs(p, k, k + 1, o.T0) * (o.pen.get(pi) || 1), u, H.RIDE);
+      relax(p.st[k], c + (p.mode === 'train' ? TT.railIn / 2 : 0), u, H.ALIGHT);
+    }
+  }
+  if (!isFinite(cost[TGT])) return null;
+  const seq = [];
+  for (let u = TGT; u >= 0; u = prev[u]) seq.push(u);
+  seq.reverse();
+  const parts = [];
+  for (let n = 1; n < seq.length - 1; n++) {
+    const v = seq[n];
+    if (v >= S) {
+      const pi = net.nodePat[v - S], k = net.nodeK[v - S], last = parts[parts.length - 1];
+      if (how[v] === H.RIDE && last?.pi === pi) last.k1 = k; else parts.push({type: 'ride', pi, k0: k, k1: k});
+    } else if (how[v] === H.XFER) parts.push({type: 'xfer', a: seq[n - 1], b: v});
+  }
+  const first = accBy.get(seq[0]), last = egBy.get(seq[seq.length - 2]);
+  return {acc: first.m, accS: first.s, from: first.i, eg: last.m, egS: last.s, to: last.i, parts: parts.filter(p => p.type !== 'ride' || p.k1 > p.k0)};
+}
+function itinKey(it) { return [it.acc, ...it.parts.filter(p => p.type === 'ride').map(p => { const q = net.pats[p.pi]; return `${q.mode}:${q.ref || q.th}`; }), it.eg].join('>'); }
+function itinSecs(it, T0) {
+  let s = it.accS + it.egS;
+  for (const p of it.parts) {
+    if (p.type === 'ride') { const q = net.pats[p.pi]; s += waitOf(q) + rideSecs(q, p.k0, p.k1, T0) + (q.mode === 'train' ? TT.railIn / 2 : 0); }
+    else s += dist(net.stops[p.a], net.stops[p.b]) * TT.detour / TT.walk;
+  }
+  return s;
+}
+// Several good trips: the quickest, others that avoid the lines it used, and the best one for each vehicle switched on.
+async function transitPlans(A, B, want, T0) {
+  await loadNet();
+  const tm = TRANSIT_MODES.filter(m => want.has(m)), acc = ['walk', ...['bike', 'moto'].filter(m => want.has(m))], kinds = new Set(tm);
+  const [from, to] = await Promise.all([accessList(A, acc, kinds, T0, false), accessList(B, acc, kinds, T0, true)]);
+  const runs = [{modes: new Set(tm), acc, n: 3}];
+  if (acc.length > 1) runs.push({modes: new Set(tm), acc: ['walk'], n: 2});
+  if (tm.length > 1) for (const m of tm) runs.push({modes: new Set([m]), acc: ['walk'], n: 1});
+  const found = new Map();
+  for (const run of runs) {
+    const pen = new Map();
+    for (let n = 0; n < run.n; n++) {
+      const it = transitSearch({...run, pen, T0, from, to});
+      if (!it) break;
+      const key = itinKey(it);
+      if (!found.has(key)) found.set(key, Object.assign(it, {secs: itinSecs(it, T0)}));
+      for (const p of it.parts) if (p.type === 'ride') pen.set(p.pi, (pen.get(p.pi) || 1) * 1.8);
+    }
+  }
+  const list = [...found.values()].sort((a, b) => a.secs - b.secs);
+  const out = Object.assign([], {why: list.length ? '' : stopsNear(A, TT.access.walk).length && stopsNear(B, TT.access.walk).length ? 'noroute' : 'nostops'});
+  if (!list.length) return out;
+  const keep = list.slice(0, 2);
+  for (const m of tm) {
+    const b = list.find(it => it.parts.some(p => p.type === 'ride' && net.pats[p.pi].mode === m));
+    if (b && !keep.includes(b) && b.secs < list[0].secs * 1.8) keep.push(b);
+  }
+  const plans = await Promise.allSettled(keep.slice(0, 3).map(it => itinPlan(it, A, B, T0)));
+  for (const p of plans) if (p.status === 'fulfilled') out.push(p.value);
+  return out;
+}
+const stopName = i => { const s = net.stops[i]; return (state.lang === 'en' && s.en) || s.th || s.en || t(s.kind === 'boat' ? 'pierUnnamed' : 'stopUnnamed'); };
+async function itinPlan(it, A, B, T0) {
+  const S = net.stops, legs = [];
+  // a walk between stops before the first ride or after the last one is just part of the way to or from the stops
+  while (it.parts[0]?.type === 'xfer') it.from = it.parts.shift().b;
+  while (it.parts[it.parts.length - 1]?.type === 'xfer') it.to = it.parts.pop().a;
+  const near = (P, Q, s) => ({mode: 'walk', coords: [P, Q], dist: dist(P, Q), dur: s, steps: []}); // a short walk: straight line, time from the table
+  legs.push(it.acc === 'walk' && dist(A, S[it.from]) < 300 ? (dist(A, S[it.from]) < 25 ? null : near(A, S[it.from], it.accS))
+    : streetLeg(it.acc, A, S[it.from], T0, it.acc === 'walk' ? {} : {taxi: it.acc === 'moto', toName: stopName(it.from)}));
+  for (const p of it.parts) {
+    if (p.type === 'xfer') {
+      const a = S[p.a], b = S[p.b], d = dist(a, b);
+      if (d > 20) legs.push({mode: 'walk', coords: [a, b], dist: d, dur: d * TT.detour / TT.walk, steps: [], xfer: true});
+      continue;
+    }
+    const q = net.pats[p.pi], geo = geomOf(q);
+    const coords = sliceLine(geo.c, geo.cum, q.at[p.k0] + geo.off, q.at[p.k1] + geo.off);
+    legs.push({mode: q.mode, coords, dist: q.at[p.k1] - q.at[p.k0], dur: rideSecs(q, p.k0, p.k1, T0), pre: waitOf(q),
+      post: q.mode === 'train' ? TT.railIn / 2 : 0, waitMode: {bus: 'waitBus', train: 'waitTrain', boat: 'waitBoat'}[q.mode],
+      line: q, n: p.k1 - p.k0, fromName: stopName(q.st[p.k0]), toName: stopName(q.st[p.k1]), toward: stopName(q.st[q.st.length - 1])});
+  }
+  legs.push(it.eg === 'walk' && dist(S[it.to], B) < 300 ? (dist(S[it.to], B) < 25 ? null : near(S[it.to], B, it.egS))
+    : streetLeg(it.eg, S[it.to], B, T0, it.eg === 'walk' ? {} : {taxi: it.eg === 'moto'}));
+  return Object.assign(makePlan('transit', await Promise.all(legs)), {rides: itinKey({...it, acc: '', eg: ''})});
+}
+// Remaining time on a plan from a point on it (metres from the start), for turn-by-turn.
+function timeLeft(r, s) {
+  if (!r.segs?.length) return Math.max(0, r.dist - s) * (r.dist ? r.dur / r.dist : 0.78);
+  let t = 0;
+  for (const x of r.segs) {
+    if (!x.L) { if (x.at0 >= s) t += x.dt; continue; }
+    const e = x.at0 + x.L; if (e > s) t += x.dt * Math.min(1, (e - s) / x.L);
+  }
+  return t;
 }
 
 /* ================= map ================= */
@@ -2868,9 +3418,10 @@ function drawPins() {
       .on('click', () => { if (state.view !== 'add') showPlace(favPlace(f)); }).addTo(pinLayer);
   }
 }
-function runs(r) { // consecutive segments with the same colour level
+function runs(r, segs = r.segs) { // consecutive segments with the same colour level
   const out = [];
-  for (const s of r.segs) {
+  for (const s of segs) {
+    if (!s.L) continue; // waiting has no length
     const k = s.v == null ? -1 : lvIdx(s.v), last = out[out.length - 1];
     if (last && last.k === k) last.pts.push(s.b); else out.push({k, pts: [s.a, s.b]});
   }
@@ -2900,13 +3451,15 @@ function drawRoutes() {
   });
   const r = state.routes[state.sel];
   if (!r) return;
-  L.polyline(r.coords.map(ll), {color: '#1f2937', weight: 11, opacity: .78, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
-  for (const run of runs(r))
-    L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
+  if (!isMulti(r)) {
+    L.polyline(r.coords.map(ll), {color: '#1f2937', weight: 11, opacity: .78, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
+    for (const run of runs(r))
+      L.polyline(run.pts.map(ll), {color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: 7, opacity: 1, lineJoin: 'round', lineCap: 'round', interactive: false}).addTo(routeLayer);
+  } else drawLegs(r);
   if (nav.on) return;
   state.routes.forEach((r, i) => {
     const sel = i === state.sel, c = r.avg != null ? LV[lvIdx(r.avg)].c : '#aab5b8';
-    const html = `<div class="bubble${sel ? ' sel' : ''}"><i style="--c:${c}"></i>${esc(fmtDur(r.dur).s)}${r.avg != null ? ` <small>PM ${f1(r.avg)}</small>` : ''}</div>`;
+    const html = `<div class="bubble${sel ? ' sel' : ''}">${isMulti(r) ? `<span class="bm">${modeSvg(mainMode(r))}</span>` : ''}<i style="--c:${c}"></i>${esc(fmtDur(r.dur).s)}${r.avg != null ? ` <small>PM ${f1(r.avg)}</small>` : ''}</div>`;
     L.marker(ll(labelPoint(i)), {icon: icon(html), zIndexOffset: sel ? 2000 : 1000}).on('click', () => select(i)).addTo(routeLayer);
   });
 }
@@ -2949,7 +3502,7 @@ function applyLang() {
   $('#layersBtn').setAttribute('aria-label', t('lyBtn')); $('#layersBtn').title = t('lyBtn');
   const locBtn = $('#locBtn');
   if (locBtn) { locBtn.setAttribute('aria-label', t('useGps')); locBtn.title = t('useGps'); }
-  renderStatus(); renderHere(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT(); renderAuth();
+  renderStatus(); renderHere(); renderModes(); renderRoutes(); renderSaved(); drawStations(); drawRoutes(); renderWind(); renderTT(); renderAuth();
   renderView(); renderRecents(); if (state.view === 'search' && !$('#q').value.trim()) emptySuggest();
   document.title = state.lang === 'th' ? 'maet · เดินเลี่ยงฝุ่น PM2.5' : 'maet · Walk around PM2.5';
 }
@@ -3003,6 +3556,91 @@ function updateFire(p) {
   state.fire = {p, risk: fireRisk(p, state.model)}; drawFires(); renderFireCtl();
 }
 
+/* ================= UI: ways of travelling and trips with several legs ================= */
+const MODE_COL = {walk: '#1FA94A', bike: '#00A0A8', moto: '#EF6C00', car: '#5B6578', bus: '#0A8F86', train: '#0059D6', boat: '#1668C9'};
+const MODE_GLYPH = {walk: 'walker', bike: 'bike', moto: 'moto', car: 'car', bus: 'bus', train: 'train', boat: 'boat'};
+const MODE_KEY = {walk: 'mdWalk', bike: 'mdBike', moto: 'mdMoto', bus: 'mdBus', train: 'mdTrain', boat: 'mdBoat', car: 'mdCar'};
+const modeSvg = m => svgOf(MODE_GLYPH[m] || 'pin');
+const isMulti = r => !!r?.legs && !(r.legs.length === 1 && r.legs[0].mode === 'walk');
+const mainMode = r => r.legs.reduce((a, g) => g.dur > a.dur ? g : a).mode; // the leg you spend longest on
+const legColour = g => g.line?.colour || MODE_COL[g.mode] || '#8e8e93';
+function lineShort(q) { // text on a line's badge: "BTS", bus number, boat name
+  if (q.mode === 'train') return q.sys;
+  if (q.mode === 'bus') return (q.ref || '').replace(/\s*\(.*\)\s*$/, '') || t('mdBus');
+  const n = (state.lang === 'en' ? q.en : q.th) || '';
+  return (q.ref || n.replace(/^เรือ(ด่วนพิเศษ|ประจำทาง|โดยสาร|ด่วน)?\s*/, '').replace(/\s*boat$/i, '')).slice(0, 18);
+}
+const lineLong = q => q.mode === 'bus' ? (q.ref ? t('lgBus', {ref: lineShort(q)}) : t('mdBus'))
+  : q.mode === 'boat' && q.ref ? t('lgBoat', {ref: q.ref}) : (state.lang === 'en' ? q.en : q.th);
+const legTitle = g => g.line ? lineLong(g.line) : t({walk: 'lgWalk', bike: 'lgBike', moto: g.taxi ? 'lgMotoTaxi' : 'lgMoto', car: 'lgCar'}[g.mode]);
+const legMins = g => Math.max(1, Math.round(((g.pre || 0) + g.dur + (g.post || 0)) / 60));
+function legStrip(r) {
+  const chev = '<svg class="lgs" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+  return r.legs.map(g => g.line
+    ? `<span class="lgc ln" style="--lc:${legColour(g)}" title="${esc(legTitle(g))}">${modeSvg(g.mode)}${esc(lineShort(g.line))}</span>`
+    : `<span class="lgc" title="${esc(legTitle(g))}">${modeSvg(g.mode)}${legMins(g)}</span>`).join(chev);
+}
+function legList(r) { // the trip step by step, with the dust you meet on each leg
+  return '<div class="tl">' + r.legs.map(g => {
+    let sub;
+    if (g.line) sub = [t('lgToward', {to: g.toward}), t('lgRide', {from: g.fromName, to: g.toName, n: g.n, u: t(g.mode === 'train' ? 'uStations' : g.mode === 'boat' ? 'uPiers' : 'uStops')}),
+      t('lgWait', {n: Math.max(1, Math.round(g.pre / 60))})].join(' · ');
+    else if (g.mode === 'bike') sub = `${fmtDist(g.dist)} · ${t('lgBikeSub')}`;
+    else if (g.mode === 'moto' || g.mode === 'car') sub = `${fmtDist(g.dist)} · ${t('lgReady', {n: Math.round((g.pre || 0) / 60)})}`;
+    else sub = fmtDist(g.dist) + (g.xfer ? ' · ' + t('lgChange') : '');
+    const dust = g.avg != null ? `<span class="tl-m"><i style="--c:${LV[lvIdx(g.avg)].c}"></i>${f1(g.avg)}</span>` : '';
+    return `<div class="tl-row"><span class="tl-ic" style="--lc:${legColour(g)}">${modeSvg(g.mode)}</span><div class="tl-b"><div class="tl-t">${esc(legTitle(g))} · ${legMins(g)} ${esc(t('min'))}</div><div class="tl-s">${esc(sub)}</div></div>${dust}</div>`;
+  }).join('') + `<p class="sub">${esc(t('legDustNote'))}</p></div>`;
+}
+function drawLegs(r) { // vehicles as thick lines with the line's colour around the dust colours; walking as dots
+  r.legs.forEach((g, li) => {
+    const segs = r.segs ? r.segs.filter(s => s.li === li) : [], pts = g.coords.map(ll), walking = g.mode === 'walk';
+    const style = walking ? {dashArray: '0.1 11', lineCap: 'round', lineJoin: 'round', interactive: false} : {lineCap: 'round', lineJoin: 'round', interactive: false};
+    L.polyline(pts, {...style, color: walking ? '#1f2937' : legColour(g), weight: walking ? 9 : 12, opacity: walking ? .55 : .95}).addTo(routeLayer);
+    const rs = runs(r, segs);
+    if (!rs.length) L.polyline(pts, {...style, color: '#aab5b8', weight: walking ? 6 : 6.5}).addTo(routeLayer);
+    for (const run of rs) L.polyline(run.pts.map(ll), {...style, color: run.k < 0 ? '#aab5b8' : LV[run.k].c, weight: walking ? 6 : 6.5, opacity: 1}).addTo(routeLayer);
+  });
+  r.legs.forEach(g => {
+    if (g.mode === 'walk') return;
+    L.marker(ll(g.coords[0]), {icon: icon(`<div class="xmk" style="--lc:${legColour(g)}">${modeSvg(g.mode)}</div>`), interactive: false, keyboard: false, zIndexOffset: 900}).addTo(routeLayer);
+  });
+}
+function renderModes() {
+  const el = $('#modes'); if (!el) return;
+  el.innerHTML = MODES_ALL.map(m => { const on = state.modes.includes(m);
+    return `<button type="button" class="fchip${on ? ' on' : ''}" data-mode="${m}" aria-pressed="${on}" style="--kc:${MODE_COL[m]}">${modeSvg(m)}<span>${esc(t(MODE_KEY[m]))}</span></button>`; }).join('');
+}
+function setModes(list) { state.modes = MODES_ALL.filter(m => list.includes(m)); persist(); renderModes(); }
+// Shortcuts. On a place card: one tap for directions by one kind of travel (the choice is remembered, and more can be
+// switched on in Directions). On the home sheet: Plan a trip opens Directions from your location with the vehicles you use.
+const QUICK = {walk: ['walk'], bike: ['walk', 'bike'], transit: ['walk', 'bus', 'train', 'boat'], moto: ['moto'], car: ['car']};
+const QUICK_ICON = {walk: 'walk', bike: 'bike', transit: 'train', moto: 'moto', car: 'car'};
+function quickHTML() {
+  const same = list => list.length === state.modes.length && list.every(m => state.modes.includes(m));
+  return `<div class="go-modes" role="group" aria-label="${esc(t('quickAria'))}">` + Object.keys(QUICK).map(k =>
+    `<button type="button" data-quick="${k}" class="${same(QUICK[k]) ? 'on' : ''}" style="--kc:${MODE_COL[QUICK_ICON[k]]}">${modeSvg(QUICK_ICON[k])}<span>${esc(t('q' + k[0].toUpperCase() + k.slice(1)))}</span></button>`).join('') + '</div>';
+}
+function renderPlanBtn() {
+  const b = $('#planBtn'); if (!b) return;
+  b.innerHTML = `<span class="pt-ic">${svgOf('route')}</span><span class="pt-t"><b>${esc(t('planTrip'))}</b><small>${esc(state.modes.map(m => t(MODE_KEY[m])).join(' · '))}</small></span>` +
+    '<svg class="pt-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+}
+$('#planBtn').addEventListener('click', () => { // Directions from here; the search opens straight away for where to
+  routeSeq++;
+  state.place = null; state.to = null; state.routes = []; state.trip = null; state.from = {type: 'gps'};
+  routeLayer.clearLayers(); renderRoutes();
+  setView('dir'); openSearch('to');
+});
+let modeT = 0;
+$('#modes').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  const m = b.dataset.mode, on = state.modes.includes(m);
+  if (on && state.modes.length === 1) { toast(t('modeOne')); return; } // keep at least one
+  setModes(on ? state.modes.filter(x => x !== m) : [...state.modes, m]);
+  clearTimeout(modeT); modeT = setTimeout(() => { if (state.view === 'dir') route(); }, 500); // wait for more taps
+});
+
 /* ================= UI: routes ================= */
 function cmpText(r, fast) {
   if (r === fast) return {s: t('cmpFastest'), good: false};
@@ -3013,12 +3651,13 @@ function cmpText(r, fast) {
   if (slower > 0) s += ' · ' + t('slower', {n: slower});
   return {s, good: p >= 1};
 }
-function barGradient(r) {
+function barGradient(r) { // dust level over the trip's time (for walking the same as over its length)
   if (r.avg == null) return '#dfe5e6';
-  const tot = r.segs.reduce((s, x) => s + x.L, 0); let pos = 0; const stops = [];
-  for (const run of runs(r)) {
-    const L = lineLen(run.pts), c = run.k < 0 ? '#c9d1d3' : LV[run.k].c;
-    stops.push(`${c} ${(pos / tot * 100).toFixed(2)}%`, `${c} ${((pos + L) / tot * 100).toFixed(2)}%`); pos += L;
+  const tot = r.segs.reduce((s, x) => s + x.dt, 0), parts = []; let pos = 0; const stops = [];
+  for (const x of r.segs) { const k = x.v == null ? -1 : lvIdx(x.v), last = parts[parts.length - 1]; if (last && last.k === k) last.t += x.dt; else parts.push({k, t: x.dt}); }
+  for (const run of parts) {
+    const c = run.k < 0 ? '#c9d1d3' : LV[run.k].c;
+    stops.push(`${c} ${(pos / tot * 100).toFixed(2)}%`, `${c} ${((pos + run.t) / tot * 100).toFixed(2)}%`); pos += run.t;
   }
   return `linear-gradient(90deg, ${stops.join(',')})`;
 }
@@ -3028,11 +3667,13 @@ function detailHTML(r) {
   const P = r.parts; if (!P) return '';
   const tr = state.trip;
   const trafficLine = !tr?.roadsOk ? t('dNoRoads') : P.liveTraffic ? t('dTrafficLive', {p: Math.round(P.congestion * 100)}) : t('dTrafficTod', {lvl: t(P.todKey)});
-  const row = (k, v, sub) => `<div class="dl"><div>${esc(k)}${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div><span>${v}</span></div>`;
+  const row = (k, v, sub) => `<div class="dl"><div>${esc(k)}${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div><span>${v}</span></div>`, multi = isMulti(r);
   return row(t('dBase'), `${f1(P.base)} µg/m³`) +
-    row(t('dRoad'), signPct(P.road - 1), `${t('dRoadSub', {p: Math.round(P.roadShare * 100)})} · ${trafficLine}`) +
-    row(t('dTime'), tr?.ctx.model.ok ? signPct(P.time - 1) : '—') +
-    `<div class="dl tot"><div>${esc(t('dTotal'))}</div><span>${f1(r.avg)} µg/m³</span></div>`;
+    row(t('dRoad'), signPct(P.road - 1), `${t(multi ? 'dRoadSubTrip' : 'dRoadSub', {p: Math.round(P.roadShare * 100)})} · ${trafficLine}`) +
+    row(t(multi ? 'dTimeTrip' : 'dTime'), tr?.ctx.model.ok ? signPct(P.time - 1) : '—') +
+    (Math.abs(P.inside - 1) > 0.005 ? row(t('dInside'), signPct(P.inside - 1), t('dInsideSub')) : '') +
+    `<div class="dl tot"><div>${esc(t('dTotal'))}</div><span>${f1(r.avg)} µg/m³</span></div>` +
+    (multi ? `<p class="sub">${esc(t('dDoseNote'))}</p>` : '');
 }
 function renderRoutes() {
   const box = $('#routes'), note = $('#note');
@@ -3049,17 +3690,23 @@ function renderRoutes() {
     b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); select(i); } };
     const d = fmtDur(r.dur), cmp = cmpText(r, fast);
     const arrive = hhmm(new Date(Date.now() + r.dur * 1000));
-    const tags = (r.isClean ? `<span class="tag clean">${esc(t('tagClean'))}</span>` : '') + (r.isFast ? `<span class="tag fast">${esc(t('tagFast'))}</span>` : '');
+    const tags = (r.mixed && r.isRec ? `<span class="tag best">${esc(t('tagBest'))}</span>` : '') +
+      (r.isClean ? `<span class="tag clean">${esc(t('tagClean'))}</span>` : '') + (r.isFast ? `<span class="tag fast">${esc(t('tagFast'))}</span>` : '');
+    const multi = isMulti(r);
     let pm = '', more = '';
     if (r.avg != null) {
       const i2 = lvIdx(r.avg), open = state.open.has(i);
       pm = `<div class="r-pm"><span class="pm-chip" style="--c:${LV[i2].c}"><i></i><b>${f1(r.avg)}</b> µg/m³</span><span>${esc(t('expected'))} · ${esc(lvName(i2))}</span><span class="pm-sub">· ${esc(t('max', {v: f1(r.max)}))}</span></div>`;
       const sc = riskScore(r.avg, r.dur), band = riskBand(sc);
       pm += `<div class="r-risk"><span class="rk ${band}">${sc}</span>${esc(t('riskYou'))} · ${esc(t({low: 'riskLow', mid: 'riskMid', high: 'riskHigh'}[band]))}</div>`;
-      more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${detailHTML(r)}</div>` : ''}`;
+      more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${multi ? legList(r) : ''}${detailHTML(r)}</div>` : ''}`;
+    } else if (multi) {
+      const open = state.open.has(i);
+      more = `<button class="more" data-i="${i}">${esc(t(open ? 'hide' : 'details'))}</button>${open ? `<div class="r-detail">${legList(r)}</div>` : ''}`;
     }
     b.innerHTML = `<div class="r-row"><div class="r-time">${esc(String(d.n))}<small>${esc(d.u)}</small></div><div class="r-tags" style="flex:1">${tags}</div><button class="r-go" type="button">${esc(t('go'))}</button></div>
-      <div class="r-meta">${walkIc}${esc(t('walk'))} · ${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}</div>
+      ${multi ? `<div class="legs">${legStrip(r)}</div><div class="r-meta">${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}${r.changes ? ' · ' + esc(t(r.changes === 1 ? 'xfer1' : 'xferN', {n: r.changes})) : ''}</div>`
+        : `<div class="r-meta">${walkIc}${esc(t('walk'))} · ${esc(fmtDist(r.dist))} · ${esc(t('arrive', {time: arrive}))}</div>`}
       ${pm}<div class="r-bar" style="background:${barGradient(r)}"></div>
       <div class="r-cmp${cmp.good ? ' good' : ''}">${esc(cmp.s)}</div>${more}`;
     const mb = b.querySelector('.more');
@@ -3071,13 +3718,17 @@ function renderRoutes() {
   const scored = state.routes.filter(r => r.exposure != null);
   if (!scored.length) notes.push(state.airError ? t('airFail') : t('noCoverage'));
   else if (state.routes.some(r => r.coverage < 0.98)) notes.push(t('partCoverage'));
-  if (state.routes.length === 1) notes.push(t('oneRoute'));
+  const tn = state.trip?.notes || {};
+  if (state.routes.length === 1 && !tn.mixed) notes.push(t('oneRoute'));
   else if (scored.length > 1) {
     const ex = scored.map(r => r.exposure), mx = Math.max(...ex), mn = Math.min(...ex);
     if ((mx - mn) / mx < 0.03) notes.push(t('similarNote'));
   }
   if (state.trip?.traffic.reason === 'badkey') notes.push(t('ttBadRoute'));
   if (state.trip && !state.trip.ctx.model.ok) notes.push(t('noWeather'));
+  if (tn.longWalk) notes.push(t('longWalkNote'));
+  if (tn.transit) notes.push(t({nostops: 'noStopsNote', noroute: 'noTransitNote', fail: 'transitFail'}[tn.transit]));
+  if (tn.mixed) notes.push(t('mixNote'));
   if (notes.length) { note.hidden = false; note.textContent = notes.join(' '); }
 }
 // Phones: GO for the picked route stays at the bottom of the sheet (the cards' own GO can be far down the list).
@@ -3190,12 +3841,16 @@ async function route() {
   }
   const B = state.to;
   if (dist(A, B) < 40) { showMsg(t('samePlace'), 'warn'); return; }
-  if (dist(A, B) > MAX_WALK_KM * 1000) { showMsg(t('tooFar', {km: MAX_WALK_KM}), 'warn'); fit([A, B]); return; }
-  showMsg(t('routing'));
+  if (dist(A, B) > MAX_TRIP_KM * 1000) { showMsg(t('tooFarAll', {km: MAX_TRIP_KM}), 'warn'); fit([A, B]); return; }
+  if (dist(A, B) > MAX_WALK_KM * 1000 && !state.modes.some(m => m !== 'walk')) { // too far to walk: switch on train, bus and boat
+    state.modes = [...new Set([...state.modes, 'train', 'bus', 'boat'])]; persist(); renderModes();
+    toast(t('farAuto', {km: MAX_WALK_KM}));
+  }
+  showMsg(t(state.modes.some(m => m !== 'walk') ? 'routingMix' : 'routing'));
   $('#routes').innerHTML = '<div class="skel"></div><div class="skel"></div>';
   fit([A, B]);
   try {
-    const res = await computeTrip(A, B, false);
+    const res = await computeTrip(A, B, false, state.modes);
     if (seq !== routeSeq || state.view !== 'dir') return;
     state.routes = res.routes; state.sel = 0; state.trip = res; state.open.clear();
     if (res.ctx.model.ok) { state.model = res.ctx.model; renderWind(); }
@@ -3235,6 +3890,11 @@ const IC = {
 // Kind icons: drawn glyphs (24×24, stroked like IC) in the colour of their group, Apple Maps style. No emoji:
 // they look different on every phone and can't be coloured.
 const GLYPH = {
+  route: '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.25 3.25 0 0 0 0-6.5H9a3.25 3.25 0 0 1 0-6.5h6.5"/>',
+  walker: '<circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-3 4 1 2 3h3M10 9l-1 6"/>',
+  bike: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16L9 9h6.5M12 16L9 9M12 16l4-7 2.5 7M8 6.5h3M15 5.5h2.5"/><path d="M16 9l-.6-3.5"/>',
+  moto: '<circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h6l2.2-6.5M14 5h2.5l2 11.5M5.5 13.5V11h6l2.5 3"/>',
+  car: '<path d="M5 11l1.7-4.4A1.6 1.6 0 0 1 8.2 5.5h7.6a1.6 1.6 0 0 1 1.5 1.1L19 11"/><rect x="3" y="11" width="18" height="6.5" rx="2"/><path d="M6 17.5v2.5M18 17.5v2.5M7 14.3h.01M17 14.3h.01"/>',
   train: '<rect x="5" y="3" width="14" height="13" rx="3.5"/><path d="M5 10h14M8.5 20.5l2-4.5M15.5 20.5l-2-4.5M9 13h.01M15 13h.01"/>',
   bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 18v2.5M17 18v2.5M8 14.5h.01M16 14.5h.01"/>',
   boat: '<path d="M3.5 14h17l-2.5 5H6z"/><path d="M7 14v-4h10v4M12 10V5"/><path d="M2.5 21.5c1.6 0 1.6-.8 3.2-.8s1.6.8 3.2.8 1.6-.8 3.2-.8 1.6.8 3.2.8 1.6-.8 3.2-.8 1.6.8 3.2.8"/>',
@@ -3834,7 +4494,7 @@ function renderView() {
   else if (v === 'add') renderAdd();
   else if (v === 'fav') renderFavForm();
   else $('#vh').innerHTML = '';
-  if (v === 'home') { renderHere(); renderFavs(); renderRecents(); renderSeason(); }
+  if (v === 'home') { renderHere(); renderPlanBtn(); renderFavs(); renderRecents(); renderSeason(); }
 }
 function goHome() {
   routeSeq++;
@@ -3869,7 +4529,7 @@ function renderPlace() {
       `<p style="margin:8px 0 0">${esc(ADV[state.lang][i])}</p>${tipsHTML(v > thr() ? Math.max(i, 2) : i)}</div>`;
   }
   const mine = findFav(p);
-  $('#place').innerHTML = placePhoto(p) + `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t('dirBtn'))}</button>` +
+  $('#place').innerHTML = placePhoto(p) + `<button class="go-dir" id="dirBtn" type="button">${IC.walk}${esc(t(state.modes.some(m => m !== 'walk') ? 'dirBtnAll' : 'dirBtn'))}</button>` + quickHTML() +
     `<button class="add-place" id="favBtn" type="button">${svgOf(mine?.icon || 'pin')}${esc(t(mine ? 'favEditT' : 'favBtn'))}</button>` +
     (p.pin && !mine ? `<button class="add-place" id="pinAdd" type="button">${IC.plus}${esc(t('addAsPlace'))}</button>` : '') + placeInfo(p) + air;
   fbFill($('#place'));
@@ -3881,6 +4541,7 @@ function renderPlace() {
     $('#delBtn').onclick = () => deleteMyPlace(p);
   });
   $('#dirBtn').onclick = () => { state.to = state.place; setView('dir'); route(); };
+  $$('#place .go-modes button').forEach(b => { b.onclick = () => { setModes(QUICK[b.dataset.quick]); state.to = state.place; setView('dir'); route(); }; });
 }
 
 function placePhoto(p) {
@@ -4047,6 +4708,7 @@ function renderTrip() {
     `<button class="tc-swap" id="swapBtn" type="button" aria-label="${esc(t('swap'))}" title="${esc(t('swap'))}">${IC.swap}</button>`;
   $$('#tripcard .tc-row').forEach(b => { b.onclick = () => openSearch(b.dataset.edit); });
   $('#swapBtn').onclick = swapTrip;
+  renderModes();
 }
 function closeDir() { if (state.place) showPlace(state.place); else goHome(); }
 async function swapTrip() {
@@ -4294,15 +4956,23 @@ const MAN = {
   round: '<circle cx="12" cy="9" r="4"/><path d="M12 20v-7M14.8 6.2L19 2M15 2h4v4"/>',
   arrive: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="2.6" fill="rgba(0,0,0,.5)" stroke="none"/>',
 };
+const VEH_STEPS = new Set(['board', 'alight', 'bike', 'park', 'taxi']);
 function manKind(st) {
   if (!st) return {k: 'arrive', left: false};
+  if (VEH_STEPS.has(st.type)) return {k: 'veh', left: false};
   if (st.round) return {k: 'round', left: false};
   const m = st.mod || '';
   return {k: m.startsWith('slight') ? 'slight' : m.startsWith('sharp') ? 'sharp' : m === 'straight' ? 'straight' : 'turn', left: m.includes('left')};
 }
-const manSvg = st => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${MAN[manKind(st).k]}</svg>`;
+const manSvg = st => st && VEH_STEPS.has(st.type) ? modeSvg(st.type === 'alight' ? 'walk' : st.leg.mode)
+  : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${MAN[manKind(st).k]}</svg>`;
 function instr(st) {
   if (!st) return t('mArrive');
+  if (st.type === 'board') return t('nBoard', {line: lineLong(st.leg.line), to: st.leg.toward, at: st.leg.fromName});
+  if (st.type === 'alight') return t('nAlight', {at: st.leg.toName});
+  if (st.type === 'bike') return t('nBike');
+  if (st.type === 'park') return t('nPark');
+  if (st.type === 'taxi') return st.leg.toName ? t('nTaxiTo', {to: st.leg.toName}) : t('nTaxi');
   if (st.round) return t('mRound', {n: st.exit});
   const key = {left: 'mLeft', right: 'mRight', 'slight left': 'mSlightLeft', 'slight right': 'mSlightRight', 'sharp left': 'mSharpLeft', 'sharp right': 'mSharpRight'}[st.mod] || 'mStraight';
   return st.name ? t('onto', {v: t(key), name: st.name}) : t(key);
@@ -4345,9 +5015,10 @@ function startNav(i) {
   focusAt(state.gps && dist(state.gps, c[0]) < 150 ? state.gps : c[0], 17, 0.62, false);
   speak(nav.next ? t('sayIn', {d: sayDist(nav.next.at), ins: instr(nav.next)}) : t('mArrive'));
 }
-function simStep() { // ?demo: walk along the route at 6× walking speed
+function simStep() { // ?demo: move along the route at 6× the speed of the leg you are on (walking, bus, train …)
   if (!nav.on || nav.arrived) return;
-  const p = pointAt(nav.r.coords, nav.cum, Math.min(nav.cum[nav.cum.length - 1], nav.s + 1.4 * 6));
+  const sg = nav.r.segs?.find(x => x.L && x.at0 + x.L > nav.s + 0.5), v = sg && sg.dt ? sg.L / sg.dt : 1.4;
+  const p = pointAt(nav.r.coords, nav.cum, Math.min(nav.cum[nav.cum.length - 1], nav.s + v * 6));
   onFix({coords: {latitude: p.lat, longitude: p.lon, accuracy: 5, heading: null}});
 }
 function onFix(fix) {
@@ -4402,11 +5073,13 @@ function prompts() { // voice: about 90 m before a turn, at the turn, and when d
   if (a && a.v > thr() && nav.warned !== a.seg) { nav.warned = a.seg; speak(t('dustAheadSay')); }
 }
 async function reroute(pos) {
-  if (nav.rerouting || Date.now() - nav.lastRe < 12000 || !state.to) return;
+  if (nav.rerouting || Date.now() - nav.lastRe < 12000 || !state.to || (nav.r.legs?.length || 1) > 1) return;
+  const mode = nav.r.legs?.[0]?.mode || 'walk';
   nav.rerouting = true; nav.lastRe = Date.now(); nav.off = 0;
   toast(t('rerouting')); speak(t('rerouting'));
   try {
-    const [raw] = await osrm([pos, state.to], false), r = cleanRoute(raw);
+    const [raw] = await osrm([pos, state.to], false, PROF[mode]), c = cleanRoute(raw);
+    const r = mode === 'walk' ? c : makePlan(mode, [{mode, coords: c.coords, dist: c.dist, dur: c.dur * slowOf(mode, Date.now()), steps: c.steps}]);
     if (state.trip) score(r, liveStations(), state.trip.ctx);
     if (!nav.on || nav.arrived) return;
     r.isRec = true; state.routes = [r]; state.sel = 0;
@@ -4435,7 +5108,7 @@ function fitRoutes() { if (state.routes.length) fit(state.routes.flatMap(r => [r
 function renderNav(full) {
   if (!nav.on) return;
   const r = nav.r, left = Math.max(0, nav.cum[nav.cum.length - 1] - nav.s);
-  const secs = left * (r.dist ? r.dur / r.dist : 0.78), nx = nav.arrived ? null : nav.next;
+  const secs = timeLeft(r, nav.s), nx = nav.arrived ? null : nav.next;
   // Banner: next turn and how far to it.
   const ban = $('#navBan');
   ban.classList.toggle('arrived', nav.arrived);
@@ -4447,7 +5120,7 @@ function renderNav(full) {
   // Sheet header: arrival time, minutes, distance and End (rebuilt only when needed, so taps on End are not lost).
   if (full || !$('#nvEnd') || $('#nvEnd').classList.contains('done') !== nav.arrived) {
     $('#vh').innerHTML = nav.arrived
-      ? `<div class="nv"><div class="vh-t"><h2>${esc(t('arrived'))}</h2><p>${esc(t('arrivedSub', {dur: fmtDur((Date.now() - nav.t0) / 1000).s, v: r.avg != null ? f1(r.avg) : '—'}))}</p></div><button class="nv-end done" id="nvEnd" type="button">${esc(t('done'))}</button></div>`
+      ? `<div class="nv"><div class="vh-t"><h2>${esc(t('arrived'))}</h2><p>${esc(t(isMulti(r) ? 'arrivedSubTrip' : 'arrivedSub', {dur: fmtDur((Date.now() - nav.t0) / 1000).s, v: r.avg != null ? f1(r.avg) : '—'}))}</p></div><button class="nv-end done" id="nvEnd" type="button">${esc(t('done'))}</button></div>`
       : `<div class="nv"><div class="nv-stats"><div><b id="nvEta"></b><span>${esc(t('arrival'))}</span></div><div><b id="nvMin"></b><span id="nvMinU"></span></div><div><b id="nvDist"></b><span id="nvDistU"></span></div></div><button class="nv-voice" id="nvVoice" type="button"></button><button class="nv-end" id="nvEnd" type="button">${esc(t('end'))}</button></div>`;
     $('#nvEnd').onclick = endNav;
     if ($('#nvVoice')) $('#nvVoice').onclick = toggleVoice;
@@ -4827,9 +5500,9 @@ async function fireAt(p) { // smoke at p: smoke paths with the hourly wind (or t
   return fr && {lvl: fr.lvl, n: fr.n, near: fr.near, dir: fr.dir, calm: fr.calm, score: Math.round(fr.score * 10) / 10, eta: fr.eta || null};
 }
 // Dust on a route if you leave at T0: average and worst point (segValue already includes traffic and the trend model).
-function routeAt(r, T0, ctx) {
+function routeAt(r, T0, ctx) { // dust on a route if you leave at T0 (time-weighted; for walking the same as by distance)
   let acc = 0, cov = 0, max = -Infinity;
-  for (const sg of r.segs || []) { const v = segValue(sg, T0, ctx); if (v == null) continue; acc += v * sg.L; cov += sg.L; max = Math.max(max, v); }
+  for (const sg of r.segs || []) { const v = segValue(sg, T0, ctx); if (v == null) continue; acc += v * sg.dt; cov += sg.dt; max = Math.max(max, v); }
   return cov ? {avg: acc / cov, max} : null;
 }
 function nextLeave(pr = state.profile) { // the user's leave time today, if it is still ahead (within 12 h); else now
