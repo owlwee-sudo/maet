@@ -54,7 +54,7 @@ button{cursor:pointer}
 /* ---------- views: home, search, place, dir (directions), nav ---------- */
 .v{display:none}
 #panel[data-view=home] .v-home,#panel[data-view=search] .v-search,#panel[data-view=place] .v-place,
-#panel[data-view=dir] .v-dir,#panel[data-view=nav] .v-nav,#panel[data-view=add] .v-add{display:block}
+#panel[data-view=dir] .v-dir,#panel[data-view=nav] .v-nav,#panel[data-view=add] .v-add,#panel[data-view=fav] .v-fav{display:block}
 #panel:not([data-view=home]):not([data-view=search]) .searchbar{display:none}
 #panel[data-view=home] .vh,#panel[data-view=search] .vh{display:none}
 .searchbar{display:flex;align-items:center;gap:8px}
@@ -237,21 +237,19 @@ button{cursor:pointer}
 .favpin i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:var(--kc);color:#fff;display:grid;place-items:center;box-shadow:0 2px 7px rgba(0,0,0,.3)}
 .favpin i svg{width:16px;height:16px}
 .favpin b{position:absolute;top:18px;left:0;transform:translateX(-50%);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.35;color:#1c1c1e;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
-#favD{margin:max(env(safe-area-inset-top),9vh) auto auto;width:min(360px,calc(100vw - 24px));max-width:none;border:0;border-radius:24px;padding:18px 16px 12px;background:#f2f2f7;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.28)}
-#favD::backdrop{background:rgba(0,0,0,.2);backdrop-filter:none;-webkit-backdrop-filter:none}
-#favD h2{margin:0 0 12px;font-size:18px;text-align:center}
+/* the pin editor is a view of the sheet, not a popup */
 #favName{box-sizing:border-box;width:100%;height:46px;border:0;border-radius:12px;background:#fff;padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+#favName:focus-visible{outline:3px solid rgba(0,122,255,.4);outline-offset:-3px} /* inside the box: the sheet clips an outer ring */
 .fav-pick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;margin-top:12px}
 .fav-pick button{width:36px;height:36px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink2);cursor:pointer}
 .fav-pick button svg{width:18px;height:18px}
 .fav-pick button.on{background:var(--kc);color:#fff}
 .fav-colors button{width:30px;height:30px;background:var(--kc)}
-.fav-colors button.on{box-shadow:0 0 0 2px #f2f2f7,0 0 0 4px var(--kc)}
+.fav-colors button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--kc)}
 .fav-note{margin:12px 2px 0;font-size:12px;color:var(--muted);text-align:center}
-.fav-save,.fav-del,.fav-cancel{display:block;width:100%;border:0;border-radius:999px;padding:12px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.fav-save,.fav-del{display:block;width:100%;border:0;border-radius:999px;padding:12px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .fav-save{margin-top:12px;background:var(--blue);color:#fff}
 .fav-del{margin-top:8px;background:rgba(255,59,48,.1);color:var(--red)}
-.fav-cancel{margin-top:2px;background:none;color:var(--blue)}
 .suggest li.s-add .s-ic{background:rgba(52,199,89,.16);color:var(--green)}
 .af{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .af-note{padding:10px 12px;border-radius:14px;background:rgba(0,122,255,.09);color:var(--ink2);font-size:13.5px;line-height:1.45}
@@ -757,6 +755,15 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 
     <section class="v v-add" id="addForm"></section>
 
+    <section class="v v-fav" id="favForm">
+      <input id="favName" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <div class="fav-pick" id="favIconRow"></div>
+      <div class="fav-pick fav-colors" id="favColorRow"></div>
+      <p class="fav-note" data-t="favNote"></p>
+      <button type="button" class="fav-save" id="favSave" data-t="favSave"></button>
+      <button type="button" class="fav-del" id="favDel" data-t="favRemove"></button>
+    </section>
+
     <section class="v v-dir">
       <div class="tripcard" id="tripcard"></div>
       <div class="alert" id="alert" hidden></div>
@@ -959,17 +966,6 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 <dialog id="docD" aria-labelledby="docH">
   <div class="ob-top"><span class="al-when" data-t="docUpdated"></span><button type="button" class="ob-skip" id="docClose" data-t="done"></button></div>
   <div class="ob-body doc" id="docBody" tabindex="-1"></div>
-</dialog>
-
-<dialog id="favD" aria-labelledby="favT">
-  <h2 id="favT"></h2>
-  <input id="favName" maxlength="40" autocomplete="off" enterkeyhint="done">
-  <div class="fav-pick" id="favIconRow"></div>
-  <div class="fav-pick fav-colors" id="favColorRow"></div>
-  <p class="fav-note" data-t="favNote"></p>
-  <button type="button" class="fav-save" id="favSave" data-t="favSave"></button>
-  <button type="button" class="fav-del" id="favDel" data-t="favRemove"></button>
-  <button type="button" class="fav-cancel" id="favCancel" data-t="cancel"></button>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2763,9 +2759,12 @@ function drawPins() {
   if (state.gps && !nav.on) L.marker(ll(state.gps), {icon: icon('<div class="me"></div>'), interactive: false, zIndexOffset: 500}).addTo(pinLayer);
   if (state.view === 'dir' && state.from.type === 'place') L.marker(ll(state.from), {icon: icon('<div class="startpin"></div>'), interactive: false, zIndexOffset: 600}).addTo(pinLayer);
   const dest = state.view === 'place' ? state.place : ['dir', 'nav'].includes(state.view) && !state.to?.me ? state.to : null;
+  if (state.view === 'fav') // preview of the pin being edited, with the icon and colour picked so far
+    L.marker(ll(fe.p), {zIndexOffset: 730, interactive: false, icon: icon(`<div class="favpin" style="--kc:${fe.color}"><i>${svgOf(fe.icon)}</i></div>`)}).addTo(pinLayer);
   if (dest && !dest.fav) L.marker(ll(dest), {zIndexOffset: 700, interactive: false, icon: icon(
     '<svg class="endpin" viewBox="0 0 30 40"><path d="M15 39s13-12.6 13-23.5A13 13 0 0 0 2 15.5C2 26.4 15 39 15 39z" fill="#FF3B30" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>')}).addTo(pinLayer);
   if (!nav.on) for (const f of favs()) {
+    if (state.view === 'fav' && f.fid === fe.f?.fid) continue; // the preview stands in for it
     L.marker(ll(f), {zIndexOffset: f.fid === dest?.fav ? 720 : 650, title: f.name, keyboard: false,
       icon: icon(`<div class="favpin" style="--kc:${f.color}"><i>${svgOf(f.icon)}</i><b>${esc(f.name)}</b></div>`)})
       .on('click', () => { if (state.view !== 'add') showPlace(favPlace(f)); }).addTo(pinLayer);
@@ -3713,8 +3712,8 @@ function renderRecents() {
 
 /* ================= views: home → search → place card → directions → turn-by-turn ================= */
 const panel = $('#panel'), scrollEl = $('#scroll');
-const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max']};
-const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid'};
+const DETENTS = {home: ['min', 'mid', 'max'], search: ['mid', 'max'], place: ['min', 'mid', 'max'], dir: ['min', 'mid', 'max'], nav: ['min', 'mid'], add: ['mid', 'max'], fav: ['fit', 'max']};
+const START_DETENT = {home: 'mid', search: 'max', place: 'mid', dir: 'mid', nav: 'min', add: 'mid', fav: 'fit'};
 function setView(v) {
   if (v !== state.view) maetLog.add('screen', v);
   state.view = v; panel.dataset.view = v;
@@ -3733,6 +3732,7 @@ function renderView() {
   else if (v === 'dir') renderTrip();
   else if (v === 'nav') renderNav(true);
   else if (v === 'add') renderAdd();
+  else if (v === 'fav') renderFavForm();
   else $('#vh').innerHTML = '';
   if (v === 'home') { renderHere(); renderFavs(); renderRecents(); renderSeason(); }
 }
@@ -3990,10 +3990,11 @@ async function dropPin(p, mine) {
     place.sub = [f.name, f.street, f.district, f.city || f.county].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || place.sub;
     if (place.favId) { saveFavs(favs().map(x => x.fid === place.favId ? {...x, sub: place.sub} : x)); return; } // saved before the address arrived
     if (state.place === place && state.view === 'place') renderPlace();
+    if (state.view === 'fav' && fe.p === place) { renderFavForm(); if (sheet.d === 'fit') setSheet('fit'); } // the address under the title
   } catch {}
 }
 
-/* ---- my pins: the row on the home sheet and the small editor ---- */
+/* ---- my pins: the row on the home sheet and the editor view ---- */
 let favEdit = false;
 function renderFavs() {
   const list = favs(); if (!list.length) favEdit = false;
@@ -4019,20 +4020,30 @@ $('#favs').addEventListener('click', e => {
   setView('dir'); route();
 });
 
-const favD = $('#favD'), fe = {};
+const fe = {};
 function openFav(p) {
   const f = findFav(p), kind = {school: 'school', university: 'school', restaurant: 'food', cafe: 'food', park: 'tree'}[p.kind];
-  Object.assign(fe, {p, f, icon: f?.icon || kind || 'pin'});
+  // closing goes back to the place card it was opened from, else home
+  Object.assign(fe, {p, f, icon: f?.icon || kind || 'pin', back: state.view === 'place' ? 'place' : state.view === 'fav' ? fe.back : 'home'});
   fe.color = f?.color || FAV_ICONS.find(i => i[0] === fe.icon)[1];
   fe.picked = !!f;
   $('#favName').value = f ? f.name : p.pin ? '' : String(p.name || '').slice(0, 40);
-  $('#favName').placeholder = t('favNamePh');
-  $('#favT').textContent = t(f ? 'favEditT' : 'favNew');
-  $('#favDel').hidden = !f;
-  renderFavPick();
-  if (!favD.open) favD.showModal();
+  setView('fav');
+  focusAt(p, Math.max(map.getZoom(), 16), 0.5);
   // on a computer, start typing at once; on a phone, don't push the keyboard up unasked
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#favName').focus(); else document.activeElement?.blur();
+}
+function renderFavForm() { // safe to run while typing: it never rebuilds the name box
+  const sub = fe.p.sub || '';
+  $('#vh').innerHTML = `<div class="vh-t"><h2>${esc(t(fe.f ? 'favEditT' : 'favNew'))}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${closeBtn()}`;
+  $('#vClose').onclick = closeFav;
+  $('#favName').placeholder = t('favNamePh');
+  $('#favDel').hidden = !fe.f;
+  renderFavPick();
+}
+function closeFav() {
+  $('#favName').blur();
+  if (fe.back === 'place' && state.place) { setView('place'); focusAt(state.place, map.getZoom(), 0.45); } else goHome();
 }
 function renderFavPick() {
   const names = I[state.lang].favIconNames;
@@ -4043,15 +4054,15 @@ $('#favIconRow').addEventListener('click', e => {
   const b = e.target.closest('[data-icon]'); if (!b) return;
   fe.icon = b.dataset.icon;
   if (!fe.picked) fe.color = FAV_ICONS.find(i => i[0] === fe.icon)[1];
-  renderFavPick();
+  renderFavPick(); drawPins();
 });
 $('#favColorRow').addEventListener('click', e => {
   const b = e.target.closest('[data-color]'); if (!b) return;
-  fe.color = b.dataset.color; fe.picked = true; renderFavPick();
+  fe.color = b.dataset.color; fe.picked = true; renderFavPick(); drawPins();
 });
 function saveFav() {
   const list = favs(), src = fe.p;
-  if (!fe.f && list.length >= 20) { favD.close(); toast(t('favFull')); return; }
+  if (!fe.f && list.length >= 20) { closeFav(); toast(t('favFull')); return; }
   const name = $('#favName').value.trim().slice(0, 40) || (fe.icon === 'pin' ? t('favDefault') : I[state.lang].favIconNames[FAV_ICONS.findIndex(i => i[0] === fe.icon)]);
   let rec = fe.f;
   if (!rec) {
@@ -4061,23 +4072,27 @@ function saveFav() {
   }
   rec = {...rec, name, icon: fe.icon, color: fe.color};
   saveFavs(fe.f ? list.map(x => x.fid === rec.fid ? rec : x) : [...list, rec]);
-  favD.close();
-  if (state.view === 'place' && state.place === src) { state.place = favPlace(rec); renderPlace(); drawPins(); }
+  if (state.place === src) state.place = favPlace(rec);
+  closeFav();
   toast(t('favSaved'));
 }
 function removeFav() {
   const f = fe.f; if (!f) return;
   saveFavs(favs().filter(x => x.fid !== f.fid));
-  favD.close();
-  if (state.view === 'place' && state.place && (state.place.fav === f.fid || state.place === fe.p)) {
-    const {fav: _gone, ...rest} = state.place; state.place = rest; renderPlace(); drawPins();
+  if (state.place && (state.place.fav === f.fid || state.place === fe.p)) {
+    const {fav: _gone, ...rest} = state.place; state.place = rest;
   }
+  closeFav();
   toast(t('favRemoved'), () => { saveFavs([...favs(), f]); if (state.view === 'place') renderPlace(); });
 }
 $('#favSave').onclick = saveFav;
 $('#favDel').onclick = removeFav;
-$('#favCancel').onclick = () => favD.close();
 $('#favName').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveFav(); } });
+// Phones: the keyboard covers the bottom, so the sheet goes full height while typing and comes back after.
+$('#favName').addEventListener('focus', () => { if (state.view === 'fav') setSheet('max', false); });
+$('#favName').addEventListener('blur', () => setTimeout(() => {
+  if (state.view === 'fav' && document.activeElement !== $('#favName') && sheet.d === 'max') setSheet('fit');
+}, 250)); // late enough that a tap on an icon or colour still lands
 
 /* ---- location button: find me, or (while walking) follow me again ---- */
 async function onLocBtn() {
@@ -4088,7 +4103,7 @@ async function onLocBtn() {
 }
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || dlg.open || document.activeElement === q) return;
-  if (state.view === 'dir') closeDir(); else if (state.view === 'place') goHome();
+  if (state.view === 'dir') closeDir(); else if (state.view === 'place') goHome(); else if (state.view === 'fav') closeFav();
 });
 
 /* ================= bottom sheet (phones): drag between small, half and full ================= */
@@ -4098,7 +4113,10 @@ function detentPx(d) {
   const small = Math.round(Math.min(H * 0.42, $('#grab').offsetHeight + $('#sheetTop').offsetHeight + (bar ? bar + 20 : 12) + padB));
   if (d === 'min') return small;
   if (d === 'mid') return Math.round(Math.max(H * 0.46, small + 80));
-  return Math.round(H - (nav.on ? $('#navBan').offsetHeight + 24 : 52));
+  const full = Math.round(H - (nav.on ? $('#navBan').offsetHeight + 24 : 52));
+  if (d !== 'fit') return full;
+  // exactly as tall as the pin editor (20 = the list's own padding)
+  return Math.min(full, $('#grab').offsetHeight + $('#sheetTop').offsetHeight + $('#msg').offsetHeight + $('#favForm').offsetHeight + 20 + padB);
 }
 function setSheet(d, anim = true) {
   if (!isPhone()) { panel.style.height = ''; panel.classList.remove('anim'); sheet.h = 0; scrollEl.style.touchAction = ''; return; }
@@ -4137,6 +4155,7 @@ function dragEnd() {
   sheet.justDragged = true; setTimeout(() => { sheet.justDragged = false; }, 80);
   // Search: pulling well below half closes it, so there is no need to reach Cancel at the top.
   if (state.view === 'search' && drag.h0 - (drag.last - drag.y0) < detentPx('mid') - 70) { closeSearch(); return; }
+  if (state.view === 'fav' && drag.h0 - (drag.last - drag.y0) < detentPx('fit') - 70) { closeFav(); return; } // same for the pin editor
   const ds = DETENTS[state.view], hs = ds.map(detentPx), h = panel.offsetHeight;
   let i = hs.reduce((b, x, k) => Math.abs(x - h) < Math.abs(hs[b] - h) ? k : b, 0);
   if (drag.v < -0.4) { const k = hs.findIndex(x => x > h + 4); i = k === -1 ? hs.length - 1 : k; }      // flick up
