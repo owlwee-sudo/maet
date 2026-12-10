@@ -3,10 +3,14 @@
 
 Station places and line colours come from the database migration (OpenStreetMap data).
 The order of stations along each line is written here. English names come from the
-public `places` table. Lines are drawn from station to station, so they are close to
-the real track but not exact.
+public `places` table. The track of each line comes from its route in OpenStreetMap
+(Overpass API): the route's ways, in order, joined end to end.
 
     python3 tools/rail_snapshot.py
+
+To use a saved Overpass answer instead of downloading it again (the public server is often busy):
+
+    python3 tools/rail_snapshot.py saved-overpass.json
 
 If Python says CERTIFICATE_VERIFY_FAILED on macOS:
 
@@ -16,6 +20,10 @@ import json
 import math
 import pathlib
 import re
+import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +35,22 @@ SB_KEY = 'sb_publishable_aUZZESVRasOTkjpwGG02kw_vdnf-E2Q'  # publishable: safe t
 EXTRA = {'BTS-SIL': {'ราชดำริ': (13.73947, 100.53945), 'ศาลาแดง': (13.72857, 100.53434), 'ช่องนนทรี': (13.72380, 100.52933)}}
 # In the table but not built yet, so not drawn.
 NOT_OPEN = {('BTS-SUK', 'เสนาร่วม')}
+
+OVERPASS = 'https://overpass-api.de/api/interpreter'
+# One direction of each line's route in OpenStreetMap (relation ids). The track is taken from these routes.
+ROUTES = {
+    'BTS-SUK': [444651],                # BTS Sukhumvit Line (Khu Khot → Kheha)
+    'BTS-SIL': [2067854],               # BTS Silom Line (National Stadium → Bang Wa)
+    'BTS-GOLD': [11681439],             # Gold Line (Krung Thon Buri → Khlong San)
+    'MRT-BLUE': [444659],               # MRT Blue Line (Tha Phra → Lak Song)
+    'MRT-PURPLE': [6988563],            # MRT Purple Line (Khlong Bang Phai → Tao Poon)
+    'MRT-YELLOW': [15806897],           # MRT Yellow Line (Lat Phrao → Samrong)
+    'MRT-PINK': [16740886, 19149752],   # MRT Pink Line (Nonthaburi Civic Center → Min Buri), and its branch to the lake
+    'ARL': [2148241],                   # Airport Rail Link
+    'SRT-DRED': [13058384],             # SRT Dark Red Line (Bang Sue → Rangsit)
+    'SRT-LRED': [13178788],             # SRT Light Red Line (Bang Sue → Taling Chan)
+}
+STATION_MAX_M = 250  # every station must be this close to its line's track, or the route id is wrong
 
 # Stations in travel order, separated by "|". A line with a branch has more than one part.
 ORDER = {
@@ -46,6 +70,56 @@ ORDER = {
 
 def km(a, b):
     return math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * math.cos(math.radians(a[0])))
+
+
+def overpass_routes():
+    """Route relations with the shape of every way in them, from Overpass (or a saved answer)."""
+    if len(sys.argv) > 1:
+        return {e['id']: e for e in json.loads(pathlib.Path(sys.argv[1]).read_text())['elements']}
+    ids = ','.join(str(i) for ids in ROUTES.values() for i in ids)
+    body = urllib.parse.urlencode({'data': f'[out:json][timeout:120];relation(id:{ids});out geom;'}).encode()
+    for wait in (0, 10, 20, 40, 80):
+        time.sleep(wait)
+        try:
+            req = urllib.request.Request(OVERPASS, body, headers={'User-Agent': 'maet-rail-snapshot'})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return {e['id']: e for e in json.load(r)['elements']}
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+            print(f'Overpass did not answer ({err}), trying again')
+    raise SystemExit('Overpass is busy. Try again later.')
+
+
+def track(rel):
+    """The track of one route: its ways in order, joined end to end. A gap starts a new piece."""
+    parts, ways = [], 0
+    for m in rel['members']:
+        if m['type'] != 'way' or m['role'] not in ('', 'forward', 'backward') or 'geometry' not in m:
+            continue  # stops and platforms
+        pts = [(g['lat'], g['lon']) for g in m['geometry']]
+        if parts:
+            cur = parts[-1]
+            if ways == 1 and min(km(cur[0], pts[0]), km(cur[0], pts[-1])) < 0.02:
+                cur.reverse()  # the first way was drawn the other way round
+            if km(cur[-1], pts[0]) < 0.02:
+                cur.extend(pts[1:]); ways += 1; continue
+            if km(cur[-1], pts[-1]) < 0.02:
+                cur.extend(pts[-2::-1]); ways += 1; continue
+        parts.append(pts); ways = 1
+    return [[[round(a, 5), round(b, 5)] for a, b in part] for part in parts]
+
+
+def km_to_track(p, parts):
+    """Shortest distance (km) from a point to a track, on a flat local map."""
+    cos = math.cos(math.radians(p[0]))
+    xy = lambda q: ((q[1] - p[1]) * 111.2 * cos, (q[0] - p[0]) * 111.2)
+    best = math.inf
+    for part in parts:
+        for a, b in zip(part, part[1:]):
+            (ax, ay), (bx, by) = xy(a), xy(b)
+            dx, dy = bx - ax, by - ay
+            t = max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy or 1)))
+            best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+    return best
 
 
 def english_names():
@@ -71,6 +145,7 @@ def main():
     assert set(ORDER) == set(lines), 'ORDER and transit_lines do not match'
 
     names = english_names()
+    routes = overpass_routes()
 
     def en(name, p):
         near = [r for r in names if km(p, (r['lat'], r['lon'])) < 0.35]
@@ -85,8 +160,12 @@ def main():
             for a, b in zip(row, row[1:]):
                 assert km(a, b) < 8, f'{code}: {a[2]} -> {b[2]} is {km(a, b):.1f} km, check the order'
             rows.append(row)
-        out.append({**lines[code], 'parts': rows})
-    data = {'source': 'OpenStreetMap contributors (station places); lines drawn station to station', 'lines': out}
+        tr = [part for rid in ROUTES[code] for part in track(routes[rid])]
+        far = max((km_to_track(s, tr) * 1000, s[2]) for part in rows for s in part)
+        assert far[0] < STATION_MAX_M, f'{code}: station {far[1]} is {far[0]:.0f} m from the track, check ROUTES'
+        print(f'{code}: {sum(len(p) for p in tr)} track points in {len(tr)} piece(s), farthest station {far[0]:.0f} m ({far[1]})')
+        out.append({**lines[code], 'track': tr, 'parts': rows})
+    data = {'source': 'OpenStreetMap contributors (station places and route tracks)', 'lines': out}
     (ROOT / 'rail-bkk.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     stops = [s for line in out for part in line['parts'] for s in part]
     print(f'{len(out)} lines, {len(stops)} stops, {sum(1 for s in stops if s[3])} with an English name')
