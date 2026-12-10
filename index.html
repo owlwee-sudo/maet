@@ -347,6 +347,15 @@ button{cursor:pointer}
 .fire-leg i{display:block;height:7px;border-radius:4px;margin:5px 0 2px;background:linear-gradient(90deg,rgba(91,33,182,.25),#7e22ce,#be123c,#f97316,#fde047)}
 .fire-leg span{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
 .fire-heat{position:absolute;left:0;top:0;pointer-events:none;opacity:.6}
+.demo-ctl{background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;box-shadow:var(--pill-shadow);
+  padding:10px;width:200px;font-size:12.5px;color:var(--ink2)}
+.demo-ctl b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+.demo-ctl small{display:block;color:var(--muted);margin-bottom:8px;line-height:1.35}
+.demo-ctl button{display:block;width:100%;margin-top:6px;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;
+  background:rgba(234,88,12,.12);color:#9a3412}
+.demo-ctl button.alt{background:rgba(118,118,128,.12);color:var(--ink)}
+@media (max-width:720px){ .demo-ctl{width:170px} }
+
 .wind-ctl{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);
   border:1px solid rgba(255,255,255,.85);border-radius:999px;box-shadow:var(--pill-shadow);padding:7px 12px;margin:0 12px 0 0 !important;
   display:flex;align-items:center;gap:6px;font:600 13px/1 inherit;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1025,6 +1034,9 @@ th: {
   dNear199: 'maet ไม่ใช่ระบบแจ้งเหตุไฟไหม้ ข้อมูลดาวเทียมช้ากว่าไฟจริงได้หลายชั่วโมง ถ้าเห็นไฟจริงให้โทรแจ้งดับเพลิง 199 ทันที',
   nearNone: 'ไม่พบจุดไฟใหม่ในรัศมี 10 กม. จากคุณ', alWhyNear: 'ดาวเทียมพบจุดไฟ {n} จุดในรัศมี 10 กม. ใกล้สุด {km} กม. ทางทิศ{dir}',
   alNearNote: 'ดาวเทียมผ่านไทยวันละไม่กี่รอบ และข้อมูลออกหลังดาวเทียมผ่านไม่กี่ชั่วโมง ไฟที่เพิ่งเริ่มหรือไฟเล็ก ๆ อาจยังไม่เห็น',
+  demoTitle: 'โหมดสาธิตการแจ้งเตือน', demoNote: 'ข้อมูลจำลอง ไม่ใช่ไฟจริง · โนติจะขึ้นว่า "ทดสอบ"',
+  demoNear: 'จำลองไฟใกล้บ้าน', demoSmoke: 'จำลองควันไฟลอยมา', demoMorning: 'จำลองฝุ่นสูงก่อนออกจากบ้าน', demoClear: 'ล้างข้อมูลจำลอง',
+  demoCleared: 'กลับไปใช้จุดไฟจริงแล้ว', demoNoNotif: 'เบราว์เซอร์ไม่อนุญาตการแจ้งเตือน แสดงในหน้าแทน', demoFire: ' (จำลอง)',
   alDo: 'สิ่งที่ควรทำ', alLevel: 'ระดับนี้หมายถึงอะไร', alOk: 'เข้าใจแล้ว', alClose: 'ปิด',
   alNote: 'คำแนะนำเลือกจากคำตอบของคุณตอนเริ่มใช้ เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีอาการผิดปกติให้ไปพบแพทย์',
   noLoc: 'ยังไม่รู้ตำแหน่งของคุณ เปิด GPS หรือค้นหาเส้นทางก่อน',
@@ -1275,6 +1287,9 @@ en: {
   dNear199: 'maet is not a fire emergency service, and satellite data can be hours behind. If you see a real fire, call the fire service on 199 right away.',
   nearNone: 'No new fires within 10 km of you', alWhyNear: 'Satellites see {n} fires within 10 km, nearest {km} km to the {dir}',
   alNearNote: 'Satellites pass over Thailand only a few times a day and data arrives a few hours later, so new or small fires may not show yet.',
+  demoTitle: 'Alert demo', demoNote: 'Made-up data, not a real fire · alerts say "Test"',
+  demoNear: 'Fake a fire near home', demoSmoke: 'Fake smoke drifting in', demoMorning: 'Fake high dust before leaving', demoClear: 'Clear fake data',
+  demoCleared: 'Back to real fire spots', demoNoNotif: 'notifications blocked, shown here instead', demoFire: ' (demo)',
   alDo: 'What to do', alLevel: 'What this level means', alOk: 'Got it', alClose: 'Close',
   alNote: "Advice is picked from your answers when you started. It is our team's design, not medical advice. See a doctor if you feel unwell.",
   noLoc: 'maet does not know where you are yet. Turn on GPS or search a route first.',
@@ -2209,7 +2224,7 @@ function drawFires() {
     L.circleMarker([f.lat, f.lon], on
       ? {renderer: fireCanvas, radius: clamp(3 + Math.sqrt(f.frp), 4, 10), color: '#fff', weight: 1.5, fillColor: '#dc2626', fillOpacity: 0.9}
       : {renderer: fireCanvas, radius: clamp(2.5 + Math.sqrt(f.frp) * 0.7, 4, 8), color: '#fff', weight: 1, fillColor: '#ea580c', fillOpacity: 0.8})
-      .bindPopup(() => `<b>${esc(t('firePop'))}</b><br>${esc(t('fireFrp', {v: f1(f.frp), time: dayTime(new Date(f.t))}))}<br>` +
+      .bindPopup(() => `<b>${esc(t('firePop'))}${f.demo ? esc(t('demoFire')) : ''}</b><br>${esc(t('fireFrp', {v: f1(f.frp), time: dayTime(new Date(f.t))}))}<br>` +
         (F?.p ? `${esc(t('fireAway', {km: Math.round(dist(F.p, f) / 1000), dir: dirName(bearing(F.p, f))}))}` : '') +
         (on ? `<br><b style="color:#b91c1c">${esc(t('fireUpwind'))}</b>` : '') + `<br><span style="color:#68797e">NASA FIRMS</span>`)
       .addTo(fireLayer);
@@ -4166,6 +4181,66 @@ async function runCheck(manual, kind = 'morning') {
     try { await notify(title, body, kind, rec.id); toast(`${title} — ${sentence} · ${t('alTap')}`, open); }
     catch (err) { toast(`${title} — ${sentence} (${err.message}) · ${t('alTap')}`, open); }
   } catch { if (manual) toast(t('routeFail')); }
+}
+/* ================= ?demo: show what the fire alerts look like, with made-up data =================
+   For presentations and testing on localhost or the live site with ?demo. Fake fires are drawn on the map
+   (marked "จำลอง" in their popup) and the alert goes through the service worker exactly like a real Web Push,
+   with "ทดสอบ · " in its title. Nothing is sent to the server. "ล้างข้อมูลจำลอง" reloads the real fires. */
+if (DEMO) {
+  const demoPlace = () => state.gps || state.notify.trip?.from || {lat: map.getCenter().lat, lon: map.getCenter().lng};
+  async function demoAlert(d) {
+    let shown = false;
+    try {
+      await askPermission();
+      await writePushTexts();
+      const reg = swReg || await navigator.serviceWorker.ready;
+      const sw = navigator.serviceWorker.controller || reg.active;
+      if (sw) { sw.postMessage({demoPush: d}); shown = true; }
+    } catch {}
+    const m = personalMsg(d.k, d.pm ?? null, state.profile, d.f ? {fire: d.f} : {});
+    // the same text inside the page too (tap it for the detail page), in case notifications are blocked
+    toast(`${shown ? '' : '(' + t('demoNoNotif') + ') '}${m.title} — ${m.sentence} · ${t('alTap')}`, () => openPushed({...d, t: Date.now()}));
+  }
+  async function demoNear() {
+    const p = demoPlace(), now = Date.now();
+    await loadFires().catch(() => {});
+    fires.list = (fires.list || []).filter(f => !f.demo);
+    // four fire spots about 3 km south-southwest, seen 40 minutes ago
+    [[-0.027, -0.010, 42], [-0.030, -0.006, 28], [-0.025, -0.014, 19], [-0.033, -0.011, 55]].forEach(([dy, dx, frp]) =>
+      fires.list.push({lat: p.lat + dy, lon: p.lon + dx, frp, t: now - 40 * 60e3, demo: true}));
+    smokeCache.clear();
+    if (!fireMap.on) setFireMap(true); else drawFires();
+    refreshFireUI();
+    map.flyTo([p.lat - 0.012, p.lon], 13, {duration: 0.8});
+    const near = fires.list.filter(f => f.demo), c = near.reduce((a, f) => dist(p, f) < dist(p, a) ? f : a);
+    demoAlert({k: 'near', pm: 46, f: {lvl: 2, n: near.length, near: Math.max(1, Math.round(dist(p, c) / 1000)), dir: Math.round(bearing(p, c)), t: now - 40 * 60e3}});
+  }
+  function demoSmoke() {
+    const from = state.model?.windFrom ?? 90; // smoke comes from upwind
+    demoAlert({k: 'fire', pm: 41, f: {lvl: 2, n: 14, near: 62, dir: Math.round(from), calm: false}});
+  }
+  const demoMorning = () => demoAlert({k: 'morning', pm: 58});
+  async function demoClear() {
+    fires.list = (fires.list || []).filter(f => !f.demo);
+    smokeCache.clear(); await loadFires(true).catch(() => {}); refreshFireUI(); toast(t('demoCleared'));
+  }
+  const DemoCtl = L.Control.extend({
+    onAdd() {
+      const d = L.DomUtil.create('div', 'demo-ctl');
+      d.innerHTML = `<b>${esc(t('demoTitle'))}</b><small>${esc(t('demoNote'))}</small>` +
+        `<button type="button" data-d="near">🔥 ${esc(t('demoNear'))}</button>` +
+        `<button type="button" data-d="smoke">💨 ${esc(t('demoSmoke'))}</button>` +
+        `<button type="button" data-d="morning">😷 ${esc(t('demoMorning'))}</button>` +
+        `<button type="button" class="alt" data-d="clear">${esc(t('demoClear'))}</button>`;
+      L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+      d.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        ({near: demoNear, smoke: demoSmoke, morning: demoMorning, clear: demoClear})[b.dataset.d]();
+      });
+      return d;
+    },
+  });
+  new DemoCtl({position: isPhone() ? 'topleft' : 'bottomright'}).addTo(map); // clear of the side panel and the phone sheet
 }
 if (DEMO) { window.maetCheck = kind => runCheck(true, kind); window.maetAlert = openAlert; window.maetPushTexts = () => writePushTexts(); window.maetPushed = d => openPushed(d); window.maetSmoke = p => smokePaths(p); window.maetNear = p => nearFires(p); } // ?demo: try alerts from the console
 const toMin = hm => { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
