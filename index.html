@@ -245,6 +245,9 @@ button{cursor:pointer}
 .msg.warn{background:rgba(255,244,224,.88);border-color:rgba(255,149,0,.25)}
 .msg.err{background:rgba(255,232,232,.9);border-color:rgba(255,59,48,.22)}
 .msg button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:4px 12px;font-weight:600;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.msg > span{flex:1;min-width:0}
+.msg button.msg-x{margin-left:0;flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;background:rgba(118,118,128,.14);box-shadow:none;color:var(--ink2);cursor:pointer}
+.msg button.msg-x svg{width:11px;height:11px}
 
 .here{margin:12px 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13.5px}
 .season{margin:12px 0 0;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);box-shadow:0 2px 10px rgba(0,0,0,.04);font-size:13px;color:var(--ink2)}
@@ -2639,8 +2642,11 @@ function showMsg(text, kind = '', retry) {
   const el = $('#msg');
   if (!text) { el.hidden = true; return; }
   el.hidden = false; el.className = 'msg ' + kind;
-  el.innerHTML = `<span>${esc(text)}</span>${retry ? `<button>${esc(t('retry'))}</button>` : ''}`;
-  if (retry) el.querySelector('button').onclick = retry;
+  // warnings and errors can be closed; progress notes ("Finding your location…") go away by themselves
+  el.innerHTML = `<span>${esc(text)}</span>${retry ? `<button type="button" class="msg-retry">${esc(t('retry'))}</button>` : ''}` +
+    (kind ? `<button type="button" class="msg-x" aria-label="${esc(t('close'))}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>` : '');
+  if (retry) el.querySelector('.msg-retry').onclick = retry;
+  if (kind) el.querySelector('.msg-x').onclick = () => { el.hidden = true; };
 }
 let toastT;
 function toast(text, onTap) {
