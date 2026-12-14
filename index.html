@@ -677,7 +677,7 @@ input.tgl:checked::after{transform:translateX(20px)}
 
 .toast{position:fixed;left:50%;top:16px;transform:translate(-50%,calc(-100% - 24px));visibility:hidden;background:rgba(28,28,30,.86);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;border-radius:18px;padding:10px 18px;font-size:13.5px;
-  max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
+  width:max-content;max-width:min(520px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:3000;transition:transform .3s ease,visibility .3s;line-height:1.45}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 
@@ -1448,6 +1448,9 @@ th: {
   owlweeSync: 'ซิงค์แล้ว', owlweeSyncing: 'กำลังซิงค์…',
   owlweeSignedIn: 'ลงชื่อเข้าใช้ด้วย owlwee แล้ว', owlweeSignedOut: 'ออกจากระบบแล้ว',
   owlweeCancelled: 'ยกเลิกการลงชื่อเข้าใช้แล้ว', owlweeFail: 'ลงชื่อเข้าใช้ไม่สำเร็จ ลองใหม่อีกครั้ง',
+  owlweeBlocked: 'บัญชี owlwee นี้ใช้กับ maet ไม่ได้ในขณะนี้ ถ้าคิดว่าเป็นความผิดพลาด ติดต่อ owlwee.co · ยังใช้ maet ต่อได้โดยไม่ต้องลงชื่อเข้าใช้',
+  owlweeDeleted: 'บัญชีของคุณถูกลบแล้ว maet จึงออกจากระบบและลบข้อมูลที่เก็บไว้ในบัญชีนั้น การตั้งค่าในเบราว์เซอร์นี้ยังอยู่ และยังใช้ maet ต่อได้โดยไม่ต้องลงชื่อเข้าใช้',
+  owlweeEnded: 'คุณออกจากระบบแล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อซิงค์การตั้งค่า',
   shareHealth: 'เก็บข้อมูลสุขภาพและเส้นทางไว้ในบัญชี owlwee',
   meNoteOff: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่บัญชี owlwee · ค่าความไวและคะแนนความเสี่ยงเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
   meNoteOn: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในบัญชี owlwee ของคุณด้วย เพื่อซิงค์ข้ามอุปกรณ์ มีแค่คุณที่เห็น ปิดสวิตช์เพื่อลบออกจากบัญชี · ไม่ใช่คำแนะนำทางการแพทย์',
@@ -1735,6 +1738,9 @@ en: {
   owlweeSync: 'Synced', owlweeSyncing: 'Syncing…',
   owlweeSignedIn: 'Signed in with owlwee', owlweeSignedOut: 'Signed out',
   owlweeCancelled: 'Sign-in cancelled', owlweeFail: 'Could not sign in. Please try again.',
+  owlweeBlocked: "This owlwee account can't use maet right now. If you think that's a mistake, contact owlwee.co. You can keep using maet without signing in.",
+  owlweeDeleted: 'Your account was deleted, so maet signed you out and deleted what was saved in it. Your settings are still in this browser, and you can keep using maet without signing in.',
+  owlweeEnded: 'You have been signed out. Sign in again to sync your settings.',
   shareHealth: 'Save health info and trip in my owlwee account',
   meNoteOff: "Your health info and trip stay in this browser only; they are not sent to your owlwee account. The sensitivity weights and risk score are our team's design choice, not medical advice.",
   meNoteOn: 'Your health info and trip are also saved in your owlwee account so they sync across devices. Only you can see them. Turn the switch off to delete them from your account. Not medical advice.',
@@ -5974,6 +5980,8 @@ $('#fbSend').onclick = async () => {
 };
 const AUTH_KEY = 'maet.auth';
 const OAUTH_TMP_KEY = 'maet.oauth';
+const ENDED_KEY = 'maet.authEnded'; // why owlwee.co ended the last session; Settings shows it until the next sign-in
+const ENDED = {blocked: 'owlweeBlocked', deleted: 'owlweeDeleted'};
 let syncTimer = null, syncing = false;
 
 function b64u(bytes) {
@@ -6001,7 +6009,8 @@ function renderAuth() {
     if ($('#accEmail')) $('#accEmail').textContent = auth.user.email || '';
     if ($('#accSync')) $('#accSync').textContent = syncing ? t('owlweeSyncing') : t('owlweeSync');
   }
-  if ($('#accFoot')) $('#accFoot').textContent = t(auth ? 'accNoteIn' : 'accNoteOut');
+  let ended = null; try { ended = localStorage.getItem(ENDED_KEY); } catch {}
+  if ($('#accFoot')) $('#accFoot').textContent = t(auth ? 'accNoteIn' : ENDED[ended] || 'accNoteOut');
   if ($('#shareRow')) { $('#shareRow').hidden = !auth; $('#shareHealth').checked = state.shareHealth; }
   renderMeNote();
 }
@@ -6032,6 +6041,19 @@ async function signOutOwlwee() {
     }).catch(() => {});
   }
 }
+// owlwee.co can suspend, block or delete an account; the server then ends its sessions here (Edge Function owlwee-sync).
+async function whySignedOut(userId) { // 'blocked', 'deleted', or null for any other reason
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/why_signed_out`, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({p_user: userId})});
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+function showEnded(why) {
+  clearAuth();
+  try { if (ENDED[why]) localStorage.setItem(ENDED_KEY, why); } catch {}
+  renderAuth(); toast(t(ENDED[why] || 'owlweeEnded'));
+}
 async function getAccessToken() {
   const auth = loadAuth();
   if (!auth) return null;
@@ -6043,7 +6065,7 @@ async function getAccessToken() {
       headers: {'Content-Type': 'application/json', apikey: SB_KEY},
       body: JSON.stringify({refresh_token: auth.refresh_token}),
     });
-    if (r.status === 400 || r.status === 401) { clearAuth(); renderAuth(); return null; }
+    if (r.status === 400 || r.status === 401) { clearAuth(); renderAuth(); whySignedOut(auth.user.id).then(showEnded); return null; }
     if (!r.ok) return null;
     const d = await r.json();
     if (!d.access_token) return null;
@@ -6101,6 +6123,7 @@ async function syncFromCloud() {
     if (!r.ok) return;
     const rows = await r.json();
     const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row && await whySignedOut(auth.user.id) === 'deleted') { showEnded('deleted'); return; }
     var cleanup = false;
     if (row && row.prefs && Object.keys(row.prefs).length > 0) {
       if (row.lang === 'th' || row.lang === 'en') state.lang = row.lang;
@@ -6155,9 +6178,10 @@ async function handleOwlweeCallback() {
       headers: {'Content-Type': 'application/json', apikey: SB_KEY},
       body: JSON.stringify({code, code_verifier: pending.verifier, redirect_uri: pending.redirectUri}),
     });
-    if (!r.ok) { toast(t('owlweeFail')); return; }
     const d = await r.json();
-    if (!d.access_token || !d.user?.id) { toast(t('owlweeFail')); return; }
+    if (d.error === 'access_refused') { showEnded('blocked'); return; }
+    if (!r.ok || !d.access_token || !d.user?.id) { toast(t('owlweeFail')); return; }
+    try { localStorage.removeItem(ENDED_KEY); } catch {}
     saveAuth(d); renderAuth(); toast(t('owlweeSignedIn'));
     await syncFromCloud();
   } catch { toast(t('owlweeFail')); }

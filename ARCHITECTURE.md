@@ -32,6 +32,7 @@ maet
 │   ├── REST + RPC API ── ทางเข้าเดียวของแอป / the app's only entry
 │   ├── Edge Functions
 │   │   ├── collect-pm25 ─ เก็บค่าฝุ่นทุกชั่วโมง / hourly PM2.5 collector
+│   │   ├── owlwee-sync ── ใครถูกระงับ ลบ หรือเปลี่ยนบทบาทบน owlwee.co / who was suspended, deleted or given a role
 │   │   ├── load-kg ────── โหลด knowledge graph / knowledge graph loader
 │   │   └── fires ──────── ส่งต่อจุดไฟจาก NASA FIRMS / NASA FIRMS fire spots
 │   ├── Vault ─────────── รหัสลับของตัวเก็บค่าฝุ่น / collector secret
@@ -68,6 +69,7 @@ maet
 | `collect-pm25-hourly` | :25 every hour | เก็บค่าฝุ่นจาก Air4Thai | Collect PM2.5 from Air4Thai |
 | `check-pm25-health` | :50 every hour | เช็คว่าค่าฝุ่นเข้ามาครบไหม | Check that PM2.5 arrived |
 | `finish-stale-walks` | every 15 min | ปิดการเดินที่ไม่มีจุดใหม่เกิน 2 ชม. | Close walks idle for 2 h |
+| `owlwee-sync-15min` | every 15 min | อัปเดตสิทธิ์ผู้ใช้จาก owlwee.co | Apply access changes from owlwee.co |
 | `prune-pm25` | daily | ลบค่าฝุ่นเก่ากว่า 1 ปี | Delete readings older than 1 year |
 | `prune-walk-samples` | daily | ลบจุด GPS ดิบเก่ากว่า 7 วัน | Delete raw GPS samples older than 7 days |
 
