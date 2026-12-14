@@ -8,6 +8,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const PROD_ORIGIN = "https://maet.owlwee.co";
 const DEV_ORIGINS = ["http://localhost:5180", "http://127.0.0.1:5180"];
+const ROLES = ["user", "tester", "admin"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function allowedOrigins(): string[] {
@@ -83,10 +84,14 @@ Deno.serve(async (req) => {
   });
 
   if (!tokenRes.ok) {
-    return json(req, 401, { error: "invalid_grant" });
+    // owlwee.co decides who may use maet, and says "access refused: …" when this person may not
+    const answer = await tokenRes.json().catch(() => null);
+    return String(answer?.error_description ?? "").startsWith("access refused")
+      ? json(req, 403, { error: "access_refused" })
+      : json(req, 401, { error: "invalid_grant" });
   }
 
-  let identity: { sub?: unknown; email?: unknown; email_verified?: unknown };
+  let identity: { sub?: unknown; email?: unknown; email_verified?: unknown; role?: unknown };
   try {
     identity = await tokenRes.json();
   } catch {
@@ -96,6 +101,8 @@ Deno.serve(async (req) => {
   const sub = typeof identity.sub === "string" ? identity.sub : "";
   const email = typeof identity.email === "string" ? identity.email : "";
   const emailVerified = typeof identity.email_verified === "boolean" ? identity.email_verified : false;
+  // a role this version doesn't know yet gets no extra rights
+  const role = typeof identity.role === "string" && ROLES.includes(identity.role) ? identity.role : "user";
   if (!UUID_RE.test(sub) || !email) {
     return json(req, 401, { error: "invalid_grant" });
   }
@@ -117,7 +124,8 @@ Deno.serve(async (req) => {
   // Never match by raw email: map immutable owlwee sub -> synthetic unique account email.
   const internalEmail = `${sub}@users.owlwee.co`;
   const metadata = { owlwee_email: email, owlwee_sub: sub, email_verified: emailVerified };
-  const appMeta = { provider: "owlwee", owlwee_sub: sub };
+  // The role goes only in app_metadata: people can change their own user_metadata.
+  const appMeta = { provider: "owlwee", owlwee_sub: sub, role };
 
   const created = await admin.auth.admin.createUser({
     email: internalEmail,
@@ -138,14 +146,18 @@ Deno.serve(async (req) => {
 
   const existing = link.data.user;
   const existingMeta = existing?.user_metadata;
+  // owlwee.co has just let them in, so a ban from before (owlwee-sync) is over, even if the news hasn't arrived yet
+  const banned = Date.parse((existing as { banned_until?: string } | null)?.banned_until ?? "") > Date.now();
   if (
     existing?.id &&
-    (!existing.email_confirmed_at || existingMeta?.owlwee_email !== email || existingMeta?.email_verified !== emailVerified)
+    (!existing.email_confirmed_at || existingMeta?.owlwee_email !== email || existingMeta?.email_verified !== emailVerified ||
+      existing.app_metadata?.role !== role || banned)
   ) {
     const updated = await admin.auth.admin.updateUserById(existing.id, {
       email_confirm: true,
       user_metadata: metadata,
       app_metadata: appMeta,
+      ban_duration: "none",
     });
     if (updated.error) {
       console.error("updateUserById failed:", updated.error.message);
@@ -163,6 +175,9 @@ Deno.serve(async (req) => {
   const tokenHash = link.data.properties.hashed_token;
   const otpType = (link.data.properties.verification_type || "magiclink") as "magiclink" | "signup" | "email";
   const verified = await pub.auth.verifyOtp({ type: otpType, token_hash: tokenHash });
+  if (verified.error?.code === "user_banned") {   // suspended in the last moment
+    return json(req, 403, { error: "access_refused" });
+  }
   if (verified.error || !verified.data.session || !verified.data.user) {
     console.error("verifyOtp failed:", otpType, verified.error?.message ?? "missing session");
     return json(req, 500, { error: "auth_failed", step: "verify_otp" });

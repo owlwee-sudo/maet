@@ -21,6 +21,7 @@ URL: https://etjrrshffpkjsxppbhpj.supabase.co · publishable key: `sb_publishabl
 | `transit_lines`, `transit_stations` | 10 rail lines (BTS, MRT, ARL, SRT red lines) with colours and their stations; gives stations their "BTS / MRT" label | everyone reads |
 | `place_owners` | who added each user-added place (`places.src = 'user'`, id `u:...`) | each user reads only their own; written only by `add_place` |
 | `feedback` | messages from Settings → Send feedback: text, optional contact, language, a technical log (`diagnostics`, every message) and app settings (`about_user`, only if the person switched it on; can include health information) | nobody with the publishable key; the app adds rows with `send_feedback()`; read in the dashboard |
+| `owlwee_sync` | one row: the last owlwee.co change dealt with, when the last full run was, and why the last run stopped (`error`) | nobody; only `owlwee-sync` |
 | `places_load`, `places_copy`, `places_copy_src` | bookkeeping for the OpenStreetMap loader and the one-time copy from the old project | nobody (database only) |
 
 ## Walking: start, count steps, calories
@@ -52,7 +53,29 @@ Edge Functions (`functions/`):
   Until it is deployed the app uses the saved copy `fires.json` (refresh it with `python3 tools/fires_snapshot.py`).
 - `auth-owlwee` — exchanges a one-time "Sign in with owlwee" code (`https://owlwee.co/account/token`) for a Supabase Auth session using `OWLWEE_CLIENT_SECRET` (kept in Supabase secrets). Deploy (JWT check off, so the browser can call it):
   `npx supabase functions deploy auth-owlwee --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj`.
+- `owlwee-sync` — asks owlwee.co who was suspended, blocked, given a role or deleted, and applies it (see below). pg_cron runs it every 15 min
+  with the same secret as the collector; it uses the same `OWLWEE_CLIENT_SECRET` as `auth-owlwee`. Deploy:
+  `npx supabase functions deploy owlwee-sync --no-verify-jwt --project-ref etjrrshffpkjsxppbhpj`.
 - `load-kg` — reloads the knowledge graph from the `knowledge-map` branch (pinned commit). Run again after the graph changes (update `SHA`).
+
+## Who may use maet (decided on owlwee.co)
+
+owlwee.co's door list says who gets in and with which role (`user`, `tester`, `admin`); maet decides what a role can do. People are matched only by
+their owlwee ID (`<sub>@users.owlwee.co`), never by their real email.
+
+| On owlwee.co | In maet |
+|---|---|
+| account deleted | the Auth user is deleted, and with it `profiles`, `saved_trips`, `walks`, `walk_samples`, `place_owners` |
+| suspended, blocked, or not on the list | banned and signed out; nothing is deleted |
+| let in again, or a new role | ban lifted, role saved |
+
+- The role is in `app_metadata.role` (in SQL: `auth.jwt() -> 'app_metadata' ->> 'role'`). No role yet = `user`. Never trust `user_metadata`: people can edit it.
+- It takes up to 15 min, plus up to 1 h until an access token that was already handed out runs out.
+- `owlwee_apply_change()` applies one change and moves the bookmark in one transaction, so a failed run goes on at the same change.
+- owlwee.co keeps news for 30 days. To check that it runs: `select * from owlwee_sync;` (`checked_at` recent, `error` empty).
+- Block people on owlwee.co, not in the Supabase dashboard: a ban made there is lifted at their next sign-in.
+- Not linked to an account, so not deleted with it: `push_subs` (goes when alerts are turned off, or after 60 days), `feedback`, and the public places someone added.
+- The app calls `why_signed_out(user id)` when its session has ended, to show the reason.
 
 ## Place search
 
@@ -103,6 +126,7 @@ together on disk (done on 9 Dec after the copy: searches take about 0.2–0.3 s,
 | `places-prewarm` | every 10 min | keeps the places table and search indexes in memory so the first search is fast |
 | `prune-walk-samples` | 03:30 UTC daily | deletes raw GPS samples of walks finished over 7 days ago (the route stays in `walks.route`); `pm25_health` rows over 90 days |
 | `push-send-2min` | every 2 min | runs `push-send`: sends the Web Push alerts that are due (a fire near you within ~7 min of NASA publishing it) |
+| `owlwee-sync-15min` | every 15 min (:08, :23, :38, :53) | runs `owlwee-sync` |
 | `prune-push-subs` | 03:40 UTC daily | deletes push subscriptions not updated for 60 days |
 
 Migrations are in `migrations/`, in the order they were applied; file names match the versions recorded in the database.
