@@ -413,29 +413,6 @@ begin
   return n;
 end $$;
 
-create or replace function public.nearby_places(p_kinds text[], p_lat double precision, p_lon double precision,
-  p_lim int default 20, p_radius_m int default 3000, p_q text[] default null)
-returns table (id text, name text, name_th text, name_en text, kind text, osm_key text, osm_val text,
-  lat double precision, lon double precision, info jsonb, area text, near jsonb, dist_m double precision, match real)
-language sql stable security definer set search_path = public, extensions as $$
-  with c as (
-    select least(greatest(coalesce(p_radius_m, 3000), 100), 20000) as r
-  ), close_by as (
-    select p.*, 6371000 * sqrt(power(radians(p.lat - p_lat), 2) + power(radians(p.lon - p_lon) * cos(radians(p_lat)), 2)) as dist_m
-    from places p, c
-    where p.kind = any(p_kinds)
-      and p.lat between p_lat - c.r / 111320.0 and p_lat + c.r / 111320.0
-      and p.lon between p_lon - c.r / (111320.0 * cos(radians(p_lat))) and p_lon + c.r / (111320.0 * cos(radians(p_lat)))
-      and (p_q is null or exists (select 1 from unnest(p_q) x where p.search like '%' || places_norm(x) || '%'))
-  ), top as (
-    select b.* from close_by b, c where b.dist_m <= c.r order by b.dist_m limit least(greatest(coalesce(p_lim, 20), 1), 50)
-  )
-  select t.id, t.name, t.name_th, t.name_en, t.kind, t.osm_key, t.osm_val, t.lat, t.lon, t.info,
-    n.nr->>'local', n.nr, t.dist_m, 0::real
-  from top t cross join lateral (select places_near(t.id, t.lat, t.lon) as nr) n
-  order by t.dist_m
-$$;
-
 create or replace function public.places_near(p_id text, p_lat double precision, p_lon double precision) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_strip_nulls(jsonb_build_object(
@@ -457,6 +434,29 @@ language sql stable security definer set search_path = '' as $$
                  where a.kind = 'area' and a.osm_val = 'suburb'
                    and a.lat between p_lat - 0.06 and p_lat + 0.06 and a.lon between p_lon - 0.06 and p_lon + 0.06
                  order by power(a.lat - p_lat, 2) + power(a.lon - p_lon, 2) limit 1)))
+$$;
+
+create or replace function public.nearby_places(p_kinds text[], p_lat double precision, p_lon double precision,
+  p_lim int default 20, p_radius_m int default 3000, p_q text[] default null)
+returns table (id text, name text, name_th text, name_en text, kind text, osm_key text, osm_val text,
+  lat double precision, lon double precision, info jsonb, area text, near jsonb, dist_m double precision, match real)
+language sql stable security definer set search_path = public, extensions as $$
+  with c as (
+    select least(greatest(coalesce(p_radius_m, 3000), 100), 20000) as r
+  ), close_by as (
+    select p.*, 6371000 * sqrt(power(radians(p.lat - p_lat), 2) + power(radians(p.lon - p_lon) * cos(radians(p_lat)), 2)) as dist_m
+    from places p, c
+    where p.kind = any(p_kinds)
+      and p.lat between p_lat - c.r / 111320.0 and p_lat + c.r / 111320.0
+      and p.lon between p_lon - c.r / (111320.0 * cos(radians(p_lat))) and p_lon + c.r / (111320.0 * cos(radians(p_lat)))
+      and (p_q is null or exists (select 1 from unnest(p_q) x where p.search like '%' || places_norm(x) || '%'))
+  ), top as (
+    select b.* from close_by b, c where b.dist_m <= c.r order by b.dist_m limit least(greatest(coalesce(p_lim, 20), 1), 50)
+  )
+  select t.id, t.name, t.name_th, t.name_en, t.kind, t.osm_key, t.osm_val, t.lat, t.lon, t.info,
+    n.nr->>'local', n.nr, t.dist_m, 0::real
+  from top t cross join lateral (select places_near(t.id, t.lat, t.lon) as nr) n
+  order by t.dist_m
 $$;
 
 create or replace function public.places_prewarm() returns bigint
