@@ -22,3 +22,6 @@ tools
 # Local-only files (backups, SQL scratch) never go online
 *.zip
 *.sql
+
+# Legal to-do notes, not part of the app
+legalhandoff.md
