@@ -1,4 +1,5 @@
-# Only the app (index.html, sw.js, manifest, icons, roads-bkk.json, rail-bkk.json, transit-bkk.json, fires.json) is published.
+# Only the app (index.html, sw.js, manifest, icons, roads-bkk.json, rail-bkk.json, transit-bkk.json, fires.json, vendor/) is published.
+# vendor/ holds the font and map libraries, served by maet itself so visitors' IP addresses don't go to Google Fonts or unpkg.
 # Everything below stays out of the Cloudflare upload.
 .git
 .claude

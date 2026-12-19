@@ -8,11 +8,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<!-- Font and map libraries are served from maet itself, so visitors' IP addresses don't go to Google Fonts or unpkg. -->
+<link rel="stylesheet" href="vendor/anuphan/anuphan.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <style>
 :root{
   --ink:#1c1c1e; --ink2:#3c3c43; --muted:rgba(60,60,67,.62); --line:rgba(60,60,67,.11);
@@ -591,11 +590,11 @@ input.tgl:checked::after{transform:translateX(20px)}
 @media (min-width:721px){ #settings{inset:auto 0 16px 0;border-radius:22px;height:min(80vh,720px)} }
 
 /* ---------- onboarding (first run): job, days, health -> personal alerts ---------- */
-#onb,#alD,#consentD,#docD{position:fixed;inset:0;margin:auto;width:min(480px,100%);max-width:100%;height:100%;max-height:100dvh;border:0;padding:0;border-radius:0;
+#onb,#alD,#consentD,#docD,#hcD{position:fixed;inset:0;margin:auto;width:min(480px,100%);max-width:100%;height:100%;max-height:100dvh;border:0;padding:0;border-radius:0;
   background:#f2f2f7;color:var(--ink);display:none;flex-direction:column;overflow:hidden}
-#onb[open],#alD[open],#consentD[open],#docD[open]{display:flex;animation:stUp .4s cubic-bezier(.2,.9,.25,1)}
-#onb::backdrop,#alD::backdrop,#consentD::backdrop,#docD::backdrop{background:rgba(0,0,0,.35)}
-@media (min-width:521px){ #onb,#alD,#consentD,#docD{height:min(90vh,740px);border-radius:24px} }
+#onb[open],#alD[open],#consentD[open],#docD[open],#hcD[open]{display:flex;animation:stUp .4s cubic-bezier(.2,.9,.25,1)}
+#onb::backdrop,#alD::backdrop,#consentD::backdrop,#docD::backdrop,#hcD::backdrop{background:rgba(0,0,0,.35)}
+@media (min-width:521px){ #onb,#alD,#consentD,#docD,#hcD{height:min(90vh,740px);border-radius:24px} }
 .cs-lang{display:flex;gap:2px;margin-left:auto;padding:2px;border-radius:10px;background:rgba(118,118,128,.14)}
 .cs-lang button{border:0;background:none;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 .cs-lang button.on{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -606,6 +605,11 @@ input.tgl:checked::after{transform:translateX(20px)}
 .cs-foot .ob-next{flex:none}
 .cs-second{border:0;border-radius:14px;padding:13px;background:rgba(0,122,255,.12);color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .cs-second:disabled{opacity:.4}
+.hc-age{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hc-age p{margin:0;font-size:13px;color:var(--muted)}
+.hc-age label{margin-top:0}
+#hcD .cs-foot{flex-direction:row}
+#hcD .cs-foot>*{flex:1}
 .cs-hint{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted);text-align:center}
 .doc h3{margin:18px 0 6px;font-size:16px}
 .doc p,.doc li{font-size:14.5px;line-height:1.55;color:var(--ink2)}
@@ -1018,6 +1022,23 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
   </div>
 </dialog>
 
+<dialog id="hcD" aria-labelledby="hcH">
+  <div class="ob-body">
+    <h2 id="hcH"></h2>
+    <p class="ob-lead" id="hcLead"></p>
+    <div class="st-group"><button type="button" class="st-row" data-doc="privacy"><span data-t="privacyRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button></div>
+    <div class="hc-age" role="radiogroup" aria-labelledby="hcAgeQ"><p id="hcAgeQ" data-t="hcAgeQ"></p>
+      <label class="cs-agree"><input type="radio" name="hcAge" value="adult"><span data-t="hcAdult"></span></label>
+      <label class="cs-agree"><input type="radio" name="hcAge" value="guardian"><span data-t="hcGuardian"></span></label></div>
+    <label class="cs-agree"><input type="checkbox" id="hcAgree"><span data-t="hcAgree"></span></label>
+    <p class="ob-note" data-t="hcNote"></p>
+  </div>
+  <div class="ob-foot cs-foot">
+    <button type="button" class="cs-second" id="hcNo" data-t="hcNo"></button>
+    <button type="button" class="cs-second" id="hcOk" data-t="hcOk" disabled></button>
+  </div>
+</dialog>
+
 <dialog id="docD" aria-labelledby="docH">
   <div class="ob-top"><span class="al-when" data-t="docUpdated"></span><button type="button" class="ob-skip" id="docClose" data-t="done"></button></div>
   <div class="ob-body doc" id="docBody" tabindex="-1"></div>
@@ -1065,9 +1086,9 @@ window.maetLog = (() => {
   return {add, get: () => list.slice()};
 })();
 </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+<script src="vendor/maplibre-gl-leaflet/leaflet-maplibre-gl.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1123,7 +1144,8 @@ const state = {
   routes: [], sel: 0, trip: null, open: new Set(), model: null,
   view: 'home', place: null, voice: saved.voice ?? true,
   profile: Object.assign(profileDefaults(), saved.profile),
-  shareHealth: saved.shareHealth === true, // health info + trip go to the owlwee account only if the user turns this on
+  shareHealth: saved.shareHealth === true, // health info + trip go to maet's database only if the user turns this on and consents
+  healthConsent: saved.healthConsent || null, // {v, at, age: 'adult'|'guardian'}: explicit consent record for the health switch
   ttKey: (() => { try { return localStorage.getItem('maet.tt') || ''; } catch { return ''; } })(),
 };
 // Ways of travelling switched on in Directions. First time: the ones picked in onboarding ("How do you travel?").
@@ -1163,7 +1185,7 @@ function personalTips(level, pr = state.profile) { // level = PCD colour index 0
 }
 const tipsHTML = level => { const tips = personalTips(level); return tips.length ? `<ul class="adv-me">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
 function saveLocal() {
-  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth, onboarded: state.onboarded, modes: state.modes})); } catch {}
+  try { localStorage.setItem('maet', JSON.stringify({lang: state.lang, thrMode: state.thrMode, thrCustom: state.thrCustom, notify: state.notify, voice: state.voice, profile: state.profile, shareHealth: state.shareHealth, healthConsent: state.healthConsent, onboarded: state.onboarded, modes: state.modes})); } catch {}
 }
 function persist() { saveLocal(); scheduleSync(); if (typeof schedulePush === 'function') schedulePush(); }
 
@@ -1248,7 +1270,7 @@ th: {
   obSkip: 'ข้าม', obCancel: 'ยกเลิก', obSave: 'บันทึก', obSavedEdit: 'บันทึกแล้ว', obSavedTime: 'บันทึกแล้ว · เตือนตอนเช้าเปลี่ยนเป็น {time} น.', obBack: 'ย้อนกลับ', obNext: 'ถัดไป', obStart: 'เริ่มเลย', obDone: 'เสร็จแล้ว',
   obHiT: 'ให้ maet เตือนฝุ่นแบบที่เหมาะกับคุณ',
   obHiL: 'ตอบคำถามสั้น ๆ 6 ข้อ (ไม่ถึง 1 นาที) แล้ว maet จะเตือนค่าฝุ่นตามวันและเวลาที่คุณออกจากบ้าน พร้อมบอกว่าควรใส่หน้ากากไหม ล้างจมูกไหม หรือควรเลี่ยงอยู่ข้างนอก',
-  obHiNote: 'ข้อมูลเก็บในเบราว์เซอร์นี้ (ส่งไปบัญชี owlwee เฉพาะเมื่อคุณเปิดสวิตช์ในตั้งค่า) · คำแนะนำเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
+  obHiNote: 'ข้อมูลเก็บในเบราว์เซอร์นี้ (ส่งไปฐานข้อมูลของ maet เฉพาะเมื่อคุณเปิดสวิตช์และยินยอมในตั้งค่า) · คำแนะนำเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
   obJobT: 'คุณทำอะไรเป็นหลัก?', obJobL: 'คนแต่ละอาชีพเจอฝุ่นไม่เหมือนกัน เราจะเลือกคำแนะนำให้ตรงกับวันของคุณ',
   jStudent: 'นักเรียน / นักศึกษา', jStudentS: 'ไปโรงเรียน มีพละ', jOffice: 'ทำงานในอาคาร', jOfficeS: 'ออฟฟิศ ร้านค้า',
   jOutdoor: 'ทำงานกลางแจ้ง', jOutdoorS: 'ก่อสร้าง ค้าขาย รปภ.', jRider: 'ไรเดอร์ / ขับรถ', jRiderS: 'ส่งของ วินมอเตอร์ไซค์',
@@ -1416,8 +1438,8 @@ th: {
   favDefault: 'หมุดของฉัน', favFull: 'ปักได้สูงสุด 20 หมุด', favSearchPh: 'ค้นหาที่ที่จะปักหมุด', favColor: 'สี',
   favIconNames: ['หมุด', 'บ้าน', 'โรงเรียน', 'ที่ทำงาน', 'ร้านอาหาร', 'สวน', 'ที่โปรด', 'ดาว'],
   csTitle: 'ก่อนเริ่มใช้ maet', csLead: 'อ่านสองข้อนี้ แล้วติ๊กยอมรับเพื่อใช้งาน', termsRow: 'ข้อกำหนดการใช้งาน', privacyRow: 'นโยบายความเป็นส่วนตัว',
-  csAgree: 'ฉันอ่านและยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว', csNote: 'maet ไม่ใช่คำแนะนำทางการแพทย์ · ถ้าอายุไม่ถึง 20 ปี ให้อ่านกับผู้ปกครอง',
-  csGuest: 'ใช้ต่อโดยไม่เข้าสู่ระบบ', csContinue: 'ยอมรับและใช้ต่อ', csHint: 'ไม่บังคับเข้าสู่ระบบ · เข้าสู่ระบบเพื่อซิงค์การตั้งค่าข้ามเครื่อง', docUpdated: 'ปรับปรุงล่าสุด 10 ธันวาคม 2569',
+  csAgree: 'ฉันยอมรับข้อกำหนดการใช้งาน และได้อ่านนโยบายความเป็นส่วนตัวแล้ว ฉันอายุ 13 ปีขึ้นไป และถ้าอายุไม่ถึง 20 ปี ผู้ปกครองยอมรับด้วย', csNote: 'maet ไม่ใช่คำแนะนำทางการแพทย์ · ไม่มีโฆษณา ไม่มีคุกกี้ติดตาม · ข้อมูลสุขภาพจะส่งออกจากเครื่องเฉพาะเมื่อคุณยินยอมแยกต่างหาก',
+  csGuest: 'ใช้ต่อโดยไม่เข้าสู่ระบบ', csContinue: 'ยอมรับและใช้ต่อ', csHint: 'ไม่บังคับเข้าสู่ระบบ · เข้าสู่ระบบเพื่อซิงค์การตั้งค่าข้ามเครื่อง', docUpdated: 'ปรับปรุงล่าสุด 19 ธันวาคม 2569',
   droppedPin: 'หมุดที่ปักไว้', away: 'ห่าง {d}', dirBtn: 'เส้นทางเดิน', directions: 'เส้นทาง',
   fromLbl: 'จาก', toLbl: 'ถึง', swap: 'สลับจุดเริ่มต้นกับปลายทาง',
   airHere: 'PM2.5 แถวนี้', noAirHere: 'ไม่มีสถานีวัดฝุ่นในระยะ 10 กม. จากจุดนี้',
@@ -1434,8 +1456,8 @@ th: {
   noWeather: 'โหลดข้อมูลลมและพยากรณ์ไม่ได้ คะแนนใช้ค่าสถานีและถนนอย่างเดียว',
   ttTitle: 'จราจรสด (TomTom)', ttNote: 'สมัครฟรีที่ developer.tomtom.com แล้ววางคีย์ที่นี่ คีย์เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub ถ้าไม่มีคีย์ แอปจะประมาณจากช่วงเวลา',
   fbRow: 'ส่งความคิดเห็น', fbPh: 'ชอบอะไร อะไรใช้ไม่ได้ อยากให้เพิ่มอะไร', fbContactPh: 'ช่องทางติดต่อกลับ (ไม่ใส่ก็ได้)', fbSend: 'ส่ง', fbSending: 'กำลังส่ง…', fbThanks: 'ได้รับแล้ว ขอบคุณ!', fbShort: 'พิมพ์อย่างน้อย 3 ตัวอักษร', fbFail: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (ข้อความยังอยู่)',
-  fbNote: 'ทุกข้อความจะส่งบันทึกทางเทคนิคไปด้วย (ข้อผิดพลาดของแอป เครื่อง เบราว์เซอร์) เพื่อช่วยแก้ปัญหา ไม่มีตำแหน่งหรือคำค้นหา ไม่ต้องลงชื่อเข้าใช้',
-  fbShare: 'ส่งการตั้งค่าส่วนตัวไปด้วย', fbShareSub: 'ไม่บังคับ: ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ วันและเวลาเดินทาง และการแจ้งเตือน', fbPeek: 'ดูสิ่งที่จะส่ง',
+  fbNote: 'ทุกข้อความจะส่งบันทึกทางเทคนิคไปด้วย (ข้อผิดพลาดของแอป เครื่อง เบราว์เซอร์) เพื่อช่วยแก้ปัญหา ไม่มีตำแหน่งหรือคำค้นหา ไม่ต้องลงชื่อเข้าใช้ · ช่องติดต่อไม่บังคับ · บันทึกลบหลัง 90 วัน ข้อความลบหลัง 12 เดือน',
+  fbShare: 'ส่งการตั้งค่าส่วนตัวไปด้วย (รวมข้อมูลสุขภาพ)', fbShareSub: 'ไม่บังคับ: ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ วันและเวลาเดินทาง และการแจ้งเตือน เปิดสวิตช์นี้แปลว่าคุณยินยอมส่งข้อมูลสุขภาพกับข้อความนี้ (อายุไม่ถึง 20 ปี ต้องให้ผู้ปกครองยินยอม) ลบหลัง 90 วัน', fbPeek: 'ดูสิ่งที่จะส่ง',
   lyBtn: 'ชั้นข้อมูลแผนที่', lyTitle: 'แสดงบนแผนที่', lyDust: 'ค่าฝุ่น PM2.5', lyRail: 'รถไฟฟ้า', lyWind: 'ลม',lyNote: 'เส้นรถไฟตามแนวรางใน OpenStreetMap · ลมจาก Open-Meteo',
   ttPh: 'วาง TomTom API key', ttSave: 'บันทึกและทดสอบ', ttClear: 'ลบคีย์', ttOk: 'คีย์ใช้ได้ ✓ ใช้จราจรสดแล้ว', ttBad: 'คีย์ไม่ถูกต้อง',
   ttErr: 'ทดสอบคีย์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', ttNone: 'ยังไม่มีคีย์ ใช้ค่าประมาณจากช่วงเวลา', ttTesting: 'กำลังทดสอบ…',
@@ -1451,13 +1473,20 @@ th: {
   owlweeBlocked: 'บัญชี owlwee นี้ใช้กับ maet ไม่ได้ในขณะนี้ ถ้าคิดว่าเป็นความผิดพลาด ติดต่อ owlwee.co · ยังใช้ maet ต่อได้โดยไม่ต้องลงชื่อเข้าใช้',
   owlweeDeleted: 'บัญชีของคุณถูกลบแล้ว maet จึงออกจากระบบและลบข้อมูลที่เก็บไว้ในบัญชีนั้น การตั้งค่าในเบราว์เซอร์นี้ยังอยู่ และยังใช้ maet ต่อได้โดยไม่ต้องลงชื่อเข้าใช้',
   owlweeEnded: 'คุณออกจากระบบแล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อซิงค์การตั้งค่า',
-  shareHealth: 'เก็บข้อมูลสุขภาพและเส้นทางไว้ในบัญชี owlwee',
-  meNoteOff: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่บัญชี owlwee · ค่าความไวและคะแนนความเสี่ยงเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
-  meNoteOn: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในบัญชี owlwee ของคุณด้วย เพื่อซิงค์ข้ามอุปกรณ์ มีแค่คุณที่เห็น ปิดสวิตช์เพื่อลบออกจากบัญชี · ไม่ใช่คำแนะนำทางการแพทย์',
-  shareOnToast: 'บันทึกข้อมูลสุขภาพและเส้นทางในบัญชี owlwee แล้ว', shareOffToast: 'ลบข้อมูลสุขภาพและเส้นทางออกจากบัญชี owlwee แล้ว',
-  shareErr: 'ติดต่อบัญชี owlwee ไม่ได้ จะลองใหม่เมื่อมีการเปลี่ยนการตั้งค่า',
-  accNoteOut: 'ลงชื่อเข้าใช้เพื่อซิงค์การตั้งค่า "เกี่ยวกับคุณ" และระดับเตือนฝุ่นข้ามอุปกรณ์ ถ้าไม่ลงชื่อเข้าใช้ ข้อมูลจะอยู่ในเบราว์เซอร์นี้เท่านั้น',
-  accNoteIn: 'ซิงค์การตั้งค่ากับบัญชี owlwee ของคุณแล้ว ข้อมูลสุขภาพและเส้นทางจะซิงค์เฉพาะเมื่อคุณเปิดสวิตช์ในหัวข้อเกี่ยวกับคุณ (คีย์ TomTom อยู่ในเบราว์เซอร์นี้เท่านั้น)',
+  shareHealth: 'เก็บข้อมูลสุขภาพและเส้นทางในฐานข้อมูลของ maet',
+  hcTitle: 'ขอความยินยอมเก็บข้อมูลสุขภาพ', hcReTitle: 'ขอความยินยอมใหม่สำหรับข้อมูลสุขภาพ',
+  hcLead: 'ถ้ายินยอม maet จะเก็บช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ เวลาเดินทาง และเส้นทางที่บันทึก ไว้ในฐานข้อมูลของ maet (Supabase ประเทศญี่ปุ่น) เพื่อซิงค์ข้ามเครื่องของคุณเท่านั้น มีแค่คุณที่เห็น ไม่ใช้วิเคราะห์ ไม่ใช้โฆษณา ไม่ขายหรือแชร์ ข้อมูลนี้เป็นข้อมูลอ่อนไหว',
+  hcReLead: 'เราปรับวิธีขอความยินยอมให้เข้มขึ้น ข้อมูลสุขภาพของคุณจะซิงค์ต่อเมื่อคุณยืนยันด้านล่าง ถ้าเลือก “ไม่ตอนนี้” สำเนาในฐานข้อมูลจะถูกลบ ส่วนข้อมูลในเครื่องนี้ยังอยู่',
+  hcAgeQ: 'อายุของคุณ', hcAdult: 'ฉันอายุ 20 ปีขึ้นไป', hcGuardian: 'ฉันอายุ 13–19 ปี และผู้ปกครองยินยอมด้วย',
+  hcAgree: 'ฉันยินยอมให้ maet เก็บข้อมูลสุขภาพและเส้นทางของฉันในฐานข้อมูล เพื่อซิงค์ข้ามเครื่อง',
+  hcNote: 'ถอนความยินยอมได้ทุกเมื่อด้วยการปิดสวิตช์ แล้วสำเนาจะถูกลบทันที · ลบอัตโนมัติถ้าไม่ได้ใช้ maet ขณะเข้าสู่ระบบนาน 12 เดือน · รายละเอียดในนโยบายความเป็นส่วนตัว',
+  hcOk: 'ยินยอมและบันทึก', hcNo: 'ไม่ตอนนี้',
+  meNoteOff: 'ข้อมูลสุขภาพและเส้นทางเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ฐานข้อมูลของ maet · ค่าความไวและคะแนนความเสี่ยงเป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์',
+  meNoteOn: 'ข้อมูลสุขภาพและเส้นทางเก็บในฐานข้อมูลของ maet (ญี่ปุ่น) ด้วยความยินยอมของคุณ เพื่อซิงค์ข้ามอุปกรณ์ มีแค่คุณที่เห็น ปิดสวิตช์เพื่อถอนความยินยอมและลบออกทันที · ไม่ใช่คำแนะนำทางการแพทย์',
+  shareOnToast: 'บันทึกข้อมูลสุขภาพและเส้นทางในฐานข้อมูลของ maet แล้ว', shareOffToast: 'ลบข้อมูลสุขภาพและเส้นทางออกจากฐานข้อมูลของ maet แล้ว',
+  shareErr: 'ติดต่อฐานข้อมูลของ maet ไม่ได้ จะลองใหม่เมื่อมีการเปลี่ยนการตั้งค่า',
+  accNoteOut: 'ลงชื่อเข้าใช้เพื่อซิงค์การตั้งค่าและระดับเตือนฝุ่นข้ามอุปกรณ์ ข้อมูลสุขภาพและเส้นทางซิงค์เฉพาะเมื่อคุณเปิดสวิตช์และยินยอม ถ้าไม่ลงชื่อเข้าใช้ ข้อมูลจะอยู่ในเบราว์เซอร์นี้เท่านั้น อายุไม่ถึง 20 ปี ให้ขอผู้ปกครองก่อน',
+  accNoteIn: 'ซิงค์การตั้งค่าผ่านฐานข้อมูลของ maet แล้ว ข้อมูลสุขภาพและเส้นทางจะซิงค์เฉพาะเมื่อคุณเปิดสวิตช์และยินยอมในหัวข้อเกี่ยวกับคุณ (คีย์ TomTom อยู่ในเบราว์เซอร์นี้เท่านั้น)',
 },
 en: {
   myLoc: 'My location', toPh: 'Where to?', useGps: 'Use GPS location', clear: 'Clear',
@@ -1538,7 +1567,7 @@ en: {
   obSkip: 'Skip', obCancel: 'Cancel', obSave: 'Save', obSavedEdit: 'Saved', obSavedTime: 'Saved · morning alert moved to {time}', obBack: 'Back', obNext: 'Next', obStart: "Let's go", obDone: 'Done',
   obHiT: 'Dust alerts that fit your day',
   obHiL: 'Answer 6 quick questions (under a minute). maet will then alert you about PM2.5 on the days and times you go out, and tell you whether to wear a mask, rinse your nose or stay indoors.',
-  obHiNote: "Saved in this browser (sent to your owlwee account only if you switch that on in Settings) · Advice is our team's design, not medical advice.",
+  obHiNote: "Saved in this browser (sent to maet's database only if you switch that on and consent in Settings) · Advice is our team's design, not medical advice.",
   obJobT: 'What do you mostly do?', obJobL: 'People meet dust in different ways. We pick advice that fits your day.',
   jStudent: 'Student', jStudentS: 'school, PE', jOffice: 'Work indoors', jOfficeS: 'office, shop',
   jOutdoor: 'Work outdoors', jOutdoorS: 'building, street selling, guard', jRider: 'Rider / driver', jRiderS: 'delivery, motorbike taxi',
@@ -1706,8 +1735,8 @@ en: {
   favDefault: 'My pin', favFull: 'You can keep up to 20 pins.', favSearchPh: 'Search a place to pin', favColor: 'Colour',
   favIconNames: ['Pin', 'Home', 'School', 'Work', 'Food', 'Park', 'Favourite', 'Star'],
   csTitle: 'Before you start', csLead: 'Please read these two, then tick the box to use maet.', termsRow: 'Terms of Service', privacyRow: 'Privacy Policy',
-  csAgree: 'I have read and accept the Terms of Service and the Privacy Policy.', csNote: 'maet is not medical advice. If you are under 20, read this with a parent or guardian.',
-  csGuest: 'Continue without signing in', csContinue: 'Accept and continue', csHint: 'Signing in is optional. It syncs your settings across devices.', docUpdated: 'Last updated 10 December 2026',
+  csAgree: "I accept the Terms of Service and have read the Privacy Policy. I'm 13 or older, and if I'm under 20, a parent or guardian agrees too.", csNote: 'maet is not medical advice. No ads, no tracking cookies. Health info leaves your phone only if you give separate consent.',
+  csGuest: 'Continue without signing in', csContinue: 'Accept and continue', csHint: 'Signing in is optional. It syncs your settings across devices.', docUpdated: 'Last updated 19 December 2026',
   droppedPin: 'Dropped Pin', away: '{d} away', dirBtn: 'Walking directions', directions: 'Directions',
   fromLbl: 'From', toLbl: 'To', swap: 'Swap start and destination',
   airHere: 'PM2.5 around here', noAirHere: 'No monitoring station within 10 km of this spot',
@@ -1724,8 +1753,8 @@ en: {
   noWeather: 'Could not load wind and forecast; the score uses stations and roads only',
   ttTitle: 'Live traffic (TomTom)', ttNote: 'Get a free key at developer.tomtom.com and paste it here. It is stored only in this browser, never uploaded to GitHub. Without a key the app estimates traffic from the time of day.',
   fbRow: 'Send feedback', fbPh: 'What do you like? What does not work? What should we add?', fbContactPh: 'How to reach you (optional)', fbSend: 'Send', fbSending: 'Sending…', fbThanks: 'Got it. Thank you!', fbShort: 'Write at least 3 characters.', fbFail: 'Could not send. Try again (your text is still here).',
-  fbNote: 'Every message also sends a technical log (app errors, device, browser) so we can fix problems. No location or search words. No sign-in needed.',
-  fbShare: 'Also send my personal settings', fbShareSub: 'Optional: age group, health conditions, mask, job, travel days and times, and alerts.', fbPeek: 'See what will be sent',
+  fbNote: 'Every message also sends a technical log (app errors, device, browser) so we can fix problems. No location or search words. No sign-in needed. The contact field is optional. Logs are deleted after 90 days, messages after 12 months.',
+  fbShare: 'Also send my personal settings (includes health info)', fbShareSub: "Optional: age group, health conditions, mask, job, travel days and times, and alerts. Switching this on means you consent to sending this health info with this message (under 20: only with a parent's or guardian's OK). Deleted after 90 days.", fbPeek: 'See what will be sent',
   lyBtn: 'Map layers', lyTitle: 'Show on map', lyDust: 'PM2.5 stations', lyRail: 'Trains', lyWind: 'Wind',lyNote: 'Train lines follow the tracks in OpenStreetMap. Wind: Open-Meteo.',
   ttPh: 'Paste TomTom API key', ttSave: 'Save and test', ttClear: 'Remove key', ttOk: 'Key works ✓ live traffic on', ttBad: 'Key not valid',
   ttErr: 'Could not test the key. Check the internet and try again', ttNone: 'No key yet — using the time-of-day estimate', ttTesting: 'Testing…',
@@ -1741,13 +1770,20 @@ en: {
   owlweeBlocked: "This owlwee account can't use maet right now. If you think that's a mistake, contact owlwee.co. You can keep using maet without signing in.",
   owlweeDeleted: 'Your account was deleted, so maet signed you out and deleted what was saved in it. Your settings are still in this browser, and you can keep using maet without signing in.',
   owlweeEnded: 'You have been signed out. Sign in again to sync your settings.',
-  shareHealth: 'Save health info and trip in my owlwee account',
-  meNoteOff: "Your health info and trip stay in this browser only; they are not sent to your owlwee account. The sensitivity weights and risk score are our team's design choice, not medical advice.",
-  meNoteOn: 'Your health info and trip are also saved in your owlwee account so they sync across devices. Only you can see them. Turn the switch off to delete them from your account. Not medical advice.',
-  shareOnToast: 'Health info and trip saved to your owlwee account', shareOffToast: 'Health info and trip deleted from your owlwee account',
-  shareErr: 'Could not reach your owlwee account; it will try again when you change a setting',
-  accNoteOut: 'Sign in to sync your settings across devices. Health info and your saved trip sync only if you turn that on under About you. Without signing in, everything stays in this browser only.',
-  accNoteIn: 'Your settings sync with your owlwee account. Health info and your saved trip sync only if you switch it on under About you. Your TomTom key stays in this browser only.',
+  shareHealth: "Save health info and trip in maet's database",
+  hcTitle: 'Consent to save health info', hcReTitle: 'We need your consent again for health info',
+  hcLead: "If you agree, maet keeps your age group, health conditions, mask, job, travel times and saved trip in maet's database (Supabase, Japan), only to sync them across your devices. Only you can see them. They are never used for analytics or ads, and never sold or shared. This is sensitive data.",
+  hcReLead: "We made health consent stricter. Your health info keeps syncing only if you confirm below. If you choose Not now, our copy is deleted. What's on this phone stays.",
+  hcAgeQ: 'Your age', hcAdult: "I'm 20 or older", hcGuardian: "I'm 13 to 19, and a parent or guardian agrees",
+  hcAgree: 'I agree that maet stores my health info and trip in its database so they sync across my devices.',
+  hcNote: 'You can withdraw at any time by turning the switch off, and our copy is deleted straight away. It is also deleted after 12 months without using maet while signed in. Details are in the Privacy Policy.',
+  hcOk: 'Agree and save', hcNo: 'Not now',
+  meNoteOff: "Your health info and trip stay in this browser only; they are not sent to maet's database. The sensitivity weights and risk score are our team's design choice, not medical advice.",
+  meNoteOn: "With your consent, your health info and trip are also saved in maet's database (Japan) so they sync across devices. Only you can see them. Turn the switch off to withdraw consent and delete them straight away. Not medical advice.",
+  shareOnToast: "Health info and trip saved to maet's database", shareOffToast: "Health info and trip deleted from maet's database",
+  shareErr: "Could not reach maet's database; it will try again when you change a setting",
+  accNoteOut: 'Sign in to sync your settings across devices. Health info and your saved trip sync only if you turn that on and consent under About you. Without signing in, everything stays in this browser only. Under 20? Ask a parent or guardian first.',
+  accNoteIn: "Your settings sync through maet's database. Health info and your saved trip sync only if you switch it on and consent under About you. Your TomTom key stays in this browser only.",
 }};
 const t = (k, v = {}) => String(I[state.lang][k] ?? I.th[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 
@@ -5298,11 +5334,52 @@ function onProfileChange() {
   if (state.view === 'place') renderPlace();
 }
 $$('input[name=age], input[name=cond], input[name=mask]').forEach(x => x.addEventListener('change', onProfileChange));
-$('#shareHealth').addEventListener('change', async e => {
-  state.shareHealth = e.target.checked; saveLocal(); renderMeNote();
+// Health info is sensitive (PDPA s.26, GDPR Art. 9): it is sent only after explicit consent with an age check,
+// and the consent record (version, time, adult or guardian) goes with it so the database can refuse a copy without one.
+const HEALTH_V = '2026-12-19';
+const healthOk = c => !!c && c.v === HEALTH_V && (c.age === 'adult' || c.age === 'guardian') && typeof c.at === 'string';
+let hcDone = null;
+function renderHc() {
+  const age = ($('input[name=hcAge]:checked') || {}).value;
+  $('#hcOk').disabled = !(age && $('#hcAgree').checked);
+}
+function askHealthConsent(again = false) {
+  return new Promise(done => {
+    hcDone = done;
+    $('#hcH').textContent = t(again ? 'hcReTitle' : 'hcTitle');
+    $('#hcLead').textContent = again ? `${t('hcReLead')} ${t('hcLead')}` : t('hcLead');
+    $$('input[name=hcAge]').forEach(x => { x.checked = false; }); $('#hcAgree').checked = false;
+    renderHc();
+    if (!$('#hcD').open) $('#hcD').showModal();
+  });
+}
+$$('input[name=hcAge]').forEach(x => x.addEventListener('change', renderHc));
+$('#hcAgree').onchange = renderHc;
+$('#hcOk').onclick = () => {
+  const age = ($('input[name=hcAge]:checked') || {}).value;
+  if (!age || !$('#hcAgree').checked) return;
+  const d = hcDone; hcDone = null; $('#hcD').close(); d?.({v: HEALTH_V, at: new Date().toISOString(), age});
+};
+$('#hcNo').onclick = () => { const d = hcDone; hcDone = null; $('#hcD').close(); d?.(null); };
+$('#hcD').addEventListener('cancel', e => { e.preventDefault(); $('#hcNo').click(); });
+async function setShareHealth(on, consent = null) {
+  state.shareHealth = on; state.healthConsent = on ? consent : null;
+  $('#shareHealth').checked = on; saveLocal(); renderMeNote();
   const ok = await syncToCloud();
-  toast(ok ? t(state.shareHealth ? 'shareOnToast' : 'shareOffToast') : t('shareErr'));
+  toast(ok ? t(on ? 'shareOnToast' : 'shareOffToast') : t('shareErr'));
+}
+$('#shareHealth').addEventListener('change', async e => {
+  if (!e.target.checked) { await setShareHealth(false); return; }
+  e.target.checked = false; // stays off until consent is given
+  const c = await askHealthConsent(false);
+  if (c) await setShareHealth(true, c);
 });
+// Switched on before consent had its own step (or under an older consent text): ask again; Not now removes the copy.
+async function recheckHealthConsent() {
+  if (!state.shareHealth || healthOk(state.healthConsent) || !loadAuth() || DEMO) return;
+  const c = await askHealthConsent(true);
+  await setShareHealth(!!c, c);
+}
 $('#condNone').onclick = () => { $$('input[name=cond]').forEach(x => { x.checked = false; }); onProfileChange(); };
 function onThrChange() { persist(); renderRoutes(); renderSettings(); if (state.view === 'place') renderPlace(); }
 $$('input[name=thr]').forEach(r => r.addEventListener('change', () => { state.thrMode = r.value; onThrChange(); }));
@@ -6102,7 +6179,7 @@ async function syncToCloud() {
         notify_only_high: !!state.notify.onlyHigh,
         // prefs is replaced as a whole: without the switch, health info and trip (profile incl. job and schedule) are not sent and any old copy is removed.
         // onboarded and the alert switches hold no personal data, so they always sync.
-        prefs: Object.assign(state.shareHealth ? {share: true, voice: state.voice, profile: state.profile, trip: state.notify.trip || null}
+        prefs: Object.assign(state.shareHealth && healthOk(state.healthConsent) ? {share: true, consent: {health: state.healthConsent}, voice: state.voice, profile: state.profile, trip: state.notify.trip || null}
                                                : {share: false, voice: state.voice},
           {onboarded: state.onboarded, alerts: {evening: !!state.notify.evening, spike: !!state.notify.spike, fire: !!state.notify.fire}}),
       }),
@@ -6132,8 +6209,10 @@ async function syncFromCloud() {
       state.notify.on = !!row.notify_on;
       if (typeof row.notify_time === 'string' && row.notify_time) state.notify.time = row.notify_time.slice(0, 5);
       state.notify.onlyHigh = !!row.notify_only_high;
-      const shared = row.prefs.share === true;
+      const cloudConsent = row.prefs.consent?.health || null;
+      const shared = row.prefs.share === true && (healthOk(cloudConsent) || !!row.prefs.profile);
       state.shareHealth = shared;
+      if (shared) state.healthConsent = healthOk(cloudConsent) ? cloudConsent : null; // null: asked again below
       if (shared && row.prefs.profile) state.profile = Object.assign(profileDefaults(), row.prefs.profile);
       if (row.prefs.onboarded) state.onboarded = true;
       if (row.prefs.alerts) { state.notify.evening = !!row.prefs.alerts.evening; state.notify.spike = !!row.prefs.alerts.spike; state.notify.fire = !!row.prefs.alerts.fire; }
@@ -6191,7 +6270,7 @@ if ($('#owlweeSignOut')) $('#owlweeSignOut').onclick = signOutOwlwee;
 
 /* ================= consent: Terms + Privacy before using maet; signing in stays optional ================= */
 // Change TERMS_V when the texts change in a way people should accept again.
-const TERMS_V = '2026-12-10';
+const TERMS_V = '2026-12-19';
 const consentD = $('#consentD'), docD = $('#docD');
 let agreed = false, consentDone = null;
 function consented() { try { return agreed || JSON.parse(localStorage.getItem('maet.consent') || 'null')?.v === TERMS_V; } catch { return agreed; } }
@@ -6227,62 +6306,74 @@ $('#csLang').onclick = e => {
 
 const DOCS = {
   th: {
-    terms: `<p>เมื่อใช้ maet แปลว่าคุณยอมรับข้อกำหนดเหล่านี้</p>
-<h3>maet คืออะไร</h3><p>โครงงานนักเรียนของทีม Anemo ใช้ฟรี แสดงเส้นทางเดินพร้อมสีตามค่า PM2.5 เพื่อช่วยเลือกทางที่ฝุ่นน้อยกว่า</p>
-<h3>ไม่ใช่คำแนะนำทางการแพทย์</h3><p>maet ไม่ใช่คำแนะนำทางการแพทย์ และใช้แทนแพทย์ไม่ได้ ถ้ารู้สึกไม่สบายให้ขอความช่วยเหลือ เหตุฉุกเฉินโทร 1669</p>
-<h3>ตัวเลขเป็นค่าประมาณ</h3><p>ค่าฝุ่นระหว่างสถานี เส้นทาง ลม และข้อมูลไฟ อาจช้า ขาดหาย หรือผิดได้ อย่าใช้ตัดสินเรื่องความปลอดภัยเพียงอย่างเดียว</p>
-<h3>เดินอย่างปลอดภัย</h3><p>ทำตามกฎจราจรและมองรอบตัว เส้นทางที่แสดงอาจไม่ปลอดภัยหรือผ่านไม่ได้</p>
-<h3>สิ่งที่คุณเพิ่ม</h3><p>สถานที่ที่คุณเพิ่มทุกคนจะเห็น เพิ่มเฉพาะที่ที่มีจริง ห้ามใส่ข้อมูลส่วนตัวของใคร คำหยาบ หรือข้อมูลเท็จ เราอาจลบรายการได้</p>
-<h3>ใช้อย่างเป็นธรรม</h3><p>ห้ามสแปม โจมตี หรือทำให้ระบบทำงานหนักเกินไป</p>
-<h3>อายุ</h3><p>ถ้าอายุไม่ถึง 20 ปี ให้อ่านข้อกำหนดนี้กับผู้ปกครอง</p>
-<h3>ไม่มีการรับประกัน</h3><p>maet ให้ใช้ตามสภาพที่เป็น อาจเปลี่ยนหรือหยุดให้บริการได้ เท่าที่กฎหมายอนุญาต เราไม่รับผิดชอบความเสียหายจากการใช้งาน</p>
-<h3>การเปลี่ยนแปลงและการติดต่อ</h3><p>ถ้าข้อกำหนดเปลี่ยน เราจะขอให้ยอมรับใหม่ ติดต่อเราได้ที่ การตั้งค่า → ส่งความคิดเห็น</p>
-<p>ข้อมูล: PM2.5 จาก Air4Thai (กรมควบคุมมลพิษ) · แผนที่ © ผู้ร่วมจัดทำ OpenStreetMap · จุดไฟจาก NASA FIRMS · สภาพอากาศจาก Open-Meteo</p>`,
-    privacy: `<p><b>สรุปสั้น ๆ:</b> ไม่มีโฆษณา ไม่ติดตามคุณ สิ่งที่คุณตั้งค่าส่วนใหญ่อยู่ในเครื่องของคุณ maet ทำโดยทีม Anemo ซึ่งเป็นทีมนักเรียน</p>
-<h3>เก็บไว้ในเครื่องของคุณ</h3><ul><li>การตั้งค่า ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ และเวลาในแต่ละวัน</li><li>หมุดของคุณและที่ค้นหาล่าสุด</li><li>บันทึกข้อผิดพลาดของแอปแบบสั้น ๆ</li></ul>
+    terms: `<p>ข้อกำหนดนี้เป็นข้อตกลงระหว่างคุณกับ owlwee (owlwee.co) ผู้ดูแล maet เมื่อติ๊กยอมรับในหน้าแรก แปลว่าคุณตกลงตามข้อกำหนดนี้</p>
+<h3>maet คืออะไร</h3><p>โครงงานนักเรียนของทีม Anemo ดูแลโดย owlwee ใช้ฟรี แสดงเส้นทางพร้อมสีตามค่า PM2.5 เพื่อช่วยเลือกทางที่ฝุ่นน้อยกว่า</p>
+<h3>ใครใช้ได้</h3><p>ต้องอายุ 13 ปีขึ้นไป ถ้าอายุไม่ถึง 20 ปี (หรือยังไม่บรรลุนิติภาวะตามกฎหมายที่คุณอยู่) ผู้ปกครองต้องยอมรับข้อกำหนดนี้แทนคุณด้วย การเก็บข้อมูลสุขภาพไว้ในฐานข้อมูลมีเงื่อนไขอายุของตัวเอง ดูในนโยบายความเป็นส่วนตัว</p>
+<h3>ไม่ใช่คำแนะนำทางการแพทย์</h3><p>maet ไม่ใช่เครื่องมือแพทย์ ไม่ใช่คำแนะนำทางการแพทย์ และใช้แทนแพทย์ไม่ได้ ถ้ารู้สึกไม่สบายให้ขอความช่วยเหลือ เหตุฉุกเฉินในไทยโทร 1669</p>
+<h3>ตัวเลขเป็นค่าประมาณ</h3><p>ค่าฝุ่นระหว่างสถานี เส้นทาง ลม คำเตือน และข้อมูลไฟ อาจช้า ขาดหาย หรือผิดได้ อย่าใช้ตัดสินเรื่องสุขภาพหรือความปลอดภัยเพียงอย่างเดียว</p>
+<h3>เดินทางอย่างปลอดภัย</h3><p>ทำตามกฎจราจรและมองรอบตัว เส้นทางที่แสดงอาจไม่ปลอดภัยหรือผ่านไม่ได้</p>
+<h3>สิ่งที่คุณเพิ่ม</h3><p>สถานที่และความคิดเห็นที่คุณส่งยังเป็นของคุณ แต่คุณให้สิทธิ์เราแบบไม่มีค่าใช้จ่าย ไม่จำกัดพื้นที่ และไม่ผูกขาด ในการเก็บ แสดง และปรับแก้เท่าที่จำเป็นเพื่อให้บริการและปรับปรุง maet สถานที่ที่เพิ่มทุกคนจะเห็น เพิ่มเฉพาะที่ที่มีจริงและที่คุณมีสิทธิ์แชร์ ห้ามใส่ข้อมูลส่วนตัวของใคร คำหยาบ หรือข้อมูลเท็จ เราอาจลบสิ่งที่ผิดข้อกำหนดนี้</p>
+<h3>ใช้อย่างเป็นธรรม</h3><p>ห้ามทำผิดกฎหมาย ห้ามสแปม โจมตี ทำให้ระบบทำงานหนักเกินไป หลบเลี่ยงข้อจำกัด ดึงข้อมูลจำนวนมาก หรือเข้าถึงบัญชีที่ไม่ใช่ของคุณ ถ้าพบช่องโหว่ บอกเราและอย่าใช้มัน</p>
+<h3>ไม่มีการรับประกัน</h3><p>maet ให้ใช้ “ตามสภาพที่เป็น” เราอาจเปลี่ยน พัก หรือหยุดให้บริการได้ เท่าที่กฎหมายอนุญาต เราไม่รับผิดชอบความเสียหายทางอ้อม ข้อมูลสูญหาย หรือความเสียหายจากบริการที่เราไม่ได้ควบคุม และความรับผิดรวมของเราต่อคุณไม่เกิน 1,000 บาท ข้อนี้ไม่จำกัดความรับผิดที่กฎหมายไม่อนุญาตให้จำกัด เช่น การเสียชีวิตหรือบาดเจ็บจากความประมาทเลินเล่อ การฉ้อฉล หรือสิทธิผู้บริโภคตามกฎหมายของประเทศที่คุณอยู่</p>
+<h3>การเปลี่ยนแปลง</h3><p>ถ้าข้อกำหนดเปลี่ยนในเรื่องสำคัญ เราจะแจ้งในแอปและขอให้ยอมรับใหม่ ถ้าไม่ยอมรับ หยุดใช้ maet ได้ทุกเมื่อ</p>
+<h3>กฎหมายและการติดต่อ</h3><p>ข้อกำหนดนี้ใช้กฎหมายไทย ถ้ามีปัญหา ติดต่อเราก่อนและให้เวลาเราแก้ไข 30 วัน ข้อพิพาทอยู่ในอำนาจศาลไทย แต่ถ้าคุณเป็นผู้บริโภค คุณยังมีสิทธิ์ตามกฎหมายของประเทศที่คุณอยู่ ติดต่อ privacy@owlwee.co หรือ การตั้งค่า → ส่งความคิดเห็น</p>
+<p>ข้อมูล: PM2.5 จาก Air4Thai (กรมควบคุมมลพิษ) · แผนที่ © ผู้ร่วมจัดทำ OpenStreetMap · จุดไฟจาก NASA FIRMS · สภาพอากาศจาก Open-Meteo · ฟอนต์ Anuphan (SIL Open Font License)</p>`,
+    privacy: `<p><b>สรุปสั้น ๆ:</b> ไม่มีโฆษณา ไม่มีคุกกี้ติดตาม และไม่มีระบบวิเคราะห์การใช้งาน เราไม่ขายหรือแชร์ข้อมูลของคุณเพื่อโฆษณา สิ่งที่คุณตั้งค่าส่วนใหญ่อยู่ในเครื่องของคุณ ข้อมูลสุขภาพจะส่งไปฐานข้อมูลของเราก็ต่อเมื่อคุณให้ความยินยอมอย่างชัดแจ้งเท่านั้น</p>
+<h3>ใครดูแลข้อมูลของคุณ</h3><p>maet ทำโดยทีม Anemo ซึ่งเป็นทีมนักเรียน และดูแลโดย owlwee (owlwee.co) ผู้ตัดสินใจว่าข้อมูลของคุณใช้อย่างไร (ผู้ควบคุมข้อมูลส่วนบุคคล) ติดต่อเรื่องข้อมูล: privacy@owlwee.co เราตอบภายใน 30 วัน</p>
+<h3>เก็บไว้ในเครื่องของคุณ</h3><ul><li>การตั้งค่า ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ และเวลาในแต่ละวัน</li><li>หมุด ที่ค้นหาล่าสุด และการยอมรับข้อกำหนด</li><li>บันทึกข้อผิดพลาดของแอปแบบสั้น ๆ</li><li>ถ้าเข้าสู่ระบบ: รหัสเข้าระบบของ maet</li></ul><p>ทั้งหมดนี้จำเป็นต่อการทำงานของแอป จึงไม่ต้องขอความยินยอมแยก ล้างได้ด้วยการล้างข้อมูลเว็บไซต์นี้ในเบราว์เซอร์</p>
 <h3>ส่งไปยังบริการอื่นเพื่อให้แอปทำงาน</h3><ul>
-<li><b>เส้นทาง:</b> จุดเริ่มและปลายทางส่งไปที่เซิร์ฟเวอร์คำนวณเส้นทางของ OpenStreetMap (routing.openstreetmap.de)</li>
+<li><b>เส้นทาง:</b> จุดเริ่มและปลายทางส่งไปที่เซิร์ฟเวอร์คำนวณเส้นทางของ OpenStreetMap (routing.openstreetmap.de, เยอรมนี)</li>
 <li><b>ค้นหา:</b> คำที่พิมพ์และบริเวณคร่าว ๆ ส่งไปที่ฐานข้อมูลของเรา และบริการค้นหาของ OpenStreetMap (Photon, Nominatim)</li>
 <li><b>จุดที่ปักบนแผนที่:</b> ตำแหน่งส่งไปที่ Photon เพื่อหาที่อยู่</li>
 <li><b>ลมและพยากรณ์:</b> พิกัดส่งไปที่ Open-Meteo</li>
 <li><b>แผนที่และรูป:</b> โหลดจาก OpenFreeMap, OpenStreetMap, Wikimedia และ Facebook ซึ่งจะเห็นที่อยู่อินเทอร์เน็ต (IP) และสิ่งที่คุณโหลด</li>
 <li><b>การจราจร:</b> เฉพาะเมื่อคุณใส่คีย์ TomTom เอง จุดบนเส้นทางจะส่งไปที่ TomTom</li>
-<li>ตัวแอปอยู่บน Cloudflare ส่วนโค้ดและฟอนต์โหลดจาก unpkg และ Google Fonts</li></ul>
-<h3>ถ้าเปิดการแจ้งเตือน</h3><p>เซิร์ฟเวอร์ของเราเก็บที่อยู่สำหรับส่งแจ้งเตือนของเครื่อง ตำแหน่งแบบปัดเศษ (ประมาณ 1 กม.) วันและเวลา ระดับเตือน และชนิดการเตือนที่เปิดไว้ ไม่ส่งโรคประจำตัว ข้อมูลจะถูกลบเมื่อคุณปิดการแจ้งเตือน หรือไม่เปิด maet เกิน 60 วัน</p>
-<h3>ถ้าเข้าสู่ระบบ (ไม่บังคับ)</h3><p>เราได้อีเมลและรหัสบัญชี owlwee ของคุณ และเก็บภาษา ระดับเตือน และการตั้งค่าแจ้งเตือนเพื่อซิงค์ข้ามเครื่อง ข้อมูลสุขภาพ ตารางเวลา และเส้นทางที่บันทึกไว้ จะเก็บเฉพาะเมื่อคุณเปิดสวิตช์ในหัวข้อ “เกี่ยวกับคุณ” หมุดและที่ค้นหาล่าสุดไม่ถูกซิงค์</p>
-<h3>ถ้าเพิ่มสถานที่</h3><p>ทุกคนจะเห็นสถานที่นั้น (ชื่อ ประเภท ตำแหน่ง และรายละเอียดที่คุณกรอก) แต่จะไม่เปิดเผยว่าใครเป็นคนเพิ่ม</p>
-<h3>ถ้าส่งความคิดเห็น</h3><p>เราได้ข้อความ ช่องทางติดต่อ (ถ้าใส่) ภาษา และบันทึกทางเทคนิค ได้แก่ ข้อผิดพลาดของแอป ชนิดเครื่องและเบราว์เซอร์ ขนาดหน้าจอ และสิทธิ์ที่เปิดอยู่ เราตัดพิกัด คำค้นหา อีเมล และรหัสเข้าระบบออกจากบันทึกก่อนส่ง การตั้งค่าของคุณ (รวมข้อมูลสุขภาพ) จะส่งเฉพาะเมื่อคุณเปิดสวิตช์สำหรับข้อความนั้น</p>
-<h3>เก็บที่ไหน นานแค่ไหน</h3><p>ฐานข้อมูลของเราอยู่บน Supabase เซิร์ฟเวอร์ในประเทศญี่ปุ่น ข้อมูลบัญชีและความคิดเห็นจะอยู่จนกว่าเราจะลบ เราไม่ขายข้อมูลของคุณ</p>
-<h3>สิ่งที่คุณเลือกได้</h3><ul><li>ไม่ให้สิทธิ์ตำแหน่งก็ได้ ยังค้นหาและเลือกจุดเริ่มต้นเองได้</li><li>ปิดการแจ้งเตือนหรือออกจากระบบได้ในการตั้งค่า</li><li>ล้างข้อมูลเว็บไซต์นี้ในเบราว์เซอร์เพื่อลบข้อมูลในเครื่อง</li><li>ถ้าอยากดู แก้ไข หรือลบข้อมูลที่เรามี ใช้ การตั้งค่า → ส่งความคิดเห็น แล้วบอกวิธีติดต่อกลับ</li></ul>`,
+<li><b>ตัวแอป:</b> อยู่บน Cloudflare ซึ่งเห็น IP และชนิดเบราว์เซอร์เพื่อส่งหน้าเว็บและกันการโจมตี และอาจนับจำนวนผู้เข้าชมรวมโดยไม่ใช้คุกกี้ ฟอนต์และโค้ดแผนที่โหลดจาก maet เอง ไม่ผ่าน Google หรือ unpkg</li></ul>
+<h3>ถ้าเปิดการแจ้งเตือน</h3><p>เซิร์ฟเวอร์ของเราเก็บที่อยู่สำหรับส่งแจ้งเตือนของเครื่อง ตำแหน่งแบบปัดเศษ (ประมาณ 1 กม.) วันและเวลา ระดับเตือน และชนิดการเตือนที่เปิดไว้ ไม่ส่งโรคประจำตัว ฐานทางกฎหมาย: ความยินยอม (คุณเปิดเอง) ลบเมื่อคุณปิดการแจ้งเตือน หรือไม่เปิด maet เกิน 60 วัน</p>
+<h3>ถ้าเข้าสู่ระบบ (ไม่บังคับ)</h3><p>คุณเข้าสู่ระบบด้วยบัญชี owlwee แต่ข้อมูลของ maet เก็บในฐานข้อมูลของ maet เอง เราได้อีเมลและรหัสบัญชี owlwee ของคุณ และเก็บภาษา ระดับเตือน และการตั้งค่าแจ้งเตือนเพื่อซิงค์ข้ามเครื่อง ฐานทางกฎหมาย: สัญญา (เพื่อให้บริการที่คุณขอ) ลบเมื่อบัญชี owlwee ถูกลบ หรือเมื่อไม่ได้ใช้ maet ขณะเข้าสู่ระบบนาน 12 เดือน หมุดและที่ค้นหาล่าสุดไม่ถูกซิงค์</p>
+<h3>ข้อมูลสุขภาพ</h3><p>ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ เวลาเดินทาง และเส้นทางที่บันทึก เป็นข้อมูลอ่อนไหว (มาตรา 26 พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล, GDPR มาตรา 9 และกฎหมายข้อมูลสุขภาพของสหรัฐฯ บางรัฐ) ปกติจะอยู่ในเครื่องของคุณเท่านั้น จะส่งไปฐานข้อมูลของเราก็ต่อเมื่อคุณเปิดสวิตช์ “เก็บข้อมูลสุขภาพและเส้นทางในฐานข้อมูลของ maet” และให้ความยินยอมอย่างชัดแจ้ง ต้องอายุ 20 ปีขึ้นไป หรือผู้ปกครองยินยอมด้วย เราบันทึกวันเวลาที่คุณยินยอม ใช้ข้อมูลนี้เพื่อซิงค์ข้ามเครื่องของคุณเท่านั้น ไม่ใช้วิเคราะห์ ไม่ใช้โฆษณา ไม่ขายหรือแชร์ ปิดสวิตช์เมื่อไรก็ได้ แล้วสำเนาในฐานข้อมูลจะถูกลบทันที</p>
+<h3>ถ้าเพิ่มสถานที่</h3><p>ทุกคนจะเห็นสถานที่นั้น (ชื่อ ประเภท ตำแหน่ง และรายละเอียดที่คุณกรอก) แต่จะไม่เปิดเผยว่าใครเป็นคนเพิ่ม เราเก็บความเชื่อมโยงกับบัญชีของคุณไว้เพื่อให้คุณลบได้ ความเชื่อมโยงนี้ถูกลบพร้อมบัญชี</p>
+<h3>ถ้าส่งความคิดเห็น</h3><p>เราได้ข้อความ ช่องทางติดต่อ (ถ้าใส่) ภาษา และบันทึกทางเทคนิค ได้แก่ ข้อผิดพลาดของแอป ชนิดเครื่องและเบราว์เซอร์ ขนาดหน้าจอ และสิทธิ์ที่เปิดอยู่ เราตัดพิกัด คำค้นหา อีเมล และรหัสเข้าระบบออกจากบันทึกก่อนส่ง การตั้งค่าของคุณ (รวมข้อมูลสุขภาพ) จะส่งเฉพาะเมื่อคุณเปิดสวิตช์สำหรับข้อความนั้น ฐานทางกฎหมาย: ความยินยอม (คุณเลือกส่งเอง) และประโยชน์โดยชอบด้วยกฎหมายในการแก้ปัญหา บันทึกทางเทคนิคและการตั้งค่าถูกลบหลัง 90 วัน ข้อความถูกลบหลัง 12 เดือน</p>
+<h3>เก็บที่ไหน และส่งไปต่างประเทศ</h3><p>ฐานข้อมูลของเราอยู่บน Supabase เซิร์ฟเวอร์ในประเทศญี่ปุ่น และอาจมีบันทึกทางเทคนิคของคำขอเก็บไว้ช่วงสั้น ๆ Cloudflare ทำงานทั่วโลกรวมถึงสหรัฐฯ บริการแผนที่และเส้นทางส่วนใหญ่อยู่ในยุโรป เราใช้ข้อตกลงคุ้มครองข้อมูลของผู้ให้บริการเหล่านี้ เช่น ข้อสัญญามาตรฐาน ตามที่กฎหมายกำหนด</p>
+<h3>การวิเคราะห์การใช้งานในอนาคต</h3><p>ตอนนี้ไม่มี ถ้าวันหนึ่งเราอยากเก็บข้อมูลการใช้งานเพื่อปรับปรุง maet จะถามก่อนด้วยปุ่ม “อนุญาต” และ “ไม่อนุญาต” ที่เด่นเท่ากัน และจะไม่เก็บอะไรจนกว่าคุณกดอนุญาต ไม่รวมผู้ที่อายุต่ำกว่า 18 ปี และไม่ใช้ข้อมูลสุขภาพเลย ข้อมูลที่เก็บไว้ก่อนหน้าจะไม่ถูกนำไปใช้เพื่อจุดประสงค์ใหม่</p>
+<h3>เด็กและเยาวชน</h3><p>maet ไม่ได้ทำมาสำหรับเด็กอายุต่ำกว่า 13 ปี ถ้าเรารู้ว่ามีข้อมูลของเด็กอายุต่ำกว่า 13 ปี เราจะลบ ผู้ที่อายุไม่ถึง 20 ปีต้องได้รับความยินยอมจากผู้ปกครองก่อนเข้าสู่ระบบหรือเก็บข้อมูลสุขภาพ</p>
+<h3>สิทธิ์ของคุณ</h3><ul><li>ขอดูและขอสำเนาข้อมูลในรูปแบบที่นำไปใช้ต่อได้ ขอแก้ไข ขอลบ ขอให้หยุดหรือจำกัดการใช้ และคัดค้านการใช้</li><li>ถอนความยินยอมได้ทุกเมื่อ โดยไม่กระทบสิ่งที่ทำไปก่อนหน้า</li><li>ปิดการแจ้งเตือน ปิดสวิตช์ข้อมูลสุขภาพ หรือออกจากระบบได้ในการตั้งค่า</li><li>ไม่ให้สิทธิ์ตำแหน่งก็ได้ ยังค้นหาและเลือกจุดเริ่มต้นเองได้</li><li>ส่งคำขอที่ privacy@owlwee.co (หรือ การตั้งค่า → ส่งความคิดเห็น พร้อมช่องทางติดต่อกลับ) ไม่มีค่าใช้จ่าย เราตอบภายใน 30 วัน และอาจขอยืนยันตัวตน</li><li>ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) หรือหน่วยงานคุ้มครองข้อมูลในประเทศที่คุณอยู่ได้</li></ul>
+<h3>ความปลอดภัยและการเปลี่ยนแปลง</h3><p>ฐานข้อมูลจำกัดให้แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง ไม่มีระบบใดปลอดภัยสมบูรณ์ ถ้ามีเหตุละเมิดที่เสี่ยงต่อคุณ เราจะแจ้งหน่วยงานภายใน 72 ชั่วโมงตามที่กฎหมายกำหนด และแจ้งคุณโดยไม่ชักช้า ถ้านโยบายนี้เปลี่ยนในเรื่องสำคัญ เราจะแจ้งในแอปและขอความยินยอมใหม่เมื่อกฎหมายกำหนด เราไม่ขายข้อมูลของคุณ และไม่ใช้ตัดสินใจเรื่องของคุณโดยอัตโนมัติ</p>`,
   },
   en: {
-    terms: `<p>By using maet you agree to these terms.</p>
-<h3>What maet is</h3><p>A free student project by Team Anemo. It colours walking routes by PM2.5 to help you choose a less dusty way.</p>
-<h3>Not medical advice</h3><p>maet is not medical advice and does not replace a doctor. If you feel unwell, get help. In an emergency in Thailand, call 1669.</p>
-<h3>Numbers are estimates</h3><p>Dust values between stations, routes, wind and fire data can be late, missing or wrong. Do not rely on them alone for safety decisions.</p>
-<h3>Walk safely</h3><p>Follow traffic rules and look around you. A route shown here may not be safe or open.</p>
-<h3>What you add</h3><p>Places you add are public. Add only real places. Do not add anyone's private information, rude words or false details. We may remove entries.</p>
-<h3>Fair use</h3><p>Do not spam, attack or overload the service.</p>
-<h3>Age</h3><p>If you are under 20, read these terms with a parent or guardian.</p>
-<h3>No warranty</h3><p>maet is provided as is. It may change or stop. As far as the law allows, we are not responsible for loss from using it.</p>
-<h3>Changes and contact</h3><p>If these terms change, we will ask you to accept them again. Contact us with Settings → Send feedback.</p>
-<p>Data: PM2.5 from Air4Thai (Pollution Control Department) · map © OpenStreetMap contributors · fire spots from NASA FIRMS · weather from Open-Meteo.</p>`,
-    privacy: `<p><b>In short:</b> no ads and no tracking. Most of what you set stays on your phone. maet is made by Team Anemo, a student team.</p>
-<h3>Stays on your phone</h3><ul><li>Your settings, age group, health conditions, mask, job and daily times</li><li>Your pins and recent places</li><li>A short log of app errors</li></ul>
+    terms: `<p>These terms are an agreement between you and owlwee (owlwee.co), which runs maet. By ticking the box on the first screen, you agree to them.</p>
+<h3>What maet is</h3><p>A free student project by Team Anemo, run by owlwee. It colours routes by PM2.5 to help you choose a less dusty way.</p>
+<h3>Who can use it</h3><p>You must be 13 or older. If you are under 20 (or under the age of adulthood where you live), a parent or guardian must also agree to these terms for you. Saving health info to our database has its own age rule, set out in the Privacy Policy.</p>
+<h3>Not medical advice</h3><p>maet is not a medical device, is not medical advice, and does not replace a doctor. If you feel unwell, get help. In an emergency in Thailand, call 1669.</p>
+<h3>Numbers are estimates</h3><p>Dust values between stations, routes, wind, warnings and fire data can be late, missing or wrong. Do not rely on them alone for health or safety decisions.</p>
+<h3>Travel safely</h3><p>Follow traffic rules and look around you. A route shown here may not be safe or open.</p>
+<h3>What you add</h3><p>Places and feedback you send stay yours, but you give us a free, worldwide, non-exclusive licence to store, show and adapt them as far as needed to run and improve maet. Places you add are public. Add only real places you are allowed to share. Do not add anyone's private information, rude words or false details. We may remove anything that breaks these terms.</p>
+<h3>Fair use</h3><p>Do not break the law, spam, attack or overload the service, get around limits, scrape data in bulk, or get into accounts that are not yours. If you find a security problem, tell us and do not use it.</p>
+<h3>No warranty</h3><p>maet is provided “as is”. We can change, pause or stop it. As far as the law allows, we are not liable for indirect losses, lost data, or losses caused by services we do not control, and our total liability to you is limited to THB 1,000. This does not limit liability that the law does not allow us to limit, such as for death or injury caused by negligence, for fraud, or your rights as a consumer where you live.</p>
+<h3>Changes</h3><p>If these terms change in a way that matters, we will tell you in the app and ask you to accept them again. If you do not agree, you can stop using maet at any time.</p>
+<h3>Law and contact</h3><p>These terms are governed by Thai law. If something goes wrong, contact us first and give us 30 days to fix it. Disputes go to the Thai courts, but if you are a consumer you keep your rights under the law where you live. Contact: privacy@owlwee.co or Settings → Send feedback.</p>
+<p>Data: PM2.5 from Air4Thai (Pollution Control Department) · map © OpenStreetMap contributors · fire spots from NASA FIRMS · weather from Open-Meteo · Anuphan font (SIL Open Font License).</p>`,
+    privacy: `<p><b>In short:</b> no ads, no tracking cookies and no usage analytics. We do not sell or share your data for advertising. Most of what you set stays on your phone. Health info reaches our database only with your explicit consent.</p>
+<h3>Who looks after your data</h3><p>maet is made by Team Anemo, a student team, and run by owlwee (owlwee.co), which decides how your data is used (the data controller). Contact about your data: privacy@owlwee.co. We reply within 30 days.</p>
+<h3>Stays on your phone</h3><ul><li>Your settings, age group, health conditions, mask, job and daily times</li><li>Your pins, recent places and your acceptance of these texts</li><li>A short log of app errors</li><li>If you sign in: your maet sign-in tokens</li></ul><p>All of this is needed for the app to work, so it needs no separate consent. Clear this site's data in your browser to erase it.</p>
 <h3>Sent to services so maet can work</h3><ul>
-<li><b>Routes:</b> your start and destination go to the OpenStreetMap routing server (routing.openstreetmap.de).</li>
+<li><b>Routes:</b> your start and destination go to the OpenStreetMap routing server (routing.openstreetmap.de, Germany).</li>
 <li><b>Search:</b> what you type and your rough area go to our database and to OpenStreetMap search services (Photon, Nominatim).</li>
 <li><b>Spots you pin:</b> the position goes to Photon to find its address.</li>
 <li><b>Wind and forecasts:</b> coordinates go to Open-Meteo.</li>
 <li><b>Map and photos:</b> they load from OpenFreeMap, OpenStreetMap, Wikimedia and Facebook, which see your internet address and what you load.</li>
 <li><b>Traffic:</b> only if you add your own TomTom key, points on your route go to TomTom.</li>
-<li>The app is hosted by Cloudflare, and its code and fonts load from unpkg and Google Fonts.</li></ul>
-<h3>If you turn on alerts</h3><p>Our server keeps your phone's notification address, your location rounded to about 1 km, your days and times, your warning level and which alerts are on. Your health conditions are not sent. This is deleted when you turn alerts off, or after 60 days without opening maet.</p>
-<h3>If you sign in (optional)</h3><p>We get your owlwee account email and ID, and keep your language, warning level and alert settings so they sync across devices. Health information, your schedule and your saved trip are kept only if you switch that on under “About you”. Pins and recent places are never synced.</p>
-<h3>If you add a place</h3><p>Everyone can see the place (name, type, position and any details you enter). Who added it is not shown.</p>
-<h3>If you send feedback</h3><p>We get your message, your contact if you add one, your app language, and a technical log: app errors, device and browser type, screen size and which permissions are on. We cut coordinates, search words, emails and sign-in codes out of the log first. Your settings (including health information) are sent only if you switch that on for that message.</p>
-<h3>Where it is kept, and how long</h3><p>Our database runs on Supabase, on servers in Japan. Account data and feedback stay until we delete them. We do not sell your data.</p>
-<h3>Your choices</h3><ul><li>You can refuse location: you can still search and choose a start point.</li><li>Turn alerts off, or sign out, in Settings.</li><li>Clear this site's data in your browser to erase what is on your phone.</li><li>To see, correct or delete what we hold about you, use Settings → Send feedback and tell us how to reach you.</li></ul>`,
+<li><b>The app itself:</b> hosted by Cloudflare, which sees your internet address and browser type to serve the pages and block attacks, and may count total visits without cookies. The font and map code are served by maet itself, not by Google or unpkg.</li></ul>
+<h3>If you turn on alerts</h3><p>Our server keeps your phone's notification address, your location rounded to about 1 km, your days and times, your warning level and which alerts are on. Your health conditions are not sent. Legal basis: consent (you switch it on). This is deleted when you turn alerts off, or after 60 days without opening maet.</p>
+<h3>If you sign in (optional)</h3><p>You sign in with your owlwee account, but maet's data is kept in maet's own database. We get your owlwee account email and ID, and keep your language, warning level and alert settings so they sync across devices. Legal basis: contract (to give you the service you asked for). This is deleted when your owlwee account is deleted, or after 12 months without using maet while signed in. Pins and recent places are never synced.</p>
+<h3>Health information</h3><p>Your age group, health conditions, mask, job, travel times and saved trip are sensitive data (Thai PDPA s.26, GDPR Art. 9 and some US state health-data laws). By default they stay on your phone only. They reach our database only if you switch on “Save health info and trip in maet's database” and give your explicit consent. You must be 20 or older, or have a parent's or guardian's agreement. We record when you consented. We use this data only to sync it across your devices: never for analytics or ads, and we never sell or share it. You can switch it off at any time, and our copy is deleted straight away.</p>
+<h3>If you add a place</h3><p>Everyone can see the place (name, type, position and any details you enter). Who added it is not shown. We keep a link to your account so you can delete it, and that link is deleted with your account.</p>
+<h3>If you send feedback</h3><p>We get your message, your contact if you add one, your app language, and a technical log: app errors, device and browser type, screen size and which permissions are on. We cut coordinates, search words, emails and sign-in codes out of the log first. Your settings (including health information) are sent only if you switch that on for that message. Legal basis: consent (you choose to send it) and our legitimate interest in fixing problems. The technical log and settings are deleted after 90 days, and the message after 12 months.</p>
+<h3>Where it is kept, and transfers abroad</h3><p>Our database runs on Supabase, on servers in Japan, which may keep technical request logs for a short time. Cloudflare works worldwide, including in the US. Most map and routing services are in Europe. Where the law requires it, we rely on these providers' data-protection terms, such as standard contractual clauses.</p>
+<h3>Usage analytics in the future</h3><p>There are none today. If we ever want usage data to improve maet, we will ask first with “Allow” and “Don't allow” buttons of equal weight, and collect nothing until you choose Allow. Under-18s are never included, health information is never used, and data collected earlier will not be used for the new purpose.</p>
+<h3>Children and young people</h3><p>maet is not made for children under 13. If we learn we hold data from a child under 13, we delete it. If you are under 20, you need a parent's or guardian's agreement before you sign in or save health info.</p>
+<h3>Your rights</h3><ul><li>See your data and get a copy in a reusable format, correct it, delete it, limit or stop how we use it, or object to it.</li><li>Withdraw any consent at any time, without affecting what happened before.</li><li>Turn alerts off, switch health info off, or sign out, in Settings.</li><li>You can refuse location: you can still search and choose a start point.</li><li>Send requests to privacy@owlwee.co (or Settings → Send feedback, with a way to reach you). It is free. We answer within 30 days and may ask you to prove it is you.</li><li>You can complain to Thailand's Personal Data Protection Committee (PDPC) or the data protection authority where you live.</li></ul>
+<h3>Security and changes</h3><p>Our database lets each person see only their own data. Nothing online is perfectly safe. If a breach puts you at risk, we will tell the authority within 72 hours where the law requires it, and tell you without delay. If this policy changes in a way that matters, we will tell you in the app and ask for your consent again where the law requires it. We do not sell your data, and we do not make decisions about you by automated means alone.</p>`,
   },
 };
 function openDoc(name) {
@@ -6305,6 +6396,7 @@ const agreement = !DEMO && !consented() ? askConsent() : Promise.resolve();
 docFromHash();
 agreement.then(handleOwlweeCallback).then(async () => {
   if (loadAuth()) await syncFromCloud();
+  await recheckHealthConsent();
   resumeAdd();
   const pushed = new URLSearchParams(location.search).get('push');
   if (pushed) { history.replaceState(null, '', location.pathname); try { openPushed(JSON.parse(pushed)); } catch {} }

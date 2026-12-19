@@ -26,6 +26,32 @@ Replacement text: the Claude Doc "Strict legal drafts" (https://claude.ai/artifa
 | 11 | The terms have no governing law, liability cap, minimum age or licence for places users add. | Enforceability | Link to the shared owlwee Terms (draft B) and keep a short in-app summary. |
 | 12 | Future product analytics (opt-in usage data). | ePrivacy 5(3), DPDP (no tracking of under-18s), Brazil Digital ECA (health and wellness apps likely used by minors) | Use the shared banner. No health data and no under-18s in analytics. Bump `TERMS_V` when the policy changes. |
 
+## Status (19 December 2026)
+
+Built on branch `legal-handoff` (this pull request). Not legal advice: I'm not a lawyer.
+
+| # | What changed | Where | Live? |
+|---|---|---|---|
+| 1 | Turning on health sync now opens a consent screen: what is stored, why, where (Supabase, Japan), that it's sensitive, an age choice ("20 or older" or "13 to 19 and a parent or guardian agrees") and a separate tick. "Agree and save" stays off until both are chosen; "Not now" is just as easy. The consent record (version, time, age choice) is saved with the data. People who switched it on before get asked again; "Not now" removes the database copy. | `index.html` (`#hcD`, `askHealthConsent`, `recheckHealthConsent`, sync code) | With the merge |
+| 2 | "owlwee account" wording changed to "maet's database" everywhere the health switch and sync are described. | `index.html` strings | With the merge |
+| 3 | Time limits stated in the policy; the daily job that enforces them is in a migration. | `supabase/migrations/20261219140000_privacy_consent_retention.sql` | **Waits for Trin's yes** (deletes real data) |
+| 4 | Controller named: "made by Team Anemo, run by owlwee (owlwee.co)"; contact `privacy@owlwee.co`. **[Lawyer]** for the legal name. | Privacy Policy and Terms | With the merge |
+| 5 | Legal bases, transfers abroad (Japan, US, Europe), rights list, right to complain to the PDPC or local authority, breach notice. | Privacy Policy | With the merge |
+| 6 | Consent screen: "I accept the Terms of Service and have read the Privacy Policy. I'm 13 or older, and if I'm under 20, a parent or guardian agrees too." Health consent is separate (item 1). `TERMS_V` bumped to `2026-12-19`, so everyone sees it again. | `index.html` | With the merge |
+| 7 | "No tracking" replaced by "no ads, no tracking cookies, no usage analytics", plus a line that Cloudflare may count total visits without cookies. **Still to check** in the Cloudflare dashboard whether Web Analytics is on for maet.owlwee.co. | Privacy Policy | With the merge |
+| 8 | Font (Anuphan, OFL) and Leaflet, MapLibre GL and maplibre-gl-leaflet are served from `vendor/` (same versions as before, from the npm registry). No requests to Google Fonts or unpkg. | `vendor/`, `index.html` head | With the merge |
+| 10 | Feedback switch says it includes health info and needs a guardian's OK under 20; log and settings deleted after 90 days, message after 12 months. | `index.html` strings, migration | Text with the merge; deletion waits for the migration |
+| 11 | Terms now have minimum age 13, guardian agreement under 20, licence for added places, liability cap (THB 1,000) with consumer carve-outs, Thai law and courts with consumer rights kept. **[Lawyer]** | Terms | With the merge |
+| 12 | Future analytics: policy says off until "Allow", no under-18s, no health data, no reuse of old data. | Privacy Policy | With the merge |
+
+Before or right after the merge:
+- [ ] Set up `privacy@owlwee.co` (Cloudflare Email Routing to your inbox), because the policy now names it.
+- [ ] Check Cloudflare Web Analytics for maet.owlwee.co (item 7).
+- [ ] Apply the migration once you say yes, then check `select private.prune_personal_data();` runs (it deletes nothing today: all data is newer than 90 days).
+- [ ] One account switched health sync on before consent had its own step. The app asks that person again next time they open maet. Optional: delete that copy now instead of waiting.
+- [ ] Item 9 (`walks`, `walk_samples`) unchanged: still unused; needs its own consent before any use.
+- [ ] Lawyer check for items 4 and 11, and the Thai wording.
+
 ## Practice changes to ship with the new text
 
 - [ ] Age confirmation and new wording on the health switch (items 1–2)
