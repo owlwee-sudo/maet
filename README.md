@@ -46,6 +46,8 @@ python3 -m http.server 5180
 
 Then open http://localhost:5180
 
+**Open maet at a place from another site:** link to `https://maet.owlwee.co/?to=13.74368,100.56566&name=Satit+Prasarnmit+main+gate`. maet opens that place's card, with its dust and the Directions buttons. Only places inside Thailand work; the name is shown as plain text and nothing about the person goes back to the other site. The GI Open House page uses this for directions to the school gate.
+
 **Demo without GPS:** open http://localhost:5180/?demo, plan a route with a start point you search for, and press GO. maet then walks along the route at 6× walking speed, so you can record the turn-by-turn screens for a video.
 
 To use it on a phone, it has to be on an `https://` address (for example GitHub Pages, Vercel or Netlify).
