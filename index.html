@@ -622,6 +622,10 @@ input.tgl:checked::after{transform:translateX(20px)}
 .doc p,.doc li{font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .doc p{margin:6px 0}
 .doc ul{margin:6px 0;padding-left:20px}
+.doc li{margin:4px 0}
+.doc a{color:var(--accent);text-decoration:none}
+.doc a:hover{text-decoration:underline}
+.doc code{font:12px/1.3 ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;color:var(--ink)}
 #docBody:focus{outline:none}
 .fb-share span small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
 .fb-peek summary{padding:12px 16px;font-size:16px;cursor:pointer}
@@ -899,6 +903,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
         <div class="st-group">
           <button type="button" class="st-row" data-doc="privacy"><span data-t="privacyRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <button type="button" class="st-row" data-doc="terms"><span data-t="termsRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
+          <button type="button" class="st-row" data-doc="credits"><span data-t="creditsRow"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></button>
         </div>
 
         <div class="st-group">
@@ -1244,7 +1249,7 @@ th: {
   hereNow: 'ตอนนี้แถวคุณ', estimated: 'ค่าประมาณจากสถานีใกล้เคียง',
   legendTitle: 'ระดับ PM2.5 (µg/m³) ตามเกณฑ์กรมควบคุมมลพิษ',
   about: 'ข้อมูลมาจากไหน',
-  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา ค่าฝุ่นของสถานีต้นลมในระยะ 25–150 กม. (ควันจากการเผาจะมาถึงทีหลัง) พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.2 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.3) อยู่ในช่วง ±5 µg/m³ ราว 2 ใน 3 ครั้ง จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เดินทางด้วยพาหนะอื่น:</b> เลือกจักรยานเช่า (เช่น Anywheel) มอเตอร์ไซค์/วิน รถเมล์ รถไฟฟ้า เรือ หรือรถยนต์ได้ แอปจะผสมให้ เช่น ปั่นจักรยานไปรถไฟฟ้าแล้วเดินต่อ แล้วเลือกทางที่ได้ทั้งเวลาและฝุ่นดีที่สุด (นาที + ฝุ่นที่ได้รับ ÷ 37.5 × ความไวต่อฝุ่น) ฝุ่นในพาหนะและการหายใจเป็นค่าประมาณของทีม เช่น รถไฟฟ้าและรถยนต์ปิดแอร์ฝุ่นเข้าน้อยกว่า ปั่นจักรยานหายใจแรงกว่าเดิน · สายรถเมล์และเรือ: OpenStreetMap · เวลารถเมล์ เรือ รถไฟฟ้า เป็นค่าเฉลี่ย ไม่ใช่ตารางเดินรถจริง</p><p><b>เส้นทาง:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>รถเมล์ เรือ:</b> OpenStreetMap · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>ค่าฝุ่น:</b> PM2.5 รายชั่วโมงล่าสุดจากสถานีตรวจวัดใน <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) ค่าระหว่างสถานีเป็น<b>ค่าประมาณ</b> ถ่วงน้ำหนักตามระยะห่างจากสถานีในรัศมี 10 กม. ไม่ใช่ค่าที่วัดบนถนนจริง ถ้ามีลม สถานีที่อยู่ต้นลมจะมีน้ำหนักมากขึ้น</p><p><b>ค่าที่คาดว่าจะเจอ</b> = ค่าสถานี × (1 + ส่วนเพิ่มริมถนนใหญ่ × การจราจร) × ฝุ่นที่เปลี่ยนระหว่างเดิน · ส่วนเพิ่มริมถนน (ค่าประมาณ): ทางด่วน/ถนนสายหลัก +25%, ถนนสายรอง +20%, ถนนสายย่อย +10% ภายใน 20 ม. ลดลงจนเป็น 0 ที่ 60 ม. · การจราจร: TomTom สด (ถ้ามีคีย์) หรือประมาณจากช่วงเวลา · ฝุ่นระหว่างเดิน: โมเดลเรียนรู้ขนาดเล็ก (linear regression) ฝึกจากค่า PM2.5 รายชั่วโมง 30 วันของสถานี Air4Thai ในกรุงเทพฯ ใช้ช่วงเวลาของวัน ค่าฝุ่นในไม่กี่ชั่วโมงที่ผ่านมา ค่าฝุ่นของสถานีต้นลมในระยะ 25–150 กม. (ควันจากการเผาจะมาถึงทีหลัง) พยากรณ์ PM2.5 จาก CAMS และดัชนีอากาศนิ่ง (ลม ความสูงชั้นผสมอากาศ ความกดอากาศ) · ทดสอบกับวันที่โมเดลไม่เคยเห็น: ล่วงหน้า 3 ชม. คลาดเคลื่อนเฉลี่ย 4.2 µg/m³ (ถ้าเดาว่าไม่เปลี่ยน 5.3) อยู่ในช่วง ±5 µg/m³ ราว 2 ใน 3 ครั้ง จึงใช้ดูแนวโน้มเท่านั้น</p><p><b>ควันไฟ:</b> จุดความร้อนจากดาวเทียม NASA FIRMS ใน 24 ชม. ล่าสุด แอปนับเฉพาะไฟที่อยู่ต้นลมและลมพาควันมาถึงได้ภายใน 24 ชม. คะแนนควัน = ความแรงของไฟ × ความตรงกับทิศต้นลม × ระยะที่ลดลง ÷ ความเร็วลม เป็นการประมาณของทีม ใช้เตือนเท่านั้น ไม่ได้เปลี่ยนค่า PM2.5</p><p><b>สี:</b> เกณฑ์ PM2.5 ของกรมควบคุมมลพิษ ซึ่งกำหนดไว้สำหรับค่าเฉลี่ย 24 ชม. แอปนำมาใช้กับค่ารายชั่วโมงเพื่อเป็นแนวทาง</p><p><b>ฝุ่นที่ได้รับ</b> = ค่าฝุ่นเฉลี่ยตามทาง × เวลาที่เดิน ทางที่ยาวกว่าอาจได้รับฝุ่นมากกว่า แม้อากาศตามทางจะดีกว่า</p><p><b>เดินทางด้วยพาหนะอื่น:</b> เลือกจักรยานเช่า (เช่น Anywheel) มอเตอร์ไซค์/วิน รถเมล์ รถไฟฟ้า เรือ หรือรถยนต์ได้ แอปจะผสมให้ เช่น ปั่นจักรยานไปรถไฟฟ้าแล้วเดินต่อ แล้วเลือกทางที่ได้ทั้งเวลาและฝุ่นดีที่สุด (นาที + ฝุ่นที่ได้รับ ÷ 37.5 × ความไวต่อฝุ่น) ฝุ่นในพาหนะและการหายใจเป็นค่าประมาณของทีม เช่น รถไฟฟ้าและรถยนต์ปิดแอร์ฝุ่นเข้าน้อยกว่า ปั่นจักรยานหายใจแรงกว่าเดิน · สายรถเมล์และเรือ: OpenStreetMap · เวลารถเมล์ เรือ รถไฟฟ้า เป็นค่าเฉลี่ย ไม่ใช่ตารางเดินรถจริง</p><p><b>เส้นทาง:</b> OpenStreetMap ผ่าน OSRM (FOSSGIS) · <b>รถเมล์ เรือ:</b> OpenStreetMap · <b>ค้นหา:</b> Photon, Nominatim · <b>แผนที่และถนน:</b> © OpenStreetMap contributors · <b>อากาศ:</b> Open-Meteo, CAMS · <b>จราจร:</b> TomTom · <b>จุดไฟ:</b> NASA FIRMS</p><p><a href="#credits" data-doc="credits">ดูเครดิตทีมงาน โอเพนซอร์ส และแหล่งอ้างอิงความรู้ทั้งหมด →</a></p>',
   settings: 'ตั้งค่า', close: 'ปิด',
   meTitle: 'เกี่ยวกับคุณ', ageLbl: 'อายุ', ageChild: 'ต่ำกว่า 12 ปี', ageAdult: '12–64 ปี', ageOlder: '65 ปีขึ้นไป',
   condLbl: 'สุขภาพ (เลือกได้หลายข้อ)', cAsthma: 'หอบหืด', cAllergy: 'ภูมิแพ้', cCopd: 'โรคปอดเรื้อรัง', cHeart: 'โรคหัวใจ',
@@ -1444,7 +1449,7 @@ th: {
   favSave: 'บันทึก', favRemove: 'ลบหมุด', favNote: 'หมุดเก็บไว้ในเครื่องนี้เท่านั้น', favSaved: 'ปักหมุดแล้ว', favRemoved: 'ลบหมุดแล้ว · แตะเพื่อเลิกทำ',
   favDefault: 'หมุดของฉัน', favFull: 'ปักได้สูงสุด 20 หมุด', favSearchPh: 'ค้นหาที่ที่จะปักหมุด', favColor: 'สี',
   favIconNames: ['หมุด', 'บ้าน', 'โรงเรียน', 'ที่ทำงาน', 'ร้านอาหาร', 'สวน', 'ที่โปรด', 'ดาว'],
-  csTitle: 'ก่อนเริ่มใช้ maet', csLead: 'อ่านสองข้อนี้ แล้วติ๊กยอมรับเพื่อใช้งาน', termsRow: 'ข้อกำหนดการใช้งาน', privacyRow: 'นโยบายความเป็นส่วนตัว',
+  csTitle: 'ก่อนเริ่มใช้ maet', csLead: 'อ่านสองข้อนี้ แล้วติ๊กยอมรับเพื่อใช้งาน', termsRow: 'ข้อกำหนดการใช้งาน', privacyRow: 'นโยบายความเป็นส่วนตัว', creditsRow: 'เครดิตและแหล่งอ้างอิง',
   csAgree: 'ฉันยอมรับข้อกำหนดการใช้งาน และได้อ่านนโยบายความเป็นส่วนตัวแล้ว ฉันอายุ 13 ปีขึ้นไป และถ้าอายุไม่ถึง 20 ปี ผู้ปกครองยอมรับด้วย', csNote: 'maet ไม่ใช่คำแนะนำทางการแพทย์ · ไม่มีโฆษณา ไม่มีคุกกี้ติดตาม · ข้อมูลสุขภาพจะส่งออกจากเครื่องเฉพาะเมื่อคุณยินยอมแยกต่างหาก',
   csGuest: 'ใช้ต่อโดยไม่เข้าสู่ระบบ', csContinue: 'ยอมรับและใช้ต่อ', csHint: 'ไม่บังคับเข้าสู่ระบบ · เข้าสู่ระบบเพื่อซิงค์การตั้งค่าข้ามเครื่อง', docUpdated: 'ปรับปรุงล่าสุด 19 ธันวาคม 2569',
   droppedPin: 'หมุดที่ปักไว้', away: 'ห่าง {d}', dirBtn: 'เส้นทางเดิน', directions: 'เส้นทาง',
@@ -1541,7 +1546,7 @@ en: {
   hereNow: 'Near you now', estimated: 'estimated from nearby stations',
   legendTitle: 'PM2.5 levels (µg/m³), Thai Pollution Control Dept scale',
   about: 'Where the data comes from',
-  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, stations 25–150 km upwind (smoke from burning arrives later), the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.2 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.3) and within ±5 µg/m³ about 2 in 3 times, so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Other vehicles:</b> switch on bike share (like Anywheel), motorbike or motorbike taxi, bus, train, boat or car and maet mixes them, e.g. a bike to the skytrain then a short walk, and picks the best balance of time and dust (minutes + dust you breathe ÷ 37.5 × your sensitivity). Dust inside vehicles and breathing are estimates made by our team: air-conditioned trains and cars let in less dust, cycling means breathing harder than walking. Bus and boat lines: OpenStreetMap. Bus, boat and train times are averages, not live timetables.</p><p><b>Routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Bus and boat lines:</b> OpenStreetMap · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p>',
+  aboutBody: '<p><b>Dust:</b> latest hourly PM2.5 from monitoring stations on <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department). Values between stations are <b>estimates</b>, weighted by distance to stations within 10 km — not measured on the street. With wind, stations upwind count more.</p><p><b>Expected value</b> = station value × (1 + main-road extra × traffic) × dust change while walking · Main-road extra (estimate): motorway/trunk +25%, primary +20%, secondary +10% within 20 m, fading to 0 at 60 m · Traffic: live TomTom (with a key) or a time-of-day estimate · Change while walking: a small learned model (linear regression) trained on 30 days of hourly Air4Thai PM2.5 in Bangkok, using the time of day, the last few hours of readings, stations 25–150 km upwind (smoke from burning arrives later), the CAMS PM2.5 forecast and a stagnant-air index (wind, mixing height, pressure). On days it never saw it was off by 4.2 µg/m³ on average 3 hours ahead (guessing \'no change\': 5.3) and within ±5 µg/m³ about 2 in 3 times, so treat it as a trend only.</p><p><b>Fire smoke:</b> fire spots from NASA FIRMS satellites in the last 24 hours. The app counts only fires upwind that the wind can reach within 24 hours. Smoke score = fire power × how straight upwind × distance fade ÷ wind speed. This is our own estimate: a warning only, it does not change the PM2.5 values.</p><p><b>Colours:</b> the Thai PCD PM2.5 scale, which is defined for 24-hour averages; the app applies it to hourly values as a guide.</p><p><b>Dust you breathe</b> = average dust along the route × walking time, so a longer route can mean more dust even if its air is cleaner.</p><p><b>Other vehicles:</b> switch on bike share (like Anywheel), motorbike or motorbike taxi, bus, train, boat or car and maet mixes them, e.g. a bike to the skytrain then a short walk, and picks the best balance of time and dust (minutes + dust you breathe ÷ 37.5 × your sensitivity). Dust inside vehicles and breathing are estimates made by our team: air-conditioned trains and cars let in less dust, cycling means breathing harder than walking. Bus and boat lines: OpenStreetMap. Bus, boat and train times are averages, not live timetables.</p><p><b>Routes:</b> OpenStreetMap via OSRM (FOSSGIS) · <b>Bus and boat lines:</b> OpenStreetMap · <b>Search:</b> Photon, Nominatim · <b>Map and roads:</b> © OpenStreetMap contributors · <b>Weather:</b> Open-Meteo, CAMS · <b>Traffic:</b> TomTom · <b>Fires:</b> NASA FIRMS</p><p><a href="#credits" data-doc="credits">Credits, open-source licences &amp; knowledge references →</a></p>',
   settings: 'Settings', close: 'Close',
   meTitle: 'About you', ageLbl: 'Age', ageChild: 'Under 12', ageAdult: '12–64', ageOlder: '65+',
   condLbl: 'Health (pick any)', cAsthma: 'Asthma', cAllergy: 'Allergies', cCopd: 'Chronic lung disease', cHeart: 'Heart disease',
@@ -1741,7 +1746,7 @@ en: {
   favSave: 'Save', favRemove: 'Remove pin', favNote: 'Pins are saved on this device only.', favSaved: 'Pin saved', favRemoved: 'Pin removed · tap to undo',
   favDefault: 'My pin', favFull: 'You can keep up to 20 pins.', favSearchPh: 'Search a place to pin', favColor: 'Colour',
   favIconNames: ['Pin', 'Home', 'School', 'Work', 'Food', 'Park', 'Favourite', 'Star'],
-  csTitle: 'Before you start', csLead: 'Please read these two, then tick the box to use maet.', termsRow: 'Terms of Service', privacyRow: 'Privacy Policy',
+  csTitle: 'Before you start', csLead: 'Please read these two, then tick the box to use maet.', termsRow: 'Terms of Service', privacyRow: 'Privacy Policy', creditsRow: 'Credits & References',
   csAgree: "I accept the Terms of Service and have read the Privacy Policy. I'm 13 or older, and if I'm under 20, a parent or guardian agrees too.", csNote: 'maet is not medical advice. No ads, no tracking cookies. Health info leaves your phone only if you give separate consent.',
   csGuest: 'Continue without signing in', csContinue: 'Accept and continue', csHint: 'Signing in is optional. It syncs your settings across devices.', docUpdated: 'Last updated 19 December 2026',
   droppedPin: 'Dropped Pin', away: '{d} away', dirBtn: 'Walking directions', directions: 'Directions',
@@ -6314,7 +6319,7 @@ $('#csLang').onclick = e => {
 const DOCS = {
   th: {
     terms: `<p>ข้อกำหนดนี้เป็นข้อตกลงระหว่างคุณกับ owlwee (owlwee.co) ผู้ดูแล maet เมื่อติ๊กยอมรับในหน้าแรก แปลว่าคุณตกลงตามข้อกำหนดนี้</p>
-<h3>maet คืออะไร</h3><p>โครงงานนักเรียนของทีม Anemo ดูแลโดย owlwee ใช้ฟรี แสดงเส้นทางพร้อมสีตามค่า PM2.5 เพื่อช่วยเลือกทางที่ฝุ่นน้อยกว่า</p>
+<h3>maet คืออะไร</h3><p>โครงงานนักเรียนของทีม maet ดูแลโดย owlwee ใช้ฟรี แสดงเส้นทางพร้อมสีตามค่า PM2.5 เพื่อช่วยเลือกทางที่ฝุ่นน้อยกว่า</p>
 <h3>ใครใช้ได้</h3><p>ต้องอายุ 13 ปีขึ้นไป ถ้าอายุไม่ถึง 20 ปี (หรือยังไม่บรรลุนิติภาวะตามกฎหมายที่คุณอยู่) ผู้ปกครองต้องยอมรับข้อกำหนดนี้แทนคุณด้วย การเก็บข้อมูลสุขภาพไว้ในฐานข้อมูลมีเงื่อนไขอายุของตัวเอง ดูในนโยบายความเป็นส่วนตัว</p>
 <h3>ไม่ใช่คำแนะนำทางการแพทย์</h3><p>maet ไม่ใช่เครื่องมือแพทย์ ไม่ใช่คำแนะนำทางการแพทย์ และใช้แทนแพทย์ไม่ได้ ถ้ารู้สึกไม่สบายให้ขอความช่วยเหลือ เหตุฉุกเฉินในไทยโทร 1669</p>
 <h3>ตัวเลขเป็นค่าประมาณ</h3><p>ค่าฝุ่นระหว่างสถานี เส้นทาง ลม คำเตือน และข้อมูลไฟ อาจช้า ขาดหาย หรือผิดได้ อย่าใช้ตัดสินเรื่องสุขภาพหรือความปลอดภัยเพียงอย่างเดียว</p>
@@ -6326,7 +6331,7 @@ const DOCS = {
 <h3>กฎหมายและการติดต่อ</h3><p>ข้อกำหนดนี้ใช้กฎหมายไทย ถ้ามีปัญหา ติดต่อเราก่อนและให้เวลาเราแก้ไข 30 วัน ข้อพิพาทอยู่ในอำนาจศาลไทย แต่ถ้าคุณเป็นผู้บริโภค คุณยังมีสิทธิ์ตามกฎหมายของประเทศที่คุณอยู่ ติดต่อ privacy@owlwee.co หรือ การตั้งค่า → ส่งความคิดเห็น</p>
 <p>ข้อมูล: PM2.5 จาก Air4Thai (กรมควบคุมมลพิษ) · แผนที่ © ผู้ร่วมจัดทำ OpenStreetMap · จุดไฟจาก NASA FIRMS · สภาพอากาศจาก Open-Meteo · ฟอนต์ Anuphan (SIL Open Font License)</p>`,
     privacy: `<p><b>สรุปสั้น ๆ:</b> ไม่มีโฆษณา ไม่มีคุกกี้ติดตาม และไม่มีระบบวิเคราะห์การใช้งาน เราไม่ขายหรือแชร์ข้อมูลของคุณเพื่อโฆษณา สิ่งที่คุณตั้งค่าส่วนใหญ่อยู่ในเครื่องของคุณ ข้อมูลสุขภาพจะส่งไปฐานข้อมูลของเราก็ต่อเมื่อคุณให้ความยินยอมอย่างชัดแจ้งเท่านั้น</p>
-<h3>ใครดูแลข้อมูลของคุณ</h3><p>maet ทำโดยทีม Anemo ซึ่งเป็นทีมนักเรียน และดูแลโดย owlwee (owlwee.co) ผู้ตัดสินใจว่าข้อมูลของคุณใช้อย่างไร (ผู้ควบคุมข้อมูลส่วนบุคคล) ติดต่อเรื่องข้อมูล: privacy@owlwee.co เราตอบภายใน 30 วัน</p>
+<h3>ใครดูแลข้อมูลของคุณ</h3><p>maet ทำโดยทีม maet ซึ่งเป็นทีมนักเรียน และดูแลโดย owlwee (owlwee.co) ผู้ตัดสินใจว่าข้อมูลของคุณใช้อย่างไร (ผู้ควบคุมข้อมูลส่วนบุคคล) ติดต่อเรื่องข้อมูล: privacy@owlwee.co เราตอบภายใน 30 วัน</p>
 <h3>เก็บไว้ในเครื่องของคุณ</h3><ul><li>การตั้งค่า ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ และเวลาในแต่ละวัน</li><li>หมุด ที่ค้นหาล่าสุด และการยอมรับข้อกำหนด</li><li>บันทึกข้อผิดพลาดของแอปแบบสั้น ๆ</li><li>ถ้าเข้าสู่ระบบ: รหัสเข้าระบบของ maet</li></ul><p>ทั้งหมดนี้จำเป็นต่อการทำงานของแอป จึงไม่ต้องขอความยินยอมแยก ล้างได้ด้วยการล้างข้อมูลเว็บไซต์นี้ในเบราว์เซอร์</p>
 <h3>ส่งไปยังบริการอื่นเพื่อให้แอปทำงาน</h3><ul>
 <li><b>เส้นทาง:</b> จุดเริ่มและปลายทางส่งไปที่เซิร์ฟเวอร์คำนวณเส้นทางของ OpenStreetMap (routing.openstreetmap.de, เยอรมนี)</li>
@@ -6346,10 +6351,64 @@ const DOCS = {
 <h3>เด็กและเยาวชน</h3><p>maet ไม่ได้ทำมาสำหรับเด็กอายุต่ำกว่า 13 ปี ถ้าเรารู้ว่ามีข้อมูลของเด็กอายุต่ำกว่า 13 ปี เราจะลบ ผู้ที่อายุไม่ถึง 20 ปีต้องได้รับความยินยอมจากผู้ปกครองก่อนเข้าสู่ระบบหรือเก็บข้อมูลสุขภาพ</p>
 <h3>สิทธิ์ของคุณ</h3><ul><li>ขอดูและขอสำเนาข้อมูลในรูปแบบที่นำไปใช้ต่อได้ ขอแก้ไข ขอลบ ขอให้หยุดหรือจำกัดการใช้ และคัดค้านการใช้</li><li>ถอนความยินยอมได้ทุกเมื่อ โดยไม่กระทบสิ่งที่ทำไปก่อนหน้า</li><li>ปิดการแจ้งเตือน ปิดสวิตช์ข้อมูลสุขภาพ หรือออกจากระบบได้ในการตั้งค่า</li><li>ไม่ให้สิทธิ์ตำแหน่งก็ได้ ยังค้นหาและเลือกจุดเริ่มต้นเองได้</li><li>ส่งคำขอที่ privacy@owlwee.co (หรือ การตั้งค่า → ส่งความคิดเห็น พร้อมช่องทางติดต่อกลับ) ไม่มีค่าใช้จ่าย เราตอบภายใน 30 วัน และอาจขอยืนยันตัวตน</li><li>ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) หรือหน่วยงานคุ้มครองข้อมูลในประเทศที่คุณอยู่ได้</li></ul>
 <h3>ความปลอดภัยและการเปลี่ยนแปลง</h3><p>ฐานข้อมูลจำกัดให้แต่ละคนเห็นเฉพาะข้อมูลของตัวเอง ไม่มีระบบใดปลอดภัยสมบูรณ์ ถ้ามีเหตุละเมิดที่เสี่ยงต่อคุณ เราจะแจ้งหน่วยงานภายใน 72 ชั่วโมงตามที่กฎหมายกำหนด และแจ้งคุณโดยไม่ชักช้า ถ้านโยบายนี้เปลี่ยนในเรื่องสำคัญ เราจะแจ้งในแอปและขอความยินยอมใหม่เมื่อกฎหมายกำหนด เราไม่ขายข้อมูลของคุณ และไม่ใช้ตัดสินใจเรื่องของคุณโดยอัตโนมัติ</p>`,
+    credits: `<p>maet พัฒนาโดยทีม <b>maet</b> (air-08) สำหรับการแข่งขัน PassionSeed Elemental Hackathon</p>
+<h3>สมาชิกทีม maet</h3><ul>
+<li><b>Trin Vejakorn</b></li>
+<li><b>Tonkaow Prahasdangkura</b></li>
+<li><b>Phipooh Puangsombat</b></li>
+<li><b>Punnada Suchinai</b></li>
+<li><b>Kotchamol Kamprasert</b></li>
+</ul>
+<h3>ซอฟต์แวร์โอเพนซอร์สและฟอนต์</h3><ul>
+<li><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (v1.9.4, BSD-2-Clause) — แผนที่แบบโต้ตอบ</li>
+<li><a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (v4.7.1, BSD-3-Clause) และ <a href="https://github.com/maplibre/maplibre-gl-leaflet" target="_blank" rel="noopener">maplibre-gl-leaflet</a> (v0.1.4, ISC) — แสดงผลแผนที่เวกเตอร์</li>
+<li><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> และ <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> — แผนที่พื้นหลังแบบเปิด</li>
+<li><a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> (BSD-2-Clause) ผ่าน <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a> — คำนวณเส้นทางเดิน จักรยาน และรถยนต์</li>
+<li><a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> (Apache-2.0, komoot) และ <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (GPL-2.0) — ค้นหาสถานที่และที่อยู่</li>
+<li><a href="https://fonts.google.com/specimen/Anuphan" target="_blank" rel="noopener">Anuphan</a> (SIL Open Font License 1.1, Cadson Demak ผ่าน Google Fonts) — ฟอนต์ภาษาไทยและอังกฤษ</li>
+<li><a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> (Apache-2.0 / PostgreSQL) — ฐานข้อมูลและหลังบ้านโอเพนซอร์ส</li>
+</ul>
+<h3>ข้อมูลเปิดและบริการภายนอก</h3><ul>
+<li><a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a> (กรมควบคุมมลพิษ) — ค่า PM2.5 รายชั่วโมงจากสถานีตรวจวัด</li>
+<li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© ผู้ร่วมจัดทำ OpenStreetMap</a> (ODbL) — แผนที่ ถนน สายรถเมล์ เรือ รถไฟฟ้า และสถานที่</li>
+<li><a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA-Permissive-2.0) — ฐานข้อมูลสถานที่</li>
+<li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0) และ <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> — ข้อมูลและภาพสถานที่</li>
+<li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> และ Copernicus Atmosphere Monitoring Service (CAMS) — ลม อากาศ และพยากรณ์ฝุ่น</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a> — จุดความร้อนและไฟป่าจากดาวเทียม</li>
+<li><a href="https://openaq.org/" target="_blank" rel="noopener">OpenAQ</a> — ข้อมูล PM2.5 ย้อนหลังของกรุงเทพฯ (2021–2026)</li>
+<li><a href="https://developer.tomtom.com/" target="_blank" rel="noopener">TomTom Traffic Flow</a> (ไม่บังคับ ใช้คีย์ของผู้ใช้เอง) — สภาพจราจรสด</li>
+</ul>
+<h3>แหล่งอ้างอิงความรู้และสุขภาพ (25 แหล่ง)</h3>
+<p>ข้อมูลความรู้เรื่องฝุ่น PM2.5 และสุขภาพอ้างอิงจากแหล่งด้านล่าง (สำหรับน้ำหนักความไว คะแนนความเสี่ยง และเกณฑ์เตือน เป็นการออกแบบของทีม ไม่ใช่คำแนะนำทางการแพทย์)</p><ul>
+<li><code>TH_AQI</code> <a href="https://www.thailand.go.th/event-detail/001_04_073" target="_blank" rel="noopener">กรมควบคุมมลพิษ / รัฐบาลไทย: เกณฑ์ดัชนีคุณภาพอากาศ (มีผล 1 มิ.ย. 2566)</a></li>
+<li><code>AIR4THAI</code> <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">กรมควบคุมมลพิษ: ระบบรายงานคุณภาพอากาศ Air4Thai</a></li>
+<li><code>WHO_AQG</code> <a href="https://www.who.int/publications/i/item/9789240034228" target="_blank" rel="noopener">WHO Global Air Quality Guidelines (2021)</a></li>
+<li><code>WHO_FS</code> <a href="https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health" target="_blank" rel="noopener">WHO: Ambient (outdoor) air pollution and health</a></li>
+<li><code>WHO_HH</code> <a href="https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health" target="_blank" rel="noopener">WHO: Household air pollution and health</a></li>
+<li><code>IARC</code> <a href="https://www.iarc.who.int/wp-content/uploads/2018/07/pr221_E.pdf" target="_blank" rel="noopener">IARC (WHO) 2013: Outdoor air pollution (Group 1)</a></li>
+<li><code>IARC_DIESEL</code> <a href="https://www.iarc.who.int/wp-content/uploads/2018/07/pr213_E.pdf" target="_blank" rel="noopener">IARC (WHO) 2012: Diesel engine exhaust (Group 1)</a></li>
+<li><code>NASA_TH</code> <a href="https://espo.nasa.gov/sites/default/files/documents/2026-07/ASIA_AQ_RSSR_Thailand_EN%20_final.pdf" target="_blank" rel="noopener">NASA / GISTDA: ASIA-AQ Thailand Rapid Science Synthesis Report</a></li>
+<li><code>MUELLER</code> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7333306" target="_blank" rel="noopener">Mueller et al. (2020), Environmental Health 19:77 (ฝุ่นภาคเหนือไทยและการเข้าโรงพยาบาล)</a></li>
+<li><code>AQLI</code> <a href="https://aqli.epic.uchicago.edu/files/Thailand%20FactSheet_2025_FINAL.pdf" target="_blank" rel="noopener">AQLI (Univ. of Chicago): Thailand Fact Sheet 2025</a></li>
+<li><code>GBD</code> <a href="https://doi.org/10.1016/S0140-6736(20)30752-2" target="_blank" rel="noopener">GBD 2019 Risk Factors Collaborators, The Lancet (2020)</a></li>
+<li><code>ORELLANO</code> <a href="https://doi.org/10.1016/j.envint.2020.106010" target="_blank" rel="noopener">Orellano et al. (2020), Environment International (การรับสัมผัสระยะสั้น)</a></li>
+<li><code>CHEN_HOEK</code> <a href="https://doi.org/10.1016/j.envint.2020.105974" target="_blank" rel="noopener">Chen &amp; Hoek (2020), Environment International (การรับสัมผัสระยะยาว)</a></li>
+<li><code>AIRNOW</code> / <code>AIRNOW_GROUPS</code> <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank" rel="noopener">AirNow (US EPA): AQI basics and sensitive groups</a></li>
+<li><code>AIRNOW_SMOKE</code> <a href="https://www.airnow.gov/wildfire-smoke-guide-publications/" target="_blank" rel="noopener">AirNow / US EPA: Wildfire Smoke Guide</a></li>
+<li><code>EPA_PM</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-particulate-matter" target="_blank" rel="noopener">US EPA: Integrated Science Assessment for Particulate Matter (2019, + 2022)</a></li>
+<li><code>EPA_NO2</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-oxides-nitrogen-health-criteria" target="_blank" rel="noopener">US EPA: ISA for Oxides of Nitrogen (2016)</a></li>
+<li><code>EPA_O3</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-ozone-and-related-photochemical-oxidants" target="_blank" rel="noopener">US EPA: ISA for Ozone (2020)</a></li>
+<li><code>EPA_SO2</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-sulfur-oxides-health-criteria" target="_blank" rel="noopener">US EPA: ISA for Sulfur Oxides (2017)</a></li>
+<li><code>EPA_CO</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-carbon-monoxide" target="_blank" rel="noopener">US EPA: ISA for Carbon Monoxide (2010)</a></li>
+<li><code>EPA_IAQ</code> <a href="https://www.epa.gov/indoor-air-quality-iaq" target="_blank" rel="noopener">US EPA: Indoor Air Quality</a></li>
+<li><code>EPA_CLEANER</code> <a href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home" target="_blank" rel="noopener">US EPA: Guide to Air Cleaners in the Home</a></li>
+<li><code>EPA_GHG</code> <a href="https://www.epa.gov/ghgemissions/overview-greenhouse-gases" target="_blank" rel="noopener">US EPA: Overview of Greenhouse Gases</a></li>
+<li><code>EPA_HEAT</code> <a href="https://www.epa.gov/air-research/air-quality-and-climate-change-research" target="_blank" rel="noopener">US EPA: Air Quality and Climate Change Research</a></li>
+</ul>`,
   },
   en: {
     terms: `<p>These terms are an agreement between you and owlwee (owlwee.co), which runs maet. By ticking the box on the first screen, you agree to them.</p>
-<h3>What maet is</h3><p>A free student project by Team Anemo, run by owlwee. It colours routes by PM2.5 to help you choose a less dusty way.</p>
+<h3>What maet is</h3><p>A free student project by team maet, run by owlwee. It colours routes by PM2.5 to help you choose a less dusty way.</p>
 <h3>Who can use it</h3><p>You must be 13 or older. If you are under 20 (or under the age of adulthood where you live), a parent or guardian must also agree to these terms for you. Saving health info to our database has its own age rule, set out in the Privacy Policy.</p>
 <h3>Not medical advice</h3><p>maet is not a medical device, is not medical advice, and does not replace a doctor. If you feel unwell, get help. In an emergency in Thailand, call 1669.</p>
 <h3>Numbers are estimates</h3><p>Dust values between stations, routes, wind, warnings and fire data can be late, missing or wrong. Do not rely on them alone for health or safety decisions.</p>
@@ -6361,7 +6420,7 @@ const DOCS = {
 <h3>Law and contact</h3><p>These terms are governed by Thai law. If something goes wrong, contact us first and give us 30 days to fix it. Disputes go to the Thai courts, but if you are a consumer you keep your rights under the law where you live. Contact: privacy@owlwee.co or Settings → Send feedback.</p>
 <p>Data: PM2.5 from Air4Thai (Pollution Control Department) · map © OpenStreetMap contributors · fire spots from NASA FIRMS · weather from Open-Meteo · Anuphan font (SIL Open Font License).</p>`,
     privacy: `<p><b>In short:</b> no ads, no tracking cookies and no usage analytics. We do not sell or share your data for advertising. Most of what you set stays on your phone. Health info reaches our database only with your explicit consent.</p>
-<h3>Who looks after your data</h3><p>maet is made by Team Anemo, a student team, and run by owlwee (owlwee.co), which decides how your data is used (the data controller). Contact about your data: privacy@owlwee.co. We reply within 30 days.</p>
+<h3>Who looks after your data</h3><p>maet is made by team maet, a student team, and run by owlwee (owlwee.co), which decides how your data is used (the data controller). Contact about your data: privacy@owlwee.co. We reply within 30 days.</p>
 <h3>Stays on your phone</h3><ul><li>Your settings, age group, health conditions, mask, job and daily times</li><li>Your pins, recent places and your acceptance of these texts</li><li>A short log of app errors</li><li>If you sign in: your maet sign-in tokens</li></ul><p>All of this is needed for the app to work, so it needs no separate consent. Clear this site's data in your browser to erase it.</p>
 <h3>Sent to services so maet can work</h3><ul>
 <li><b>Routes:</b> your start and destination go to the OpenStreetMap routing server (routing.openstreetmap.de, Germany).</li>
@@ -6381,17 +6440,73 @@ const DOCS = {
 <h3>Children and young people</h3><p>maet is not made for children under 13. If we learn we hold data from a child under 13, we delete it. If you are under 20, you need a parent's or guardian's agreement before you sign in or save health info.</p>
 <h3>Your rights</h3><ul><li>See your data and get a copy in a reusable format, correct it, delete it, limit or stop how we use it, or object to it.</li><li>Withdraw any consent at any time, without affecting what happened before.</li><li>Turn alerts off, switch health info off, or sign out, in Settings.</li><li>You can refuse location: you can still search and choose a start point.</li><li>Send requests to privacy@owlwee.co (or Settings → Send feedback, with a way to reach you). It is free. We answer within 30 days and may ask you to prove it is you.</li><li>You can complain to Thailand's Personal Data Protection Committee (PDPC) or the data protection authority where you live.</li></ul>
 <h3>Security and changes</h3><p>Our database lets each person see only their own data. Nothing online is perfectly safe. If a breach puts you at risk, we will tell the authority within 72 hours where the law requires it, and tell you without delay. If this policy changes in a way that matters, we will tell you in the app and ask for your consent again where the law requires it. We do not sell your data, and we do not make decisions about you by automated means alone.</p>`,
+    credits: `<p>maet is built by <b>team maet</b> (air-08) for the PassionSeed Elemental Hackathon.</p>
+<h3>team maet</h3><ul>
+<li><b>Trin Vejakorn</b></li>
+<li><b>Tonkaow Prahasdangkura</b></li>
+<li><b>Phipooh Puangsombat</b></li>
+<li><b>Punnada Suchinai</b></li>
+<li><b>Kotchamol Kamprasert</b></li>
+</ul>
+<h3>Open-source software &amp; fonts</h3><ul>
+<li><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (v1.9.4, BSD-2-Clause) — interactive map</li>
+<li><a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (v4.7.1, BSD-3-Clause) and <a href="https://github.com/maplibre/maplibre-gl-leaflet" target="_blank" rel="noopener">maplibre-gl-leaflet</a> (v0.1.4, ISC) — vector map rendering</li>
+<li><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> and <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> — open vector map tiles &amp; schema</li>
+<li><a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a> (BSD-2-Clause) via <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">FOSSGIS</a> — walking, bike and car routing</li>
+<li><a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> (Apache-2.0, komoot) and <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> (GPL-2.0) — place search and geocoding</li>
+<li><a href="https://fonts.google.com/specimen/Anuphan" target="_blank" rel="noopener">Anuphan</a> (SIL Open Font License 1.1, Cadson Demak via Google Fonts) — Thai &amp; Latin font</li>
+<li><a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a> (Apache-2.0 / PostgreSQL) — open-source backend and database</li>
+</ul>
+<h3>Open data &amp; services</h3><ul>
+<li><a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Air4Thai</a> (Pollution Control Department, Thailand) — live hourly PM2.5 readings</li>
+<li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL) — map, roads, bus &amp; boat lines, rail tracks and places</li>
+<li><a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA-Permissive-2.0) — places dataset</li>
+<li><a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0) and <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> — place metadata and photos</li>
+<li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and Copernicus Atmosphere Monitoring Service (CAMS) — wind, weather and PM2.5 forecasts</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a> — satellite fire hotspots</li>
+<li><a href="https://openaq.org/" target="_blank" rel="noopener">OpenAQ</a> — historical Bangkok PM2.5 archive (2021–2026)</li>
+<li><a href="https://developer.tomtom.com/" target="_blank" rel="noopener">TomTom Traffic Flow</a> (optional, user-supplied key) — live traffic</li>
+</ul>
+<h3>Knowledge base &amp; health references (25 sources)</h3>
+<p>Air-pollution and health facts come from the sources below. Sensitivity weights, risk scores and app warning levels are our team's design choices — not medical advice.</p><ul>
+<li><code>TH_AQI</code> <a href="https://www.thailand.go.th/event-detail/001_04_073" target="_blank" rel="noopener">Thai Government / Pollution Control Department: AQI criteria update (1 June 2023)</a></li>
+<li><code>AIR4THAI</code> <a href="https://air4thai.pcd.go.th/" target="_blank" rel="noopener">Thai PCD Air4Thai real-time monitoring</a></li>
+<li><code>WHO_AQG</code> <a href="https://www.who.int/publications/i/item/9789240034228" target="_blank" rel="noopener">WHO Global Air Quality Guidelines (2021)</a></li>
+<li><code>WHO_FS</code> <a href="https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health" target="_blank" rel="noopener">WHO Fact Sheet: Ambient (outdoor) air pollution and health</a></li>
+<li><code>WHO_HH</code> <a href="https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health" target="_blank" rel="noopener">WHO Fact Sheet: Household air pollution and health</a></li>
+<li><code>IARC</code> <a href="https://www.iarc.who.int/wp-content/uploads/2018/07/pr221_E.pdf" target="_blank" rel="noopener">IARC (WHO) 2013: Outdoor air pollution (Group 1 carcinogen)</a></li>
+<li><code>IARC_DIESEL</code> <a href="https://www.iarc.who.int/wp-content/uploads/2018/07/pr213_E.pdf" target="_blank" rel="noopener">IARC (WHO) 2012: Diesel engine exhaust (Group 1 carcinogen)</a></li>
+<li><code>NASA_TH</code> <a href="https://espo.nasa.gov/sites/default/files/documents/2026-07/ASIA_AQ_RSSR_Thailand_EN%20_final.pdf" target="_blank" rel="noopener">NASA / GISTDA: ASIA-AQ Thailand Rapid Science Synthesis Report</a></li>
+<li><code>MUELLER</code> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7333306" target="_blank" rel="noopener">Mueller et al. (2020), Environmental Health 19:77 (northern Thailand PM &amp; hospital visits)</a></li>
+<li><code>AQLI</code> <a href="https://aqli.epic.uchicago.edu/files/Thailand%20FactSheet_2025_FINAL.pdf" target="_blank" rel="noopener">AQLI (Univ. of Chicago): Thailand Fact Sheet 2025</a></li>
+<li><code>GBD</code> <a href="https://doi.org/10.1016/S0140-6736(20)30752-2" target="_blank" rel="noopener">GBD 2019 Risk Factors Collaborators, The Lancet (2020)</a></li>
+<li><code>ORELLANO</code> <a href="https://doi.org/10.1016/j.envint.2020.106010" target="_blank" rel="noopener">Orellano et al. (2020), Environment International (short-term exposure &amp; mortality)</a></li>
+<li><code>CHEN_HOEK</code> <a href="https://doi.org/10.1016/j.envint.2020.105974" target="_blank" rel="noopener">Chen &amp; Hoek (2020), Environment International (long-term PM &amp; mortality)</a></li>
+<li><code>AIRNOW</code> / <code>AIRNOW_GROUPS</code> <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank" rel="noopener">AirNow (US EPA): AQI basics and sensitive groups</a></li>
+<li><code>AIRNOW_SMOKE</code> <a href="https://www.airnow.gov/wildfire-smoke-guide-publications/" target="_blank" rel="noopener">AirNow / US EPA: Wildfire Smoke Guide</a></li>
+<li><code>EPA_PM</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-particulate-matter" target="_blank" rel="noopener">US EPA: Integrated Science Assessment for Particulate Matter (2019, + 2022 supplement)</a></li>
+<li><code>EPA_NO2</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-oxides-nitrogen-health-criteria" target="_blank" rel="noopener">US EPA: ISA for Oxides of Nitrogen (2016)</a></li>
+<li><code>EPA_O3</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-ozone-and-related-photochemical-oxidants" target="_blank" rel="noopener">US EPA: ISA for Ozone (2020)</a></li>
+<li><code>EPA_SO2</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-sulfur-oxides-health-criteria" target="_blank" rel="noopener">US EPA: ISA for Sulfur Oxides (2017)</a></li>
+<li><code>EPA_CO</code> <a href="https://www.epa.gov/isa/integrated-science-assessment-isa-carbon-monoxide" target="_blank" rel="noopener">US EPA: ISA for Carbon Monoxide (2010)</a></li>
+<li><code>EPA_IAQ</code> <a href="https://www.epa.gov/indoor-air-quality-iaq" target="_blank" rel="noopener">US EPA: Indoor Air Quality</a></li>
+<li><code>EPA_CLEANER</code> <a href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home" target="_blank" rel="noopener">US EPA: Guide to Air Cleaners in the Home</a></li>
+<li><code>EPA_GHG</code> <a href="https://www.epa.gov/ghgemissions/overview-greenhouse-gases" target="_blank" rel="noopener">US EPA: Overview of Greenhouse Gases</a></li>
+<li><code>EPA_HEAT</code> <a href="https://www.epa.gov/air-research/air-quality-and-climate-change-research" target="_blank" rel="noopener">US EPA: Air Quality and Climate Change Research</a></li>
+</ul>`,
   },
 };
+const DOC_TITLE = { privacy: 'privacyRow', terms: 'termsRow', credits: 'creditsRow' };
 function openDoc(name) {
-  $('#docBody').innerHTML = `<h2 id="docH">${esc(t(name === 'privacy' ? 'privacyRow' : 'termsRow'))}</h2>${DOCS[state.lang][name]}`;
+  if (!DOCS[state.lang][name]) return;
+  $('#docBody').innerHTML = `<h2 id="docH">${esc(t(DOC_TITLE[name]))}</h2>${DOCS[state.lang][name]}`;
   if (!docD.open) docD.showModal();
   $('#docBody').scrollTop = 0; $('#docBody').focus({preventScroll: true});
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (b) openDoc(b.dataset.doc); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (b) { e.preventDefault(); openDoc(b.dataset.doc); } });
 $('#docClose').onclick = () => docD.close();
-// maet.owlwee.co/#privacy and /#terms open the texts directly
-const docFromHash = () => { const n = location.hash.slice(1); if (n === 'privacy' || n === 'terms') openDoc(n); };
+// maet.owlwee.co/#privacy, /#terms and /#credits open the texts directly
+const docFromHash = () => { const n = location.hash.slice(1); if (DOC_TITLE[n]) openDoc(n); };
 addEventListener('hashchange', docFromHash);
 /** A place another site sends people to, as ?to=13.7437,100.5657&name=School+gate. Only somewhere in Thailand, and the
  *  name is only shown (escaped), so a link can't do more than open a place card. Nothing about the person goes back. */

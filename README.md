@@ -75,3 +75,29 @@ To use it on a phone, it has to be on an `https://` address (for example GitHub 
 - Wind, pressure, humidity, mixing height: Open-Meteo
 - PM2.5 / NO₂ / CO forecast: CAMS via Open-Meteo
 - Live traffic (optional): TomTom Traffic Flow
+- Satellite fires: [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)
+- Historical Bangkok PM2.5 archive: [OpenAQ](https://openaq.org/)
+
+## Credits
+
+### team maet (air-08)
+
+- **Trin Vejakorn**
+- **Tonkaow Prahasdangkura**
+- **Phipooh Puangsombat**
+- **Punnada Suchinai**
+- **Kotchamol Kamprasert**
+
+### Open-source software & fonts
+
+- [Leaflet](https://leafletjs.com/) (v1.9.4, BSD-2-Clause)
+- [MapLibre GL JS](https://maplibre.org/) (v4.7.1, BSD-3-Clause) & [maplibre-gl-leaflet](https://github.com/maplibre/maplibre-gl-leaflet) (v0.1.4, ISC)
+- [OpenFreeMap](https://openfreemap.org/) & [OpenMapTiles](https://openmaptiles.org/)
+- [OSRM](https://project-osrm.org/) (BSD-2-Clause) via [FOSSGIS](https://routing.openstreetmap.de/)
+- [Photon](https://photon.komoot.io/) (Apache-2.0) & [Nominatim](https://nominatim.org/) (GPL-2.0)
+- [Anuphan](https://fonts.google.com/specimen/Anuphan) (SIL Open Font License 1.1, Cadson Demak)
+- [Supabase](https://supabase.com/) (Apache-2.0 / PostgreSQL)
+
+### Knowledge references
+
+All 25 scientific, clinical, and official air-quality references backing maet's knowledge base are listed in [knowledge/sources.md](knowledge/sources.md) and in the in-app **Credits & References** view (`/#credits`).
