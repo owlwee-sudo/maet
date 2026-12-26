@@ -6393,6 +6393,16 @@ $('#docClose').onclick = () => docD.close();
 // maet.owlwee.co/#privacy and /#terms open the texts directly
 const docFromHash = () => { const n = location.hash.slice(1); if (n === 'privacy' || n === 'terms') openDoc(n); };
 addEventListener('hashchange', docFromHash);
+/** A place another site sends people to, as ?to=13.7437,100.5657&name=School+gate. Only somewhere in Thailand, and the
+ *  name is only shown (escaped), so a link can't do more than open a place card. Nothing about the person goes back. */
+function destFromUrl() {
+  const u = new URLSearchParams(location.search), m = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(u.get('to') || '');
+  if (!m) return null;
+  const [lat, lon] = [+m[1], +m[2]], [w, s, e, n] = TH_BBOX.split(',').map(Number);
+  if (!(lon >= w && lon <= e && lat >= s && lat <= n)) return null;
+  const name = (u.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 80) || t('droppedPin');
+  return toPlace({name, lat, lon});
+}
 
 /* ================= start ================= */
 $$('input[name=lang]').forEach(x => x.addEventListener('change', () => { state.lang = x.value; persist(); applyLang(); renderSettings(); }));
@@ -6409,6 +6419,8 @@ agreement.then(handleOwlweeCallback).then(async () => {
   if (pushed) { history.replaceState(null, '', location.pathname); try { openPushed(JSON.parse(pushed)); } catch {} }
   const alertId = new URLSearchParams(location.search).get('alert');
   if (alertId) { history.replaceState(null, '', location.pathname); openAlert(alertId); }
+  const dest = destFromUrl(); // a link from another site: ?to=lat,lon&name=...
+  if (dest) { history.replaceState(null, '', location.pathname); showPlace(dest); }
   if (!state.onboarded && !DEMO && !$('dialog[open]')) openOnb();
 });
 if (navigator.permissions?.query) {
