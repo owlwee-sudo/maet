@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <style>
 :root{
-  --ink:#1c1c1e; --ink2:#3c3c43; --muted:rgba(60,60,67,.62); --line:rgba(60,60,67,.11);
+  --ink:#1c1c1e; --ink2:#3c3c43; --muted:rgba(60,60,67,.76); --line:rgba(60,60,67,.11);
   --panel:linear-gradient(180deg, rgba(255,255,255,.74) 0%, rgba(248,249,251,.64) 100%);
   --card:rgba(255,255,255,.68); --card-border:rgba(255,255,255,.82);
   --soft:rgba(118,118,128,.11);
@@ -79,6 +79,8 @@ html.lite{--panel:rgba(248,249,251,.97)}
 .sfield input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16.5px;padding:0;-webkit-appearance:none;appearance:none}
 .sfield input::placeholder{color:var(--muted)}
 .sfield input::-webkit-search-cancel-button{display:none}
+.sfield:focus-within{outline:3px solid rgba(0,122,255,.45)}
+.st-input:focus-visible,.st-area:focus-visible,.af-f input:focus-visible,.af-f select:focus-visible{outline:3px solid rgba(0,122,255,.45);outline-offset:-3px}
 .sclear{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:rgba(118,118,128,.45);color:#fff;display:grid;place-items:center;flex:none}
 .sclear svg{width:10px;height:10px}
 .cancel{display:none;border:0;background:none;padding:0 2px;color:var(--accent);font-size:16px}
@@ -782,7 +784,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
     <div class="searchbar">
       <label class="sfield">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-t-ph="searchPh">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" data-t-ph="searchPh" data-t-aria="searchPh" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
         <button type="button" class="sclear" id="qClear" hidden data-t-aria="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </label>
       <button type="button" class="cancel" id="qCancel" data-t="cancel"></button>
@@ -815,7 +817,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
 
     <section class="v v-search">
       <div class="fchips" id="fchips"></div>
-      <ul class="suggest" id="suggest"></ul>
+      <ul class="suggest" id="suggest" role="listbox"></ul>
       <p class="hint" data-t="searchHint"></p>
     </section>
 
@@ -867,6 +869,7 @@ body.nav .toast{top:calc(var(--banH,96px) + 24px + env(safe-area-inset-top))}
           <div class="st-row st-trip"><div><span data-t="owlweeAcc"></span><b id="accEmail"></b></div><span class="st-val" id="accSync"></span></div>
           <a class="st-row" href="https://owlwee.co/account/" target="_blank" rel="noopener"><span data-t="owlweeManage"></span><i class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></a>
           <button type="button" class="st-row st-action danger" id="owlweeSignOut" data-t="owlweeOut"></button>
+          <button type="button" class="st-row st-action danger" id="owlweeDelete" data-t="delAcc"></button>
         </div>
         <p class="st-foot" id="accFoot"></p>
 
@@ -1479,6 +1482,8 @@ th: {
   liteRow: 'กราฟิกแบบเบา', liteSub: 'สำหรับมือถือรุ่นเก่า: ไม่มีเอฟเฟกต์เบลอ ลมเคลื่อนไหวน้อยลง เครื่องจะลื่นและไม่ร้อน',
   liteAuto: 'เปิดกราฟิกแบบเบาให้แล้ว เพื่อให้เครื่องลื่นและไม่ร้อน (ปิดได้ในการตั้งค่า)',
   owlweeManage: 'จัดการบัญชีที่ owlwee.co', owlweeOut: 'ออกจากระบบ',
+  delAcc: 'ลบบัญชี maet', delAccDone: 'ลบบัญชี maet แล้ว', delAccFail: 'ยังลบบัญชีไม่ได้ กรุณาลองใหม่ภายหลัง',
+  delAccAsk: 'ลบบัญชี maet ของคุณถาวรใช่ไหม? การตั้งค่า เส้นทาง และการเดินที่บันทึกไว้ในบัญชีจะถูกลบ สถานที่ที่คุณเพิ่มจะยังอยู่บนแผนที่โดยไม่เชื่อมกับคุณ บัญชี owlwee และการตั้งค่าในเครื่องนี้ยังอยู่',
   owlweeSync: 'ซิงค์แล้ว', owlweeSyncing: 'กำลังซิงค์…',
   owlweeSignedIn: 'ลงชื่อเข้าใช้ด้วย owlwee แล้ว', owlweeSignedOut: 'ออกจากระบบแล้ว',
   owlweeCancelled: 'ยกเลิกการลงชื่อเข้าใช้แล้ว', owlweeFail: 'ลงชื่อเข้าใช้ไม่สำเร็จ ลองใหม่อีกครั้ง',
@@ -1776,6 +1781,8 @@ en: {
   liteRow: 'Lighter graphics', liteSub: 'For older phones: no glass blur and a calmer wind layer, so the phone stays quick and cool.',
   liteAuto: 'Lighter graphics are on to keep this phone quick and cool (change it in Settings).',
   owlweeManage: 'Manage account on owlwee.co', owlweeOut: 'Sign out',
+  delAcc: 'Delete my maet account', delAccDone: 'Your maet account is deleted', delAccFail: 'Couldn’t delete the account. Please try again later.',
+  delAccAsk: 'Delete your maet account for good? The settings, trips and walks saved in it are deleted. Places you added stay on the map, no longer linked to you. Your owlwee account and the settings on this device stay.',
   owlweeSync: 'Synced', owlweeSyncing: 'Syncing…',
   owlweeSignedIn: 'Signed in with owlwee', owlweeSignedOut: 'Signed out',
   owlweeCancelled: 'Sign-in cancelled', owlweeFail: 'Could not sign in. Please try again.',
@@ -3550,7 +3557,7 @@ function applyLang() {
   $$('input[name=lang]').forEach(x => x.checked = x.value === state.lang);
   $('#legend').innerHTML = LV.map(l => `<div><span style="--c:${l.c}"></span>${l.r}<br>${esc(l[state.lang])}</div>`).join('');
   $('#pinHint').textContent = t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pinHintMouse' : 'pinHint');
-  if (state.view === 'search') { $('#q').placeholder = t(searchPhKey(search.target)); renderChips(); }
+  if (state.view === 'search') { $('#q').placeholder = t(searchPhKey(search.target)); $('#q').setAttribute('aria-label', $('#q').placeholder); renderChips(); }
   if (state.view === 'add') renderAdd();
   openLayers(false); drawRail();
   $('#layersBtn').setAttribute('aria-label', t('lyBtn')); $('#layersBtn').title = t('lyBtn');
@@ -4198,9 +4205,21 @@ function rank(list, x) {
 }
 
 // ---------- the list ----------
-function hideSuggest() { $('#suggest').innerHTML = ''; sug.items = []; sug.active = -1; }
-function suggestMsg(text) { $('#suggest').innerHTML = `<li class="s-msg">${esc(text)}</li>`; sug.items = []; sug.active = -1; }
-function markActive() { $$('#suggest li[data-i]').forEach(li => li.classList.toggle('active', +li.dataset.i === sug.active)); hlPin(sug.active); }
+function closeList() { $('#q').setAttribute('aria-expanded', false); $('#q').removeAttribute('aria-activedescendant'); }
+function hideSuggest() { $('#suggest').innerHTML = ''; sug.items = []; sug.active = -1; closeList(); }
+function suggestMsg(text) { $('#suggest').innerHTML = `<li class="s-msg" role="presentation">${esc(text)}</li>`; sug.items = []; sug.active = -1; closeList(); }
+function markActive() {
+  let activeId = '';
+  $$('#suggest li').forEach(li => {
+    if (!li.dataset.i) { li.setAttribute('role', 'presentation'); return; }
+    const on = +li.dataset.i === sug.active;
+    li.id = 'sug-' + li.dataset.i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', on);
+    li.classList.toggle('active', on); if (on) activeId = li.id;
+  });
+  q.setAttribute('aria-expanded', !!sug.items.length);
+  if (activeId) q.setAttribute('aria-activedescendant', activeId); else q.removeAttribute('aria-activedescendant');
+  hlPin(sug.active);
+}
 const lineDots = lines => (lines || []).map(l => `<span class="ln"><i style="--c:${esc(l.colour)}"></i>${esc(state.lang === 'en' ? l.en : l.th)}</span>`).join('');
 function whereParts(it) { // {mall, station, area}: which mall it is in, the nearest BTS/MRT/ARL/SRT, neighbourhood + district
   const n = it.near || {}, slug = slugOf(it), out = {};
@@ -4426,14 +4445,14 @@ function searchPhKey(target) { return {from: 'fromPh', to: 'toPh', fav: 'favSear
 function openSearch(target) {
   search.target = target;
   if (state.view !== 'search') search.prev = state.view;
-  q.placeholder = t(searchPhKey(target));
+  q.placeholder = t(searchPhKey(target)); q.setAttribute('aria-label', q.placeholder);
   q.value = ''; $('#qClear').hidden = true;
   setView('search'); emptySuggest();
   if (document.activeElement !== q) q.focus({preventScroll: true});
 }
 function closeSearch() {
   clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
-  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh'); q.setAttribute('aria-label', q.placeholder); q.setAttribute('aria-expanded', false); q.removeAttribute('aria-activedescendant');
   setView(search.prev && search.prev !== 'search' ? search.prev : 'home');
 }
 // A search result as a place for the card / trip: keeps what the card shows (kind, photo, lines, where, hours, phone).
@@ -4450,7 +4469,7 @@ async function pick(it) {
   if (it.row === 'more') { full(it.q); return; }
   if (it.row === 'add') { openAdd({name: it.q}); return; }
   clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins();
-  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh'); q.setAttribute('aria-label', q.placeholder); q.setAttribute('aria-expanded', false); q.removeAttribute('aria-activedescendant');
   const tg = search.target;
   if (tg === 'fav') { // the "+" in my pins: show the spot, then name it
     const place = toPlace(it); showPlace(place); openFav(place); return;
@@ -4518,8 +4537,11 @@ function addRecent(p) {
 function renderRecents() {
   const box = $('#recents'), list = recents().slice(0, 4);
   if (!list.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<div class="sec-title">${esc(t('recents'))}</div><ul class="suggest">${list.map((r, i) => `<li data-i="${i}"><span class="s-ic recent">${IC.recent}</span><div><div class="s-name">${esc(r.name)}</div>${r.sub ? `<div class="s-sub">${esc(r.sub)}</div>` : ''}</div></li>`).join('')}</ul>`;
-  box.querySelectorAll('li').forEach(li => { li.onclick = () => showPlace({type: 'place', ...list[+li.dataset.i]}); });
+  box.innerHTML = `<div class="sec-title">${esc(t('recents'))}</div><ul class="suggest">${list.map((r, i) => `<li data-i="${i}" tabindex="0" role="button"><span class="s-ic recent">${IC.recent}</span><div><div class="s-name">${esc(r.name)}</div>${r.sub ? `<div class="s-sub">${esc(r.sub)}</div>` : ''}</div></li>`).join('')}</ul>`;
+  box.querySelectorAll('li').forEach(li => {
+    li.onclick = () => showPlace({type: 'place', ...list[+li.dataset.i]});
+    li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.onclick(); } };
+  });
 }
 
 /* ================= views: home → search → place card → directions → turn-by-turn ================= */
@@ -4658,7 +4680,7 @@ function openAdd(o = {}) {
   const d = o.draft, pos = o.lat != null ? {lat: o.lat, lon: o.lon} : state.gps || {lat: map.getCenter().lat, lon: map.getCenter().lng};
   Object.assign(addp, {name: o.name || '', nameEn: '', kind: '', hours: '', phone: '', web: '', street: '', lat: pos.lat, lon: pos.lon, busy: false});
   if (d) for (const k of ['name', 'nameEn', 'kind', 'hours', 'phone', 'web', 'street', 'lat', 'lon']) if (d[k] != null) addp[k] = d[k];
-  clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins(); q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh');
+  clearTimeout(sug.timer); sug.seq++; sug.cat = null; clearPins(); q.value = ''; q.blur(); $('#qClear').hidden = true; q.placeholder = t('searchPh'); q.setAttribute('aria-label', q.placeholder); q.setAttribute('aria-expanded', false); q.removeAttribute('aria-activedescendant');
   setView('add');
   drawAddMarker(true);
 }
@@ -6120,6 +6142,21 @@ async function startOwlweeLogin() {
   });
   location.href = `${OWLWEE_AUTH}?${q}`;
 }
+// Deletes the maet account only (the database removes everything tied to it). The owlwee account stays.
+async function deleteMaetAccount() {
+  if (!confirm(t('delAccAsk'))) return;
+  const tok = await getAccessToken();
+  let ok = false;
+  if (tok) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/delete_my_account`, {method: 'POST',
+        headers: {apikey: SB_KEY, Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json'}, body: '{}'});
+      ok = r.ok;
+    } catch {}
+  }
+  if (!ok) { toast(t('delAccFail')); return; }
+  clearTimeout(syncTimer); clearAuth(); renderAuth(); toast(t('delAccDone'));
+}
 async function signOutOwlwee() {
   const auth = loadAuth();
   clearAuth(); renderAuth(); toast(t('owlweeSignedOut'));
@@ -6279,6 +6316,7 @@ async function handleOwlweeCallback() {
 }
 if ($('#owlweeSignIn')) $('#owlweeSignIn').onclick = startOwlweeLogin;
 if ($('#owlweeSignOut')) $('#owlweeSignOut').onclick = signOutOwlwee;
+if ($('#owlweeDelete')) $('#owlweeDelete').onclick = deleteMaetAccount;
 
 /* ================= consent: Terms + Privacy before using maet; signing in stays optional ================= */
 // Change TERMS_V when the texts change in a way people should accept again.
@@ -6342,7 +6380,7 @@ const DOCS = {
 <li><b>การจราจร:</b> เฉพาะเมื่อคุณใส่คีย์ TomTom เอง จุดบนเส้นทางจะส่งไปที่ TomTom</li>
 <li><b>ตัวแอป:</b> อยู่บน Cloudflare ซึ่งเห็น IP และชนิดเบราว์เซอร์เพื่อส่งหน้าเว็บและกันการโจมตี และอาจนับจำนวนผู้เข้าชมรวมโดยไม่ใช้คุกกี้ ฟอนต์และโค้ดแผนที่โหลดจาก maet เอง ไม่ผ่าน Google หรือ unpkg</li></ul>
 <h3>ถ้าเปิดการแจ้งเตือน</h3><p>เซิร์ฟเวอร์ของเราเก็บที่อยู่สำหรับส่งแจ้งเตือนของเครื่อง ตำแหน่งแบบปัดเศษ (ประมาณ 1 กม.) วันและเวลา ระดับเตือน และชนิดการเตือนที่เปิดไว้ ไม่ส่งโรคประจำตัว ฐานทางกฎหมาย: ความยินยอม (คุณเปิดเอง) ลบเมื่อคุณปิดการแจ้งเตือน หรือไม่เปิด maet เกิน 60 วัน</p>
-<h3>ถ้าเข้าสู่ระบบ (ไม่บังคับ)</h3><p>คุณเข้าสู่ระบบด้วยบัญชี owlwee แต่ข้อมูลของ maet เก็บในฐานข้อมูลของ maet เอง เราได้อีเมลและรหัสบัญชี owlwee ของคุณ และเก็บภาษา ระดับเตือน และการตั้งค่าแจ้งเตือนเพื่อซิงค์ข้ามเครื่อง ฐานทางกฎหมาย: สัญญา (เพื่อให้บริการที่คุณขอ) ลบเมื่อบัญชี owlwee ถูกลบ หรือเมื่อไม่ได้ใช้ maet ขณะเข้าสู่ระบบนาน 12 เดือน หมุดและที่ค้นหาล่าสุดไม่ถูกซิงค์</p>
+<h3>ถ้าเข้าสู่ระบบ (ไม่บังคับ)</h3><p>คุณเข้าสู่ระบบด้วยบัญชี owlwee แต่ข้อมูลของ maet เก็บในฐานข้อมูลของ maet เอง เราได้อีเมลและรหัสบัญชี owlwee ของคุณ และเก็บภาษา ระดับเตือน และการตั้งค่าแจ้งเตือนเพื่อซิงค์ข้ามเครื่อง ฐานทางกฎหมาย: สัญญา (เพื่อให้บริการที่คุณขอ) ลบเมื่อคุณกด “ลบบัญชี maet” ในการตั้งค่า เมื่อบัญชี owlwee ถูกลบ หรือเมื่อไม่ได้ใช้ maet ขณะเข้าสู่ระบบนาน 12 เดือน หมุดและที่ค้นหาล่าสุดไม่ถูกซิงค์</p>
 <h3>ข้อมูลสุขภาพ</h3><p>ช่วงอายุ โรคประจำตัว หน้ากาก อาชีพ เวลาเดินทาง และเส้นทางที่บันทึก เป็นข้อมูลอ่อนไหว (มาตรา 26 พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล, GDPR มาตรา 9 และกฎหมายข้อมูลสุขภาพของสหรัฐฯ บางรัฐ) ปกติจะอยู่ในเครื่องของคุณเท่านั้น จะส่งไปฐานข้อมูลของเราก็ต่อเมื่อคุณเปิดสวิตช์ “เก็บข้อมูลสุขภาพและเส้นทางในฐานข้อมูลของ maet” และให้ความยินยอมอย่างชัดแจ้ง ต้องอายุ 20 ปีขึ้นไป หรือผู้ปกครองยินยอมด้วย เราบันทึกวันเวลาที่คุณยินยอม ใช้ข้อมูลนี้เพื่อซิงค์ข้ามเครื่องของคุณเท่านั้น ไม่ใช้วิเคราะห์ ไม่ใช้โฆษณา ไม่ขายหรือแชร์ ปิดสวิตช์เมื่อไรก็ได้ แล้วสำเนาในฐานข้อมูลจะถูกลบทันที</p>
 <h3>ถ้าเพิ่มสถานที่</h3><p>ทุกคนจะเห็นสถานที่นั้น (ชื่อ ประเภท ตำแหน่ง และรายละเอียดที่คุณกรอก) แต่จะไม่เปิดเผยว่าใครเป็นคนเพิ่ม เราเก็บความเชื่อมโยงกับบัญชีของคุณไว้เพื่อให้คุณลบได้ ความเชื่อมโยงนี้ถูกลบพร้อมบัญชี</p>
 <h3>ถ้าส่งความคิดเห็น</h3><p>เราได้ข้อความ ช่องทางติดต่อ (ถ้าใส่) ภาษา และบันทึกทางเทคนิค ได้แก่ ข้อผิดพลาดของแอป ชนิดเครื่องและเบราว์เซอร์ ขนาดหน้าจอ และสิทธิ์ที่เปิดอยู่ เราตัดพิกัด คำค้นหา อีเมล และรหัสเข้าระบบออกจากบันทึกก่อนส่ง การตั้งค่าของคุณ (รวมข้อมูลสุขภาพ) จะส่งเฉพาะเมื่อคุณเปิดสวิตช์สำหรับข้อความนั้น ฐานทางกฎหมาย: ความยินยอม (คุณเลือกส่งเอง) และประโยชน์โดยชอบด้วยกฎหมายในการแก้ปัญหา บันทึกทางเทคนิคและการตั้งค่าถูกลบหลัง 90 วัน ข้อความถูกลบหลัง 12 เดือน</p>
@@ -6431,7 +6469,7 @@ const DOCS = {
 <li><b>Traffic:</b> only if you add your own TomTom key, points on your route go to TomTom.</li>
 <li><b>The app itself:</b> hosted by Cloudflare, which sees your internet address and browser type to serve the pages and block attacks, and may count total visits without cookies. The font and map code are served by maet itself, not by Google or unpkg.</li></ul>
 <h3>If you turn on alerts</h3><p>Our server keeps your phone's notification address, your location rounded to about 1 km, your days and times, your warning level and which alerts are on. Your health conditions are not sent. Legal basis: consent (you switch it on). This is deleted when you turn alerts off, or after 60 days without opening maet.</p>
-<h3>If you sign in (optional)</h3><p>You sign in with your owlwee account, but maet's data is kept in maet's own database. We get your owlwee account email and ID, and keep your language, warning level and alert settings so they sync across devices. Legal basis: contract (to give you the service you asked for). This is deleted when your owlwee account is deleted, or after 12 months without using maet while signed in. Pins and recent places are never synced.</p>
+<h3>If you sign in (optional)</h3><p>You sign in with your owlwee account, but maet's data is kept in maet's own database. We get your owlwee account email and ID, and keep your language, warning level and alert settings so they sync across devices. Legal basis: contract (to give you the service you asked for). This is deleted when you press “Delete my maet account” in Settings, when your owlwee account is deleted, or after 12 months without using maet while signed in. Pins and recent places are never synced.</p>
 <h3>Health information</h3><p>Your age group, health conditions, mask, job, travel times and saved trip are sensitive data (Thai PDPA s.26, GDPR Art. 9 and some US state health-data laws). By default they stay on your phone only. They reach our database only if you switch on “Save health info and trip in maet's database” and give your explicit consent. You must be 20 or older, or have a parent's or guardian's agreement. We record when you consented. We use this data only to sync it across your devices: never for analytics or ads, and we never sell or share it. You can switch it off at any time, and our copy is deleted straight away.</p>
 <h3>If you add a place</h3><p>Everyone can see the place (name, type, position and any details you enter). Who added it is not shown. We keep a link to your account so you can delete it, and that link is deleted with your account.</p>
 <h3>If you send feedback</h3><p>We get your message, your contact if you add one, your app language, and a technical log: app errors, device and browser type, screen size and which permissions are on. We cut coordinates, search words, emails and sign-in codes out of the log first. Your settings (including health information) are sent only if you switch that on for that message. Legal basis: consent (you choose to send it) and our legitimate interest in fixing problems. The technical log and settings are deleted after 90 days, and the message after 12 months.</p>
